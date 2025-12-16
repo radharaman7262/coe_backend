@@ -12,37 +12,39 @@ import {
   Put,
 } from '@nestjs/common';
 import { UserTypeService } from './user-type.service';
-import { JwtDatabaseAuthGuard } from '../auth/access-control/JwtDatabaseAuthGuard';
+
 import { CreateUserTypeDto } from './dto/create-user-type.dto';
 import { UpdateUserTypeDto } from './dto/update-user-type.dto';
 import { StatusDto } from './dto/create-user-type.dto';
+import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 
 @Controller('user-type')
 export class UserTypeController {
   constructor(private readonly userTypeService: UserTypeService) {}
-  @UseGuards(JwtDatabaseAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get()
   async findAll(@Query('page') page = 1, @Query('limit') limit = 10) {
     return this.userTypeService.findAll(page, limit);
   }
 
-  @UseGuards(JwtDatabaseAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get(':userTypeId')
   findOne(@Param('userTypeId') userTypeId: string) {
     return this.userTypeService.findOne(userTypeId);
   }
 
-  @UseGuards(JwtDatabaseAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Post()
   userTypeCreate(
     @Body() createUserTypeDto: CreateUserTypeDto,
 
     @Req() request: any,
   ) {
+    //return request.user;
     return this.userTypeService.create(createUserTypeDto, request.user);
   }
 
-  @UseGuards(JwtDatabaseAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Put(':userTypeId')
   updateUserType(
     @Req() request: any,
@@ -56,7 +58,7 @@ export class UserTypeController {
     );
   }
 
-  @UseGuards(JwtDatabaseAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Post('status/:userTypeId')
   statusUpdateUserType(
     @Req() request: any,
