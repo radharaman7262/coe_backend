@@ -1,9 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
+import { RoleMaster } from './entities/role.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { UserTypeMaster } from '../user-type/entities/user-type.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class RolesService {
+   constructor(
+    @InjectRepository(RoleMaster)
+    private readonly roleMasterRepository: Repository<RoleMaster>,
+
+  ) {}
   create(createRoleDto: CreateRoleDto) {
     return 'This action adds a new role';
   }

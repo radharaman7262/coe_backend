@@ -7,6 +7,9 @@ import { envList } from './constants/constants';
 import { toBool } from './utils/utils';
 import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
 import { RolesModule } from './modules/roles/roles.module';
+import { UserTypeModule } from './modules/user-type/user-type.module';
+import { UsersModule } from './modules/users/users.module';
+
 
 
 @Module({
@@ -42,6 +45,8 @@ import { RolesModule } from './modules/roles/roles.module';
       autoLoadEntities: true,
     }),
     RolesModule,
+    UserTypeModule,
+    UsersModule
 
   ],
   providers: [],
