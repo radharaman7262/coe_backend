@@ -10,8 +10,8 @@ import { AccessControlModule } from '../auth/access-control/access-control.modul
 import { JwtStrategy } from '../auth/access-control/jwt.strategy';
 import { UserTypeMaster } from '../user-type/entities/user-type.entity';
 import { RoleMaster } from '../roles/entities/role.entity';
-import { CommunicationTemplateMaster } from './entities/communication-template-master.entity';
-;
+
+
 
 import { AuthService } from '../auth/access-control/AuthServiceAuthGuard';
 import { JwtDatabaseAuthGuard } from '../auth/access-control/JwtDatabaseAuthGuard';
@@ -24,7 +24,7 @@ import { Http } from 'winston/lib/winston/transports';
       UserMaster,
       UserTypeMaster,
       RoleMaster,
-      CommunicationTemplateMaster,
+    
     
      
     ]),

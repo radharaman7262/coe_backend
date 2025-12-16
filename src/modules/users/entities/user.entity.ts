@@ -33,4 +33,13 @@ export class UserMaster extends Base {
 
   @Column({ type: 'text', nullable: true, default: null })
   token: string | null;
+  
+    @ManyToOne(() => UserMaster)
+    @JoinColumn({ name: 'createdBy' })
+    createdBy: UserMaster;
+  
+    @ManyToOne(() => UserMaster)
+    @JoinColumn({ name: 'updatedBy' })
+    updatedBy: UserMaster;
+  
 }

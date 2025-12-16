@@ -15,7 +15,7 @@ import * as bcrypt from 'bcrypt';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UserTypeMaster } from '../user-type/entities/user-type.entity';
 import { RoleMaster } from '../roles/entities/role.entity';
-import { CommunicationTemplateMaster } from './entities/communication-template-master.entity';
+
 
 import {
   CommunicationName,
