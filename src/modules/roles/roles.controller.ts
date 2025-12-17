@@ -3,10 +3,10 @@ import {
   Get,
   Post,
   Body,
-  Patch,
   Param,
-  Delete,
   UseGuards,
+  Req,
+  Put,
 } from '@nestjs/common';
 import { RolesService } from './roles.service';
 import { CreateRoleDto } from './dto/create-role.dto';
@@ -25,5 +25,20 @@ export class RolesController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.rolesService.findOne(id);
+  }
+
+  @Post()
+  create(@Body() createRoleDto: CreateRoleDto, @Req() request: any) {
+    const uid = Number(request?.user?.userId) || null;
+    return this.rolesService.create(createRoleDto, uid);
+  }
+
+  @Put(':roleId')
+  update(
+    @Req() request: any,
+    @Param('roleId') roleId: string,
+    @Body() updateRoleDto: UpdateRoleDto,
+  ) {
+    return this.rolesService.update(roleId, updateRoleDto, request.user);
   }
 }
