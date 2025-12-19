@@ -1,4 +1,10 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { RoleMaster } from './entities/role.entity';
@@ -119,6 +125,53 @@ export class RolesService {
         throw err;
       }
       throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async remove(id: string) {
+    try {
+      const role = await this.roleMasterRepository.findOneBy({ id });
+      if (!role) {
+        throw new NotFoundException('This role is not found.');
+      }
+      await this.roleMasterRepository.delete(id);
+      return role;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new BadRequestException(error);
+    }
+  }
+
+  async updateStatus(id: string, status: number, uid: any) {
+    try {
+      if (![0, 1].includes(status)) {
+        throw new BadRequestException('Invalid status value.');
+      }
+
+      const role = await this.roleMasterRepository.findOneBy({ id });
+
+      if (!role) {
+        throw new NotFoundException('Role not found.');
+      }
+
+      if (role.status === status) {
+        throw new BadRequestException(
+          status === 1 ? 'Role already enabled.' : 'Role already disabled.',
+        );
+      }
+
+      role.status = status;
+      role.updatedBy = uid;
+
+      await this.roleMasterRepository.save(role);
+      return role;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new BadRequestException(error);
     }
   }
 }
