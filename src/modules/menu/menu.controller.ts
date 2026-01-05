@@ -14,6 +14,7 @@ import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 import { CreateMenuDto } from './dto/create-menu.dto';
 import { UpdateMenuDto } from './dto/update-menu.dto';
 import { StatusDto } from '../user-type/dto/create-user-type.dto';
+import { MenuQueryDto } from './dto/menuQuery.dto';
 
 @Controller('menu')
 export class MenuController {
@@ -21,11 +22,8 @@ export class MenuController {
 
   @UseGuards(JwtAuthGuard)
   @Get()
-  findAll(
-    @Query('page') page = 1,
-    @Query('limit') limit = 10,
-    @Query('search') search: string,
-  ) {
+  findAll(@Query() query: MenuQueryDto) {
+    const { page = 1, limit = 10, search } = query;
     return this.menuService.findAll(page, limit, search);
   }
 
@@ -35,7 +33,7 @@ export class MenuController {
     return this.menuService.findOne(+menuId);
   }
 
- // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Post()
   menuCreate(@Body() createMenuDto: CreateMenuDto, @Req() request: any) {
     return this.menuService.create(createMenuDto, request.user);

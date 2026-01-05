@@ -7,7 +7,6 @@ import { CreateMenuDto } from './dto/create-menu.dto';
 import { UpdateMenuDto } from './dto/update-menu.dto';
 import { StatusDto } from '../user-type/dto/create-user-type.dto';
 
-
 @Injectable()
 export class MenuService {
   constructor(

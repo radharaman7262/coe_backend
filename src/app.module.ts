@@ -10,8 +10,9 @@ import { RolesModule } from './modules/roles/roles.module';
 import { UserTypeModule } from './modules/user-type/user-type.module';
 import { UsersModule } from './modules/users/users.module';
 import { MenuModule } from './modules/menu/menu.module';
-
-
+import { RoleMenuMapping } from './modules/role-menu-mapping/entities/role-menu-mapping.entity';
+import { RoleMenuMappingModule } from './modules/role-menu-mapping/role-menu-mapping.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 
 @Module({
   imports: [
@@ -47,9 +48,10 @@ import { MenuModule } from './modules/menu/menu.module';
     }),
     RolesModule,
     UserTypeModule,
-    UsersModule, 
+    UsersModule,
     MenuModule,
-
+    RoleMenuMappingModule,
+    DashboardModule,
   ],
   providers: [],
 })

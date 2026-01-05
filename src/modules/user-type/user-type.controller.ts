@@ -40,7 +40,6 @@ export class UserTypeController {
 
     @Req() request: any,
   ) {
-    //return request.user;
     return this.userTypeService.create(createUserTypeDto, request.user);
   }
 
