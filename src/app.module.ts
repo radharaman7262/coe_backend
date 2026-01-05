@@ -9,6 +9,7 @@ import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
 import { RolesModule } from './modules/roles/roles.module';
 import { UserTypeModule } from './modules/user-type/user-type.module';
 import { UsersModule } from './modules/users/users.module';
+import { MenuModule } from './modules/menu/menu.module';
 
 
 
@@ -46,7 +47,8 @@ import { UsersModule } from './modules/users/users.module';
     }),
     RolesModule,
     UserTypeModule,
-    UsersModule
+    UsersModule, 
+    MenuModule,
 
   ],
   providers: [],
