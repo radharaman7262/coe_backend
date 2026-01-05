@@ -71,7 +71,7 @@ export class UserTypeService {
 
       const userTypeInstance =
         this.userTypeMasterRepository.create(createUserTypeDto);
-      userTypeInstance.createdBy = user.userId;
+      userTypeInstance.createdBy =  user.id ?? null;
       await this.userTypeMasterRepository.save(userTypeInstance);
       return 'UserType created successfully';
     } catch (err) {
