@@ -1,12 +1,14 @@
 import { Base } from 'src/modules/base';
-import { RoleMaster } from 'src/modules/roles/entities/role.entity';
+import {
+  RoleMaster,
+  SpecializationMaster,
+} from 'src/modules/roles/entities/role.entity';
+import { LanguageMaster } from 'src/modules/students/entities/student.entity';
 import { UserTypeMaster } from 'src/modules/user-type/entities/user-type.entity';
 import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
 
 @Entity({ name: 'userMaster' })
 export class UserMaster extends Base {
-  /* -------------------- Relations -------------------- */
-
   @ManyToOne(() => RoleMaster, { nullable: true })
   @JoinColumn({ name: 'roleId' })
   role: RoleMaster | null;
@@ -14,8 +16,6 @@ export class UserMaster extends Base {
   @ManyToOne(() => UserTypeMaster, { nullable: true })
   @JoinColumn({ name: 'userTypeId' })
   userType: UserTypeMaster | null;
-
-  /* -------------------- Basic Info -------------------- */
 
   @Column({ type: 'varchar', length: 255, nullable: true })
   firstName: string | null;
@@ -32,8 +32,6 @@ export class UserMaster extends Base {
   @Column({ type: 'varchar', length: 255, nullable: true })
   password: string | null;
 
-  /* -------------------- Status -------------------- */
-
   @Column({ type: 'tinyint', default: 0 })
   isEmailSent: number;
 
@@ -46,12 +44,46 @@ export class UserMaster extends Base {
   @Column({ type: 'tinyint', default: 1 })
   status: number;
 
-  /* -------------------- Token -------------------- */
-
   @Column({ type: 'text', nullable: true })
   token: string | null;
 
-  /* -------------------- Audit Fields -------------------- */
+  @ManyToOne(() => UserMaster, { nullable: true })
+  @JoinColumn({ name: 'createdBy' })
+  createdBy: UserMaster | null;
+
+  @ManyToOne(() => UserMaster, { nullable: true })
+  @JoinColumn({ name: 'updatedBy' })
+  updatedBy: UserMaster | null;
+}
+
+@Entity({ name: 'userLanguageMapping' })
+export class UserLanguageMapping extends Base {
+  @ManyToOne(() => LanguageMaster, { nullable: true })
+  @JoinColumn({ name: 'languageId' })
+  language: LanguageMaster | null;
+
+  @ManyToOne(() => UserMaster, { nullable: true })
+  @JoinColumn({ name: 'userId' })
+  user: UserMaster | null;
+
+  @ManyToOne(() => UserMaster, { nullable: true })
+  @JoinColumn({ name: 'createdBy' })
+  createdBy: UserMaster | null;
+
+  @ManyToOne(() => UserMaster, { nullable: true })
+  @JoinColumn({ name: 'updatedBy' })
+  updatedBy: UserMaster | null;
+}
+
+@Entity({ name: 'userspecializationmapping' })
+export class UserSpecializationMapping extends Base {
+  @ManyToOne(() => SpecializationMaster, { nullable: true })
+  @JoinColumn({ name: 'specializationId' })
+  specialization: SpecializationMaster | null;
+
+  @ManyToOne(() => UserMaster, { nullable: true })
+  @JoinColumn({ name: 'userId' })
+  user: UserMaster | null;
 
   @ManyToOne(() => UserMaster, { nullable: true })
   @JoinColumn({ name: 'createdBy' })

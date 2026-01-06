@@ -1,34 +1,104 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+} from '@nestjs/common';
 import { DashboardService } from './dashboard.service';
 import { CreateDashboardDto } from './dto/create-dashboard.dto';
 import { UpdateDashboardDto } from './dto/update-dashboard.dto';
+import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 
+// @UseGuards(JwtAuthGuard)
 @Controller('dashboard')
 export class DashboardController {
   constructor(private readonly dashboardService: DashboardService) {}
 
-  @Post()
-  create(@Body() createDashboardDto: CreateDashboardDto) {
-    return this.dashboardService.create(createDashboardDto);
+  @Get('stats')
+  async stats() {
+    return {
+      center: '12',
+      users: '21',
+      activeStudents: '23',
+      sessionConducted: '31',
+    };
   }
 
-  @Get()
-  findAll() {
-    return this.dashboardService.findAll();
+  @Get('compliance-tracker')
+  async complianceTracker() {
+    return [
+      {
+        id: '1',
+        center: `Mother's Grace Delhi`,
+        numberOfStudentScreened: '12',
+        numberOfStudentTotalAdded: '32',
+      },
+      {
+        id: '2',
+        center: `Mother's Grace Noida`,
+        numberOfStudentScreened: '12',
+        numberOfStudentTotalAdded: '32',
+      },
+    ];
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.dashboardService.findOne(+id);
+  @Get('center-user-overview')
+  async centerUserOverview() {
+    return [
+      {
+        id: '1',
+        center: `Mother's Grace Delhi`,
+        activeStudent: '12',
+        staff: '32',
+        pendingCases: '32',
+      },
+      {
+        id: '1',
+        center: `Mother's Grace Delhi`,
+        activeStudent: '12',
+        staff: '32',
+        pendingCases: '32',
+      },
+    ];
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateDashboardDto: UpdateDashboardDto) {
-    return this.dashboardService.update(+id, updateDashboardDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.dashboardService.remove(+id);
+  @Get('recent-activity')
+  async recentActivity() {
+    return [
+      {
+        date: '12-01-2026',
+        newUser: [
+          {
+            id: '1',
+            name: 'Aman Sharma',
+            specialization: [
+              {
+                id: '1',
+                name: 'Clinical Pschyologist',
+              },
+            ],
+            center: 'Mother Grace Delhi',
+            time: '2026-01-03 10:54:37',
+          },
+        ],
+        studentCaseAssigned: [
+          {
+            studentId: '1',
+            specialization: [
+              {
+                id: '1',
+                name: 'Clinical Pschyologist',
+              },
+            ],
+            center: 'Mother Grace Delhi',
+            time: '2026-01-03 10:54:37',
+          },
+        ],
+      },
+    ];
   }
 }
