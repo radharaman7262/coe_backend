@@ -23,3 +23,28 @@ export class RoleMaster extends Base {
   @JoinColumn({ name: 'updatedBy' })
   updatedBy: UserMaster;
 }
+
+@Entity({ name: 'specializationMaster' })
+export class SpecializationMaster extends Base {
+  @Column({ type: 'varchar', length: 255, nullable: true, default: null })
+  name: string | null;
+
+  @ManyToOne(() => RoleMaster, { nullable: true })
+  @JoinColumn({ name: 'roleId' })
+  role: RoleMaster | null;
+
+  /**
+   * 0 -> Inactive
+   * 1 -> Active
+   */
+  @Column({ type: 'tinyint', default: 1 })
+  status: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true })
+  @JoinColumn({ name: 'createdBy' })
+  createdBy: UserMaster | null;
+
+  @ManyToOne(() => UserMaster, { nullable: true })
+  @JoinColumn({ name: 'updatedBy' })
+  updatedBy: UserMaster | null;
+}

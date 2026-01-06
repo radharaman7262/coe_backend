@@ -10,7 +10,7 @@ import {
 import { UserMaster } from './users/entities/user.entity';
 
 export class Base {
-  @PrimaryGeneratedColumn({ type: 'int' })
+  @PrimaryGeneratedColumn({ type: 'bigint' })
   id: string;
 
   @CreateDateColumn()

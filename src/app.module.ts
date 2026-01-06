@@ -13,6 +13,11 @@ import { MenuModule } from './modules/menu/menu.module';
 import { RoleMenuMapping } from './modules/role-menu-mapping/entities/role-menu-mapping.entity';
 import { RoleMenuMappingModule } from './modules/role-menu-mapping/role-menu-mapping.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { StudentsModule } from './modules/students/students.module';
+import { CenterModule } from './modules/center/center.module';
+import { EducatorModule } from './modules/educator/educator.module';
+import { SlotsModule } from './modules/slots/slots.module';
+import { ClinicalPhysiologistModule } from './modules/clinical-physiologist/clinical-physiologist.module';
 
 @Module({
   imports: [
@@ -52,6 +57,11 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
     MenuModule,
     RoleMenuMappingModule,
     DashboardModule,
+    StudentsModule,
+    CenterModule,
+    EducatorModule,
+    SlotsModule,
+    ClinicalPhysiologistModule,
   ],
   providers: [],
 })
