@@ -5,41 +5,59 @@ import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
 
 @Entity({ name: 'userMaster' })
 export class UserMaster extends Base {
-  @ManyToOne(() => RoleMaster)
+  /* -------------------- Relations -------------------- */
+
+  @ManyToOne(() => RoleMaster, { nullable: true })
   @JoinColumn({ name: 'roleId' })
-  role: RoleMaster;
+  role: RoleMaster | null;
 
-  @ManyToOne(() => UserTypeMaster)
+  @ManyToOne(() => UserTypeMaster, { nullable: true })
   @JoinColumn({ name: 'userTypeId' })
-  userType: UserTypeMaster;
+  userType: UserTypeMaster | null;
 
-  @Column({ type: 'varchar', nullable: true, default: null })
-  fullName: string | null;
+  /* -------------------- Basic Info -------------------- */
 
-  @Column({ type: 'varchar', unique: true })
-  email: string;
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  firstName: string | null;
 
-  @Column({ type: 'varchar', nullable: true, default: null })
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  lastName: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  email: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
   phone: string | null;
 
-  @Column({ type: 'varchar', default: null })
-  password: string;
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  password: string | null;
+
+  /* -------------------- Status -------------------- */
 
   @Column({ type: 'tinyint', default: 0 })
   isEmailSent: number;
 
+  /**
+   * 0 -> inactive
+   * 1 -> active
+   * 2 -> deleted
+   * 3 -> first time
+   */
   @Column({ type: 'tinyint', default: 1 })
   status: number;
 
-  @Column({ type: 'text', nullable: true, default: null })
+  /* -------------------- Token -------------------- */
+
+  @Column({ type: 'text', nullable: true })
   token: string | null;
-  
-    @ManyToOne(() => UserMaster)
-    @JoinColumn({ name: 'createdBy' })
-    createdBy: UserMaster;
-  
-    @ManyToOne(() => UserMaster)
-    @JoinColumn({ name: 'updatedBy' })
-    updatedBy: UserMaster;
-  
+
+  /* -------------------- Audit Fields -------------------- */
+
+  @ManyToOne(() => UserMaster, { nullable: true })
+  @JoinColumn({ name: 'createdBy' })
+  createdBy: UserMaster | null;
+
+  @ManyToOne(() => UserMaster, { nullable: true })
+  @JoinColumn({ name: 'updatedBy' })
+  updatedBy: UserMaster | null;
 }

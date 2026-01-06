@@ -7,12 +7,13 @@ import {
   UseGuards,
   Req,
   Put,
+  Delete,
 } from '@nestjs/common';
 import { RolesService } from './roles.service';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
-// @UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard)
 @Controller('roles')
 export class RolesController {
   constructor(private readonly rolesService: RolesService) {}
@@ -40,5 +41,20 @@ export class RolesController {
     @Body() updateRoleDto: UpdateRoleDto,
   ) {
     return this.rolesService.update(roleId, updateRoleDto, request.user);
+  }
+
+  @Delete(':id')
+  async remove(@Param('id') id: string) {
+    return await this.rolesService.remove(id);
+  }
+
+  @Post('status/:id/:status')
+  async updateStatus(
+    @Req() request: any,
+    @Param('id') id: string,
+    @Param('status') status: string,
+  ) {
+    const uid = Number(request?.user?.id) || null;
+    return this.rolesService.updateStatus(id, +status, uid);
   }
 }

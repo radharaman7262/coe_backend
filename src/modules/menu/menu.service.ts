@@ -1,0 +1,217 @@
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { MenuMaster } from './entities/menu.entity';
+import { Repository } from 'typeorm';
+import { calculateOffset } from 'src/utils/utils';
+import { CreateMenuDto } from './dto/create-menu.dto';
+import { UpdateMenuDto } from './dto/update-menu.dto';
+import { StatusDto } from '../user-type/dto/create-user-type.dto';
+
+@Injectable()
+export class MenuService {
+  constructor(
+    @InjectRepository(MenuMaster)
+    private readonly menuMasterRepository: Repository<MenuMaster>,
+  ) {}
+
+  async findAll(page: number, limit: number, search: string) {
+    try {
+      const offset = calculateOffset(page, limit);
+
+      const query = await this.menuMasterRepository
+        .createQueryBuilder('mm')
+        .leftJoinAndSelect('mm.parent', 'parentMenu')
+        .select([
+          'mm.id as id',
+          'mm.name as menuName',
+          'mm.menulink as menuLink',
+          'mm.priority as priority',
+          'mm.remarks as remarks',
+          'mm.parentId as parentId',
+          'parentMenu.name as parentMenu',
+          'mm.status as status',
+        ])
+        .addSelect(
+          `CASE 
+                WHEN mm.parentId IS NULL THEN TRUE
+                ELSE FALSE
+              END`,
+          'isParent',
+        )
+        .limit(limit)
+        .offset(offset);
+      if (search) {
+        query.where('mm.name LIKE :search', { search: `%${search}%` });
+      }
+
+      const menus = await query.getRawMany();
+      // Count query with same search filter
+      const countQuery = this.menuMasterRepository.createQueryBuilder('mm');
+
+      if (search) {
+        countQuery.where('mm.name LIKE :search', { search: `%${search}%` });
+      }
+
+      const totalCount = await countQuery.getCount();
+
+      return {
+        results: menus,
+        page: page,
+        limit: limit,
+        totalCount: totalCount,
+      };
+    } catch (err) {
+      if (err.status) throw err;
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async findOne(menuId: number) {
+    try {
+      const menu = await this.menuMasterRepository
+        .createQueryBuilder('mm')
+        .leftJoin('mm.parent', 'parentMenu')
+        .select([
+          'mm.id as id',
+          'mm.name as menuName',
+          'mm.menulink as menuLink',
+          'mm.priority as priority',
+          'mm.remarks as remarks',
+          'mm.parentId as parentId',
+          'parentMenu.name as parentMenu',
+          'mm.status as status',
+        ])
+        .addSelect(
+          `CASE 
+      WHEN mm.parentId IS NULL THEN TRUE
+      ELSE FALSE
+    END`,
+          'isParent',
+        )
+        .where('mm.id = :menuId', { menuId })
+        .getRawOne();
+
+      if (!menu) {
+        throw new HttpException('Menu not found', HttpStatus.NOT_FOUND);
+      }
+
+      return menu;
+    } catch (err) {
+      if (err.status) throw err;
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async create(createMenuDto: CreateMenuDto, user: any) {
+    try {
+      // Check if the menu name already exists
+      const existingMenu = await this.menuMasterRepository.findOne({
+        where: { name: createMenuDto.name },
+      });
+
+      if (existingMenu) {
+        throw new HttpException('Menu already exists', HttpStatus.BAD_REQUEST);
+      }
+
+      // Create menu instance
+      const menuInstance = this.menuMasterRepository.create({
+        ...createMenuDto,
+        createdBy: user.id ?? null,
+      });
+
+      // Assign parent if applicable
+      if (
+        createMenuDto.isParent == '1' &&
+        createMenuDto.parentId &&
+        createMenuDto.parentId != '0'
+      ) {
+        menuInstance.parent = await this.menuMasterRepository.findOne({
+          where: { id: createMenuDto.parentId },
+        });
+      } else {
+        menuInstance.parent = null;
+      }
+      await this.menuMasterRepository.save(menuInstance);
+      return 'Menu created successfully';
+    } catch (err) {
+      if (err.status) {
+        throw err;
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async updateMenu(
+    menuId: string,
+    updateMenuDto: UpdateMenuDto,
+    tokenDetails: any,
+  ) {
+    try {
+      const menu = await this.menuMasterRepository.findOne({
+        where: { id: menuId },
+      });
+      if (!menu) {
+        throw new HttpException('No Menu Found', HttpStatus.NOT_FOUND);
+      }
+      // Check if the Menu name already exists
+      const existingMenu = await this.menuMasterRepository.findOne({
+        where: { name: updateMenuDto.name },
+      });
+
+      if (existingMenu && existingMenu.id != menuId) {
+        throw new HttpException('Menu already exists', HttpStatus.BAD_REQUEST);
+      }
+
+      menu.name = updateMenuDto.name ?? menu.name;
+      menu.menuLink = updateMenuDto.menuLink ?? menu.menuLink;
+      menu.menuIcon = updateMenuDto.menuIcon ?? menu.menuIcon;
+      menu.remarks = updateMenuDto.remarks ?? menu.remarks;
+      menu.priority = updateMenuDto.priority ?? menu.priority;
+      // Assign parent if applicable
+      if (
+        updateMenuDto.isParent == '1' &&
+        updateMenuDto.parentId &&
+        updateMenuDto.parentId != '0'
+      ) {
+        menu.parent = await this.menuMasterRepository.findOne({
+          where: { id: updateMenuDto.parentId },
+        });
+      } else {
+        menu.parent = null;
+      }
+      menu.updatedBy = tokenDetails.userId;
+      await this.menuMasterRepository.save(menu);
+      return 'Update successfully';
+    } catch (err) {
+      if (err.status) {
+        throw err;
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async statusUpdateMenu(
+    menuId: string,
+    statusDto: StatusDto,
+    tokenDetails: any,
+  ) {
+    try {
+      const menu = await this.menuMasterRepository.findOne({
+        where: { id: menuId },
+      });
+      if (!menu) {
+        throw new HttpException('No Menu Found', HttpStatus.NOT_FOUND);
+      }
+
+      menu.status = +statusDto.status;
+      menu.updatedBy = tokenDetails.userId;
+      await this.menuMasterRepository.save(menu);
+      return 'Update successfully';
+    } catch (err) {
+      if (err.status) {
+        throw err;
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+}

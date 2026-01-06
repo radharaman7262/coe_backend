@@ -1,4 +1,4 @@
-import {  Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersService } from './users.service';
 import { UsersController } from './users.controller';
@@ -11,41 +11,23 @@ import { JwtStrategy } from '../auth/access-control/jwt.strategy';
 import { UserTypeMaster } from '../user-type/entities/user-type.entity';
 import { RoleMaster } from '../roles/entities/role.entity';
 
-
-
 import { AuthService } from '../auth/access-control/AuthServiceAuthGuard';
 import { JwtDatabaseAuthGuard } from '../auth/access-control/JwtDatabaseAuthGuard';
 import { Http } from 'winston/lib/winston/transports';
 
-
 @Module({
   imports: [
-    TypeOrmModule.forFeature([
-      UserMaster,
-      UserTypeMaster,
-      RoleMaster,
-    
-    
-     
-    ]),
-    
-  
+    TypeOrmModule.forFeature([UserMaster, UserTypeMaster, RoleMaster]),
     PassportModule,
     ConfigModule.forRoot(),
     JwtModule.register({
       secret: process.env['JWT_SECRETKEY'],
-      signOptions: { expiresIn: +process.env['JWT_EXPIRESIN'] },
+      signOptions: { expiresIn: process.env['JWT_EXPIRESIN'] },
     }),
     AccessControlModule,
   ],
   controllers: [UsersController],
-  providers: [
-    UsersService,
-    JwtStrategy,
-    AuthService,
-    JwtDatabaseAuthGuard,
-    
-  ],
+  providers: [UsersService, JwtStrategy, AuthService, JwtDatabaseAuthGuard],
   exports: [UsersService],
 })
 export class UsersModule {}
