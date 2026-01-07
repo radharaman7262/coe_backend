@@ -34,7 +34,8 @@ import { ClinicalPhysiologistModule } from './modules/clinical-physiologist/clin
       useFactory: (config: ConfigService): JwtModuleOptions => ({
         secret: config.get<string>('JWT_SECRETKEY'),
         signOptions: {
-          expiresIn: config.get('JWT_EXPIRESIN'),
+          // expiresIn: config.get('JWT_EXPIRESIN'),
+          expiresIn: config.get<string>('JWT_EXPIRESIN'),
         },
       }),
     }),
