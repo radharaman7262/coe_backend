@@ -24,7 +24,6 @@ import { Http } from 'winston/lib/winston/transports';
       secret: process.env['JWT_SECRETKEY'],
       signOptions: {
         // expiresIn: process.env['JWT_EXPIRESIN']
-        // expiresIn: process.env.JWT_EXPIRESIN as string,
         expiresIn: Number(process.env.JWT_EXPIRESIN),
       },
     }),

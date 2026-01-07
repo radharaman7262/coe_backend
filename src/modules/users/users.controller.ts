@@ -28,6 +28,11 @@ export class UsersController {
   @Get('list')
   @HttpCode(200)
   async list(@Req() request: any) {
-    return request.user;
+    return [
+      {
+        id: 1,
+        name: 'Shazman',
+      },
+    ];
   }
 }
