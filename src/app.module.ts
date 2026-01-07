@@ -35,7 +35,8 @@ import { ClinicalPhysiologistModule } from './modules/clinical-physiologist/clin
         secret: config.get<string>('JWT_SECRETKEY'),
         signOptions: {
           // expiresIn: config.get('JWT_EXPIRESIN'),
-          expiresIn: config.get<string>('JWT_EXPIRESIN'),
+          // expiresIn: config.get<string>('JWT_EXPIRESIN'),
+          expiresIn: Number(config.get('JWT_EXPIRESIN')),
         },
       }),
     }),
