@@ -20,13 +20,13 @@ import { Http } from 'winston/lib/winston/transports';
     TypeOrmModule.forFeature([UserMaster, UserTypeMaster, RoleMaster]),
     PassportModule,
     ConfigModule.forRoot(),
-    JwtModule.register({
-      secret: process.env['JWT_SECRETKEY'],
-      signOptions: {
-        // expiresIn: process.env['JWT_EXPIRESIN']
-        expiresIn: process.env.JWT_EXPIRESIN as string,
-      },
-    }),
+    // JwtModule.register({
+    //   secret: process.env['JWT_SECRETKEY'],
+    //   signOptions: {
+    //     // expiresIn: process.env['JWT_EXPIRESIN']
+    //     expiresIn: process.env.JWT_EXPIRESIN as string,
+    //   },
+    // }),
     AccessControlModule,
   ],
   controllers: [UsersController],
