@@ -28,18 +28,17 @@ export class MenuMaster extends Base {
   @Column({ type: 'varchar' })
   menuLink: string;
 
-  @Column({ type: 'varchar' })
-  menuIcon: string;
+  // @Column({ type: 'varchar' })
+  // menuIcon: string;
 
   @Column({ type: 'varchar' })
   remarks: string;
 
-   @ManyToOne(() => UserMaster)
-    @JoinColumn({ name: 'createdBy' })
-    createdBy: UserMaster;
-  
-    @ManyToOne(() => UserMaster)
-    @JoinColumn({ name: 'updatedBy' })
-    updatedBy: UserMaster;
-  
+  @ManyToOne(() => UserMaster)
+  @JoinColumn({ name: 'createdBy' })
+  createdBy: UserMaster;
+
+  @ManyToOne(() => UserMaster)
+  @JoinColumn({ name: 'updatedBy' })
+  updatedBy: UserMaster;
 }

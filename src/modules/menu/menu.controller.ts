@@ -50,12 +50,13 @@ export class MenuController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('status/:menuId')
-  statusUpdateMenu(
+  @Post('status/:id/:status')
+  async updateStatus(
     @Req() request: any,
-    @Param('menuId') menuId: string,
-    @Body() statusDto: StatusDto,
+    @Param('id') id: string,
+    @Param('status') status: string,
   ) {
-    return this.menuService.statusUpdateMenu(menuId, statusDto, request.user);
+    const uid = Number(request?.user?.id) || null;
+    return this.menuService.updateStatus(id, +status, uid);
   }
 }
