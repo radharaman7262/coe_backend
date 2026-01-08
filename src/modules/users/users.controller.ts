@@ -24,15 +24,4 @@ export class UsersController {
   async login(@Body() loginDto: LoginDto) {
     return this.usersService.login(loginDto.email, loginDto.password);
   }
-  @UseGuards(JwtAuthGuard)
-  @Get('list')
-  @HttpCode(200)
-  async list(@Req() request: any) {
-    return [
-      {
-        id: 1,
-        name: 'Shazman sy',
-      },
-    ];
-  }
 }
