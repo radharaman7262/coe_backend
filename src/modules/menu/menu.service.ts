@@ -1,4 +1,10 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { MenuMaster } from './entities/menu.entity';
 import { Repository } from 'typeorm';
@@ -164,7 +170,7 @@ export class MenuService {
 
       menu.name = updateMenuDto.name ?? menu.name;
       menu.menuLink = updateMenuDto.menuLink ?? menu.menuLink;
-      menu.menuIcon = updateMenuDto.menuIcon ?? menu.menuIcon;
+      // menu.menuIcon = updateMenuDto.menuIcon ?? menu.menuIcon;
       menu.remarks = updateMenuDto.remarks ?? menu.remarks;
       menu.priority = updateMenuDto.priority ?? menu.priority;
       // Assign parent if applicable
@@ -190,28 +196,34 @@ export class MenuService {
     }
   }
 
-  async statusUpdateMenu(
-    menuId: string,
-    statusDto: StatusDto,
-    tokenDetails: any,
-  ) {
+  async updateStatus(id: string, status: number, uid: any) {
     try {
-      const menu = await this.menuMasterRepository.findOne({
-        where: { id: menuId },
-      });
-      if (!menu) {
-        throw new HttpException('No Menu Found', HttpStatus.NOT_FOUND);
+      if (![0, 1].includes(status)) {
+        throw new BadRequestException('Invalid status value.');
       }
 
-      menu.status = +statusDto.status;
-      menu.updatedBy = tokenDetails.userId;
-      await this.menuMasterRepository.save(menu);
-      return 'Update successfully';
-    } catch (err) {
-      if (err.status) {
-        throw err;
+      const menu = await this.menuMasterRepository.findOneBy({ id });
+
+      if (!menu) {
+        throw new NotFoundException('Menu not found.');
       }
-      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+
+      if (menu.status === status) {
+        throw new BadRequestException(
+          status === 1 ? 'Menu already enabled.' : 'Menu already disabled.',
+        );
+      }
+
+      menu.status = status;
+      menu.updatedBy = uid;
+
+      await this.menuMasterRepository.save(menu);
+      return menu;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new BadRequestException(error);
     }
   }
 }

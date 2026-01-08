@@ -8,16 +8,25 @@ import {
   ValidationArguments,
   ValidatorConstraint,
   ValidatorConstraintInterface,
+  IsNumberString,
 } from 'class-validator';
 
-@ValidatorConstraint({ name: 'isValidParentId', async: false })
-class IsValidParentIdConstraint implements ValidatorConstraintInterface {
-  validate(value: any, args: ValidationArguments) {
-    return value !== '0' && value !== '' && value !== null;
+@ValidatorConstraint({ name: 'ParentValidation', async: false })
+export class ParentValidationConstraint
+  implements ValidatorConstraintInterface
+{
+  validate(_: any, args: ValidationArguments) {
+    const obj = args.object as any;
+
+    if (obj.isParent === '1') {
+      return !!obj.parentId;
+    }
+
+    return true;
   }
 
   defaultMessage(args: ValidationArguments) {
-    return 'parentId must not be "0", empty, or null when isParent is "1"';
+    return 'parentId is required when isParent is "1"';
   }
 }
 
@@ -30,9 +39,9 @@ export class CreateMenuDto {
   @IsNotEmpty()
   menuLink: string;
 
-  @IsString()
-  @IsOptional()
-  menuIcon?: string;
+  // @IsString()
+  // @IsOptional()
+  // menuIcon?: string;
 
   @IsString()
   @IsOptional()
@@ -46,8 +55,8 @@ export class CreateMenuDto {
   isParent: string;
 
   @ValidateIf((o) => o.isParent === '1')
-  @IsString({ message: 'parentId must be a string when isParent is 1' })
+  @IsNumberString()
   @IsNotEmpty({ message: 'parentId is required when isParent is 1' })
-  @Validate(IsValidParentIdConstraint)
+  @Validate(ParentValidationConstraint)
   parentId: string;
 }
