@@ -28,7 +28,6 @@ export class MenuMaster extends Base {
   @Column({ type: 'varchar' })
   menuLink: string;
 
-  //Remove
   // @Column({ type: 'varchar' })
   // menuIcon: string;
 
