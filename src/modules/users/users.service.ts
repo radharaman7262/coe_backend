@@ -51,7 +51,7 @@ export class UsersService {
       }
       const assignedMenus = await this.userRepository.query(
         `SELECT rmm.roleId, rmm.menuId, mm.name menuName, mm.parentId,
-          mm.menuLink,mm.menuIcon,mm.priority FROM rolemenumapping rmm
+          mm.menuLink,mm.priority FROM rolemenumapping rmm
           INNER JOIN menumaster mm ON mm.id = rmm.menuId
           WHERE rmm.roleId = ? ORDER BY mm.priority, rmm.menuId ASC ; `,
         [user.role.id],
