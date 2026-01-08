@@ -31,7 +31,7 @@ export class UsersController {
     return [
       {
         id: 1,
-        name: 'Shazman syed',
+        name: 'Shazman sy',
       },
     ];
   }
