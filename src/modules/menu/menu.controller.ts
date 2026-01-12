@@ -16,30 +16,27 @@ import { UpdateMenuDto } from './dto/update-menu.dto';
 import { StatusDto } from '../user-type/dto/create-user-type.dto';
 import { MenuQueryDto } from './dto/menuQuery.dto';
 
+@UseGuards(JwtAuthGuard)
 @Controller('menu')
 export class MenuController {
   constructor(private readonly menuService: MenuService) {}
 
-  @UseGuards(JwtAuthGuard)
   @Get()
   findAll(@Query() query: MenuQueryDto) {
     const { page = 1, limit = 10, search } = query;
     return this.menuService.findAll(page, limit, search);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Get(':menuId')
   findOne(@Param('menuId') menuId: string) {
     return this.menuService.findOne(+menuId);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Post()
   menuCreate(@Body() createMenuDto: CreateMenuDto, @Req() request: any) {
     return this.menuService.create(createMenuDto, request.user);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Put(':menuId')
   updateMenu(
     @Req() request: any,
@@ -49,7 +46,6 @@ export class MenuController {
     return this.menuService.updateMenu(menuId, updateMenuDto, request.user);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Post('status/:id/:status')
   async updateStatus(
     @Req() request: any,
