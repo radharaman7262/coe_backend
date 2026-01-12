@@ -14,8 +14,9 @@ import { RoleMenuMappingService } from './role-menu-mapping.service';
 import { CreateRoleMenuMappingDto } from './dto/create-role-menu-mapping.dto';
 import { UpdateRoleMenuMappingDto } from './dto/update-role-menu-mapping.dto';
 import { JwtDatabaseAuthGuard } from '../auth/access-control/JwtDatabaseAuthGuard';
+import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 
-@UseGuards(JwtDatabaseAuthGuard)
+@UseGuards(JwtAuthGuard)
 @Controller('role-menu-mapping')
 export class RoleMenuMappingController {
   constructor(
