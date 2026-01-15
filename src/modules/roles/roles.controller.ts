@@ -57,4 +57,9 @@ export class RolesController {
     const uid = Number(request?.user?.id) || null;
     return this.rolesService.updateStatus(id, +status, uid);
   }
+
+  @Get('specialization/:roleId')
+  async specializationByRoleId(@Param('roleId') roleId: string) {
+    return this.rolesService.specializationByRoleId(roleId);
+  }
 }

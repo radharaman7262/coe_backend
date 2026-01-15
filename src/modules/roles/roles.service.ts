@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
-import { RoleMaster } from './entities/role.entity';
+import { RoleMaster, SpecializationMaster } from './entities/role.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserTypeMaster } from '../user-type/entities/user-type.entity';
 import { Not, Repository } from 'typeorm';
@@ -17,6 +17,8 @@ export class RolesService {
   constructor(
     @InjectRepository(RoleMaster)
     private readonly roleMasterRepository: Repository<RoleMaster>,
+    @InjectRepository(SpecializationMaster)
+    private readonly specializationMasterRepository: Repository<SpecializationMaster>,
   ) {}
 
   async findAll() {
@@ -167,6 +169,23 @@ export class RolesService {
 
       await this.roleMasterRepository.save(role);
       return role;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new BadRequestException(error);
+    }
+  }
+
+  async specializationByRoleId(roleId: string) {
+    try {
+      const specialization = await this.specializationMasterRepository.find({
+        where: {
+          role: { id: roleId },
+        },
+      });
+
+      return specialization;
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
