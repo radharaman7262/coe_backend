@@ -60,7 +60,7 @@ export class UsersService {
       user.assignedMenus = assignedMenus ?? [];
 
       const token = this.jwtService.sign({
-        id: user.id,
+        userId: user.id,
         email: user.email,
         roleId: user.role.id,
         userTypeId: user.userType.id,
