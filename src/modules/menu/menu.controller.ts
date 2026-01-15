@@ -52,7 +52,7 @@ export class MenuController {
     @Param('id') id: string,
     @Param('status') status: string,
   ) {
-    const uid = Number(request?.user?.id) || null;
+    const uid = Number(request?.user?.userId) || null;
     return this.menuService.updateStatus(id, +status, uid);
   }
 }
