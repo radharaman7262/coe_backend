@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsOptional, IsString, Matches } from 'class-validator';
 
 export class CreateCenterDto {
@@ -16,8 +17,8 @@ export class CreateCenterDto {
   })
   phone: string;
 
+  @Transform(({ value }) => (value === '' ? undefined : value))
   @IsOptional()
-  @IsString()
   @Matches(/^[0-9]+$/, {
     message: 'adminId must contain only numbers',
   })
