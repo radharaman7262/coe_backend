@@ -3,9 +3,21 @@ import { CenterService } from './center.service';
 import { CenterController } from './center.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CenterMaster } from './entities/center.entity';
+import {
+  UserMaster,
+  UserSpecializationMapping,
+} from '../users/entities/user.entity';
+import { SpecializationMaster } from '../roles/entities/role.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([CenterMaster])],
+  imports: [
+    TypeOrmModule.forFeature([
+      CenterMaster,
+      UserMaster,
+      SpecializationMaster,
+      UserSpecializationMapping,
+    ]),
+  ],
   controllers: [CenterController],
   providers: [CenterService],
 })
