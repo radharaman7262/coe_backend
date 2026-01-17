@@ -8,17 +8,30 @@ import {
   Delete,
   UseGuards,
   Req,
+  Query,
 } from '@nestjs/common';
 import { CenterService } from './center.service';
 import { CreateCenterDto } from './dto/create-center.dto';
 import { UpdateCenterDto } from './dto/update-center.dto';
 import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 import { CreateCenterAdminDto } from './dto/create-center-admin.dto';
+import { ApiQuery } from '@nestjs/swagger';
 
 @UseGuards(JwtAuthGuard)
 @Controller('center')
 export class CenterController {
   constructor(private readonly centerService: CenterService) {}
+
+  @Get('admin')
+  @ApiQuery({
+    name: 'search',
+    required: false,
+    type: String,
+    description: 'Search by admin full name',
+  })
+  centerAdminList(@Query('search') search?: string) {
+    return this.centerService.centerAdminList(search);
+  }
 
   @Post()
   create(@Req() request: any, @Body() createCenterDto: CreateCenterDto) {
@@ -34,5 +47,15 @@ export class CenterController {
       request.user.userId,
       createCenterAdminDto,
     );
+  }
+
+  @Post('status/:id/:status')
+  async updateStatus(
+    @Req() request: any,
+    @Param('id') id: string,
+    @Param('status') status: string,
+  ) {
+    const uid = Number(request?.user?.userId) || null;
+    return this.centerService.updateStatus(id, +status, uid);
   }
 }
