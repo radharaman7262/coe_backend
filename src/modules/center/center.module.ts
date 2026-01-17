@@ -7,7 +7,10 @@ import {
   UserMaster,
   UserSpecializationMapping,
 } from '../users/entities/user.entity';
-import { SpecializationMaster } from '../roles/entities/role.entity';
+import {
+  RoleMaster,
+  SpecializationMaster,
+} from '../roles/entities/role.entity';
 
 @Module({
   imports: [
@@ -16,6 +19,7 @@ import { SpecializationMaster } from '../roles/entities/role.entity';
       UserMaster,
       SpecializationMaster,
       UserSpecializationMapping,
+      RoleMaster,
     ]),
   ],
   controllers: [CenterController],

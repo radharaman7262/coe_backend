@@ -1,4 +1,10 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateCenterDto } from './dto/create-center.dto';
 import { UpdateCenterDto } from './dto/update-center.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -11,6 +17,7 @@ import {
 } from '../users/entities/user.entity';
 import * as bcrypt from 'bcrypt';
 import { RoleMaster } from '../roles/entities/role.entity';
+import { Role, StatusType } from 'src/utils/enums';
 
 @Injectable()
 export class CenterService {
@@ -21,8 +28,36 @@ export class CenterService {
     private readonly userMasterRepository: Repository<UserMaster>,
     @InjectRepository(UserSpecializationMapping)
     private readonly userSpecializationMappingRepository: Repository<UserSpecializationMapping>,
+    @InjectRepository(RoleMaster)
+    private readonly roleMasterRepository: Repository<RoleMaster>,
     private connection: Connection,
   ) {}
+
+  async centerAdminList(search?: string) {
+    try {
+      const query = this.userMasterRepository
+        .createQueryBuilder('um')
+        .innerJoin('rolemaster', 'rm', 'rm.id = um.roleId')
+        .select([
+          'um.id AS userId',
+          "CONCAT(um.firstName, ' ', COALESCE(um.lastName, '')) AS fullName",
+        ])
+        .where('rm.name = :roleName', { roleName: Role.CenterAdmin })
+        .andWhere('um.status = :status', { status: StatusType.Active });
+
+      if (search) {
+        query.andWhere("CONCAT(um.firstName, ' ', um.lastName) LIKE :search", {
+          search: `%${search}%`,
+        });
+      }
+
+      const admin = await query.getRawMany();
+      return admin;
+    } catch (err) {
+      if (err.status) throw err;
+      throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
+    }
+  }
 
   async create(uid: any, createCenterDto: CreateCenterDto) {
     try {
@@ -169,6 +204,37 @@ export class CenterService {
       );
     } finally {
       await queryRunner.release();
+    }
+  }
+
+  async updateStatus(id: string, status: number, uid: any) {
+    try {
+      if (![0, 1].includes(status)) {
+        throw new BadRequestException('Invalid status value.');
+      }
+
+      const center = await this.centerMasterRepository.findOneBy({ id });
+
+      if (!center) {
+        throw new NotFoundException('Center not found.');
+      }
+
+      if (center.status === status) {
+        throw new BadRequestException(
+          status === 1 ? 'Center already enabled.' : 'Center already disabled.',
+        );
+      }
+
+      center.status = status;
+      center.updatedBy = uid;
+
+      await this.centerMasterRepository.save(center);
+      return 'Successfully status updated';
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new BadRequestException(error);
     }
   }
 }
