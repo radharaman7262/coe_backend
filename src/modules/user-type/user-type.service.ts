@@ -14,25 +14,14 @@ export class UserTypeService {
     private readonly userTypeMasterRepository: Repository<UserTypeMaster>,
   ) {}
 
-  
-
-  async findAll(page: number, limit: number) {
-    const offset = (page - 1) * limit;
-
-    const [results, totalCount] =
-      await this.userTypeMasterRepository.findAndCount({
-        skip: offset,
-        take: limit,
-        order: { id: 'ASC' },
-        select: ['id', 'name', 'status', 'createdAt'],
-      });
-
-    return {
-      results,
-      page: page,
-      limit: limit,
-      totalCount,
-    };
+  async findAll() {
+    try {
+      const result = await this.userTypeMasterRepository.find();
+      return result;
+    } catch (err) {
+      if (err.status) throw err;
+      throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
+    }
   }
 
   async findOne(userTypeId: string) {
@@ -71,7 +60,7 @@ export class UserTypeService {
 
       const userTypeInstance =
         this.userTypeMasterRepository.create(createUserTypeDto);
-      userTypeInstance.createdBy =  user.id ?? null;
+      userTypeInstance.createdBy = user.id ?? null;
       await this.userTypeMasterRepository.save(userTypeInstance);
       return 'UserType created successfully';
     } catch (err) {

@@ -21,10 +21,11 @@ import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 @Controller('user-type')
 export class UserTypeController {
   constructor(private readonly userTypeService: UserTypeService) {}
+
   @UseGuards(JwtAuthGuard)
   @Get()
-  async findAll(@Query('page') page = 1, @Query('limit') limit = 10) {
-    return this.userTypeService.findAll(page, limit);
+  async findAll() {
+    return this.userTypeService.findAll();
   }
 
   @UseGuards(JwtAuthGuard)
