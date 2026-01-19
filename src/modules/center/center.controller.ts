@@ -33,6 +33,11 @@ export class CenterController {
     return this.centerService.centerAdminList(search);
   }
 
+  @Get(':id')
+  centerById(@Param('id') id: string) {
+    return this.centerService.centerById(id);
+  }
+
   @Post()
   create(@Req() request: any, @Body() createCenterDto: CreateCenterDto) {
     return this.centerService.create(request.user.userId, createCenterDto);

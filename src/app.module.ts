@@ -17,7 +17,7 @@ import { StudentsModule } from './modules/students/students.module';
 import { CenterModule } from './modules/center/center.module';
 import { EducatorModule } from './modules/educator/educator.module';
 import { SlotsModule } from './modules/slots/slots.module';
-import { ClinicalPhysiologistModule } from './modules/clinical-physiologist/clinical-physiologist.module';
+import { ClinicalPsychologistModule } from './modules/clinical-psychologist/clinical-psychologist.module';
 
 @Module({
   imports: [
@@ -62,7 +62,7 @@ import { ClinicalPhysiologistModule } from './modules/clinical-physiologist/clin
     CenterModule,
     EducatorModule,
     SlotsModule,
-    ClinicalPhysiologistModule,
+    ClinicalPsychologistModule,
   ],
   providers: [],
 })
