@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { CreateClinicalPhysiologistDto } from './dto/create-clinical-physiologist.dto';
-import { UpdateClinicalPhysiologistDto } from './dto/update-clinical-physiologist.dto';
+import { CreateClinicalPsychologistDto } from './dto/create-clinical-psychologist.dto';
+import { UpdateClinicalPsychologistDto } from './dto/update-clinical-psychologist.dto';
 
 @Injectable()
-export class ClinicalPhysiologistService {
-  create(createClinicalPhysiologistDto: CreateClinicalPhysiologistDto) {
+export class ClinicalPsychologistService {
+  create(createClinicalPsychologistDto: CreateClinicalPsychologistDto) {
     return 'This action adds a new clinicalPhysiologist';
   }
 
@@ -16,7 +16,10 @@ export class ClinicalPhysiologistService {
     return `This action returns a #${id} clinicalPhysiologist`;
   }
 
-  update(id: number, updateClinicalPhysiologistDto: UpdateClinicalPhysiologistDto) {
+  update(
+    id: number,
+    updateClinicalPhysiologistDto: UpdateClinicalPsychologistDto,
+  ) {
     return `This action updates a #${id} clinicalPhysiologist`;
   }
 
