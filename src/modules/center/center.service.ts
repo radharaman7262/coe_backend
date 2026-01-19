@@ -59,6 +59,29 @@ export class CenterService {
     }
   }
 
+  async centerById(id: string) {
+    try {
+      const center = await this.centerMasterRepository
+        .createQueryBuilder('cm')
+        .leftJoin('usermaster', 'um', 'um.id = cm.userId')
+        .select([
+          'cm.id AS centerId',
+          'cm.name AS name',
+          'cm.address AS address',
+          'cm.phone AS phone',
+          'cm.userId AS adminId',
+          "CONCAT(um.firstName, ' ', COALESCE(um.lastName, '')) AS centerAdmin",
+        ])
+        .where('cm.id = :centerId', { centerId: id })
+        .andWhere('cm.status = :status', { status: StatusType.Active })
+        .getRawOne();
+      return center;
+    } catch (err) {
+      if (err.status) throw err;
+      throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
   async create(uid: any, createCenterDto: CreateCenterDto) {
     try {
       const existingCenter = await this.centerMasterRepository.findOne({
