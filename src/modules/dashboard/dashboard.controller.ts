@@ -88,6 +88,8 @@ export class DashboardController {
         studentCaseAssigned: [
           {
             studentId: '1',
+            studentName: 'Aarav Sharma',
+            user: 'Dr. Kapoor',
             specialization: [
               {
                 id: '1',
