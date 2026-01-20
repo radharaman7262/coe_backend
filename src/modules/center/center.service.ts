@@ -8,7 +8,7 @@ import {
 import { CreateCenterDto } from './dto/create-center.dto';
 import { UpdateCenterDto } from './dto/update-center.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Connection, Repository } from 'typeorm';
+import { Connection, Not, Repository } from 'typeorm';
 import { CenterMaster } from './entities/center.entity';
 import { CreateCenterAdminDto } from './dto/create-center-admin.dto';
 import {
@@ -258,6 +258,51 @@ export class CenterService {
         throw error;
       }
       throw new BadRequestException(error);
+    }
+  }
+
+  async updateCenter(
+    id: string,
+    updateCenterDto: UpdateCenterDto,
+    tokenDetails: any,
+  ) {
+    try {
+      const center = await this.centerMasterRepository.findOne({
+        where: { id: id },
+      });
+      if (!center) {
+        throw new HttpException('No Center Found', HttpStatus.NOT_FOUND);
+      }
+
+      const centerDetails = await this.centerMasterRepository.findOne({
+        where: {
+          id: Not(id),
+          name: updateCenterDto.name,
+        },
+      });
+
+      if (centerDetails) {
+        throw new HttpException(
+          'A Center with same details already exists.',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+
+      center.name = updateCenterDto.name ?? center.name;
+      center.address = updateCenterDto.address ?? center.address;
+      center.phone = updateCenterDto.phone ?? center.phone;
+      center.user = updateCenterDto.adminId
+        ? ({ id: updateCenterDto.adminId } as any)
+        : null;
+      center.updatedBy = tokenDetails.userId ?? null;
+
+      await this.centerMasterRepository.save(center);
+      return 'Update successfully';
+    } catch (err) {
+      if (err.status) {
+        throw err;
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
     }
   }
 }

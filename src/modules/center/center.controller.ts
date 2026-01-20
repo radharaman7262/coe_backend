@@ -9,6 +9,7 @@ import {
   UseGuards,
   Req,
   Query,
+  Put,
 } from '@nestjs/common';
 import { CenterService } from './center.service';
 import { CreateCenterDto } from './dto/create-center.dto';
@@ -62,5 +63,14 @@ export class CenterController {
   ) {
     const uid = Number(request?.user?.userId) || null;
     return this.centerService.updateStatus(id, +status, uid);
+  }
+
+  @Put(':id')
+  updateCenter(
+    @Req() request: any,
+    @Param('id') id: string,
+    @Body() updateCenterDto: UpdateCenterDto,
+  ) {
+    return this.centerService.updateCenter(id, updateCenterDto, request.user);
   }
 }
