@@ -18,10 +18,37 @@ import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 import { CreateCenterAdminDto } from './dto/create-center-admin.dto';
 import { ApiQuery } from '@nestjs/swagger';
 
-@UseGuards(JwtAuthGuard)
+// @UseGuards(JwtAuthGuard)
 @Controller('center')
 export class CenterController {
   constructor(private readonly centerService: CenterService) {}
+
+  @Get()
+  @ApiQuery({
+    name: 'search',
+    required: false,
+    type: String,
+    description: 'Search by center name or id',
+  })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    type: Number,
+    description: 'Page number (default: 1)',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    type: Number,
+    description: 'Items per page (default: 10)',
+  })
+  centerList(
+    @Query('search') search?: string,
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+  ) {
+    return this.centerService.centerList(Number(page), Number(limit), search);
+  }
 
   @Get('admin')
   @ApiQuery({

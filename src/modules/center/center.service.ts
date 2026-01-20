@@ -18,6 +18,7 @@ import {
 import * as bcrypt from 'bcrypt';
 import { RoleMaster } from '../roles/entities/role.entity';
 import { Role, StatusType } from 'src/utils/enums';
+import { calculateOffset } from 'src/utils/utils';
 
 @Injectable()
 export class CenterService {
@@ -32,6 +33,48 @@ export class CenterService {
     private readonly roleMasterRepository: Repository<RoleMaster>,
     private connection: Connection,
   ) {}
+
+  async centerList(page: number, limit: number, search?: string) {
+    try {
+      const offset = calculateOffset(page, limit);
+
+      const query = this.centerMasterRepository
+        .createQueryBuilder('cm')
+        .leftJoin('usermaster', 'um', 'um.id = cm.userId')
+        .select([
+          'cm.id AS centerId',
+          'cm.name AS name',
+          'cm.address AS address',
+          'cm.phone AS phone',
+          'cm.status AS status',
+          'cm.userId AS adminId',
+          "CONCAT(um.firstName, ' ', COALESCE(um.lastName, '')) AS centerAdmin",
+          'um.email AS email',
+        ])
+        .limit(limit)
+        .offset(offset);
+
+      // Search by center name OR center id
+      if (search) {
+        query.andWhere('(cm.name LIKE :search OR cm.id = :idSearch)', {
+          search: `%${search}%`,
+          idSearch: Number(search) || 0,
+        });
+      }
+      const center = await query.getRawMany();
+      const total = await query.getCount();
+
+      return {
+        results: center,
+        page: page,
+        limit: limit,
+        totalCount: total,
+      };
+    } catch (err) {
+      if (err.status) throw err;
+      throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
+    }
+  }
 
   async centerAdminList(search?: string) {
     try {
