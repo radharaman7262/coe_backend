@@ -83,7 +83,7 @@ export class CenterService {
         .createQueryBuilder('cm')
         .select(['cm.id AS centerId', 'cm.name AS name']);
 
-      // Search by center name OR center id
+      // Search by center name
       if (search) {
         query.andWhere('cm.name LIKE :search', {
           search: `%${search}%`,
