@@ -87,7 +87,6 @@ export class CenterService {
       if (search) {
         query.andWhere('cm.name LIKE :search', {
           search: `%${search}%`,
-          idSearch: Number(search) || 0,
         });
       }
       return await query.getRawMany();
