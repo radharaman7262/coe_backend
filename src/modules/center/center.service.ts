@@ -368,4 +368,72 @@ export class CenterService {
       throw new HttpException(err, HttpStatus.BAD_REQUEST);
     }
   }
+
+  async centerAdminDetailsById(id: string) {
+    try {
+      const centerAdmin = await this.userMasterRepository
+        .createQueryBuilder('um')
+        .innerJoin('rolemaster', 'rm', 'rm.id = um.roleId')
+        .innerJoin('userspecializationmapping', 'usm', 'usm.userId = um.id')
+        .innerJoin(
+          'specializationmaster',
+          'usma',
+          'usma.id = usm.specializationId',
+        )
+        .leftJoin('centermaster', 'cm', 'cm.userId = um.id')
+        .select([
+          'um.id AS id',
+          'um.firstName AS firstName',
+          'um.lastName AS lastName',
+          'um.phone AS phone',
+          'um.email AS email',
+          'um.roleId AS roleId',
+          'rm.name AS roleName',
+          'usm.specializationId AS specializationId',
+          'usma.name AS specializationName',
+          'cm.id AS centerId',
+          'cm.name AS centerName',
+        ])
+        .where('rm.name = :roleName', { roleName: Role.CenterAdmin })
+        .andWhere('um.id = :id', { id })
+        .getRawMany();
+      const resultMap = {};
+
+      for (const item of centerAdmin) {
+        if (!resultMap[item.id]) {
+          resultMap[item.id] = {
+            id: item.id,
+            firstName: item.firstName,
+            lastName: item.lastName,
+            phone: item.phone,
+            email: item.email,
+            roleId: item.roleId,
+            roleName: item.roleName,
+            specialization: [],
+            centerId: item.centerId,
+            centerName: item.centerName,
+          };
+        }
+
+        // Add specialization (avoid duplicates)
+        if (item.specializationId && item.specializationName) {
+          const exists = resultMap[item.id].specialization.some(
+            (s) => s.specializationId === item.specializationId,
+          );
+
+          if (!exists) {
+            resultMap[item.id].specialization.push({
+              specializationId: item.specializationId,
+              specializationName: item.specializationName,
+            });
+          }
+        }
+      }
+
+      return Object.values(resultMap);
+    } catch (err) {
+      if (err.status) throw err;
+      throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
+    }
+  }
 }

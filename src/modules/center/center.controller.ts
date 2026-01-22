@@ -112,4 +112,9 @@ export class CenterController {
   ) {
     return this.centerService.updateCenter(id, updateCenterDto, request.user);
   }
+
+  @Get('admin/:id')
+  centerAdminDetailsById(@Param('id') id: string) {
+    return this.centerService.centerAdminDetailsById(id);
+  }
 }
