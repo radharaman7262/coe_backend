@@ -76,6 +76,26 @@ export class CenterService {
     }
   }
 
+  //For Create Admin Center Dropdown List
+  async centerListDropdown(search?: string) {
+    try {
+      const query = this.centerMasterRepository
+        .createQueryBuilder('cm')
+        .select(['cm.id AS centerId', 'cm.name AS name']);
+
+      // Search by center name
+      if (search) {
+        query.andWhere('cm.name LIKE :search', {
+          search: `%${search}%`,
+        });
+      }
+      return await query.getRawMany();
+    } catch (err) {
+      if (err.status) throw err;
+      throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
   async centerAdminList(search?: string) {
     try {
       const query = this.userMasterRepository
