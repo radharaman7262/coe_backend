@@ -117,4 +117,17 @@ export class CenterController {
   centerAdminDetailsById(@Param('id') id: string) {
     return this.centerService.centerAdminDetailsById(id);
   }
+
+  @Put('admin/:id')
+  updateCenterAdmin(
+    @Param('id') id: string,
+    @Req() request: any,
+    @Body() createCenterAdminDto: CreateCenterAdminDto,
+  ) {
+    return this.centerService.updateCenterAdmin(
+      id,
+      request.user.userId,
+      createCenterAdminDto,
+    );
+  }
 }

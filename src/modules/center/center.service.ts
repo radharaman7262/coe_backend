@@ -10,7 +10,10 @@ import { UpdateCenterDto } from './dto/update-center.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Connection, Not, Repository } from 'typeorm';
 import { CenterMaster } from './entities/center.entity';
-import { CreateCenterAdminDto } from './dto/create-center-admin.dto';
+import {
+  CreateCenterAdminDto,
+  UpdateCenterAdminDto,
+} from './dto/create-center-admin.dto';
 import {
   UserMaster,
   UserSpecializationMapping,
@@ -434,6 +437,131 @@ export class CenterService {
     } catch (err) {
       if (err.status) throw err;
       throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async updateCenterAdmin(
+    userId: string,
+    uid: string,
+    updateCenterAdminDto: UpdateCenterAdminDto,
+  ) {
+    const queryRunner = this.connection.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      // 1. Find existing user
+      const existingUser = await queryRunner.manager.findOne(UserMaster, {
+        where: { id: userId },
+        relations: ['role', 'userType'],
+      });
+
+      if (!existingUser) {
+        throw new HttpException('Center Admin not found', HttpStatus.NOT_FOUND);
+      }
+
+      // 2. Email uniqueness check (exclude current user)
+      if (updateCenterAdminDto.email) {
+        const emailExists = await queryRunner.manager.findOne(UserMaster, {
+          where: {
+            email: updateCenterAdminDto.email,
+            id: Not(userId),
+          },
+        });
+
+        if (emailExists) {
+          throw new HttpException(
+            `${updateCenterAdminDto.email} already exists!`,
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+      }
+
+      // 3. Update role & userType if roleId changed
+      if (updateCenterAdminDto.roleId) {
+        const role = await queryRunner.manager.findOne(RoleMaster, {
+          where: { id: updateCenterAdminDto.roleId },
+          relations: ['userType'],
+        });
+
+        existingUser.role = { id: role.id } as any;
+        existingUser.userType = { id: role.userType.id } as any;
+      }
+
+      // 4. Update basic user fields
+      Object.assign(existingUser, {
+        firstName: updateCenterAdminDto.firstName,
+        lastName: updateCenterAdminDto.lastName,
+        phone: updateCenterAdminDto.phone,
+        email: updateCenterAdminDto.email,
+        updatedBy: uid,
+      });
+
+      await queryRunner.manager.save(UserMaster, existingUser);
+
+      // 5. Update specialization mapping (DELETE + INSERT)
+      await queryRunner.manager.delete(UserSpecializationMapping, {
+        user: { id: userId },
+      });
+
+      if (updateCenterAdminDto.specialization?.length) {
+        const specializationEntities = updateCenterAdminDto.specialization.map(
+          (item) =>
+            queryRunner.manager.create(UserSpecializationMapping, {
+              user: { id: userId } as any,
+              specialization: { id: item.id } as any,
+              createdBy: { id: uid } as any,
+              updatedBy: { id: uid } as any,
+            }),
+        );
+
+        await queryRunner.manager.save(
+          UserSpecializationMapping,
+          specializationEntities,
+        );
+      }
+
+      // 6. Update center mapping
+      if (updateCenterAdminDto.centerId) {
+        const center = await queryRunner.manager.findOne(CenterMaster, {
+          where: { id: updateCenterAdminDto.centerId },
+          relations: ['user'],
+        });
+
+        if (!center) {
+          throw new HttpException('Center not found', HttpStatus.BAD_REQUEST);
+        }
+
+        // Prevent mapping to another admin
+        if (center.user && center.user.id !== userId) {
+          throw new HttpException(
+            'Center already mapped with another admin',
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+
+        center.user = { id: userId } as any;
+        center.updatedBy = { id: userId } as any;
+
+        await queryRunner.manager.save(CenterMaster, center);
+      }
+
+      await queryRunner.commitTransaction();
+
+      return {
+        message: 'Center admin updated successfully',
+      };
+    } catch (err) {
+      await queryRunner.rollbackTransaction();
+
+      if (err.status) throw err;
+
+      throw new HttpException(
+        err.message || 'Something went wrong',
+        HttpStatus.BAD_REQUEST,
+      );
+    } finally {
+      await queryRunner.release();
     }
   }
 }
