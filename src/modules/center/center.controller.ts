@@ -73,6 +73,38 @@ export class CenterController {
     return this.centerService.centerAdminList(search);
   }
 
+  // Center Admin List for Table View
+  @Get('admin/list')
+  @ApiQuery({
+    name: 'search',
+    required: false,
+    type: String,
+    description: 'Search by center admin name or id',
+  })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    type: Number,
+    description: 'Page number (default: 1)',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    type: Number,
+    description: 'Items per page (default: 10)',
+  })
+  centerAdminListWithPagination(
+    @Query('search') search?: string,
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+  ) {
+    return this.centerService.centerAdminListWithPagination(
+      Number(page),
+      Number(limit),
+      search,
+    );
+  }
+
   @Get(':id')
   centerById(@Param('id') id: string) {
     return this.centerService.centerById(id);

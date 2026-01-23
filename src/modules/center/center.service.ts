@@ -22,6 +22,10 @@ import * as bcrypt from 'bcrypt';
 import { RoleMaster } from '../roles/entities/role.entity';
 import { Role, StatusType } from 'src/utils/enums';
 import { calculateOffset } from 'src/utils/utils';
+import {
+  centerAdminListCountQuery,
+  centerAdminListQuery,
+} from 'src/utils/rawQueries';
 
 @Injectable()
 export class CenterService {
@@ -119,6 +123,100 @@ export class CenterService {
 
       const admin = await query.getRawMany();
       return admin;
+    } catch (err) {
+      if (err.status) throw err;
+      throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  // For Center Admin Table View
+
+  async centerAdminListWithPagination(
+    page: number,
+    limit: number,
+    search?: string,
+  ) {
+    try {
+      const startRow = (page - 1) * limit + 1;
+      const endRow = page * limit;
+
+      let listQuery = centerAdminListQuery;
+      let countQuery = centerAdminListCountQuery;
+
+      const listParams: any[] = [];
+      const countParams: any[] = [];
+
+      if (search) {
+        const searchCondition = `
+        AND (
+          CONCAT(um.firstName, ' ', COALESCE(um.lastName, '')) LIKE ?
+          OR um.id = ?
+        )
+      `;
+
+        listQuery = listQuery.replace(
+          '/**SEARCH_CONDITION**/',
+          searchCondition,
+        );
+        countQuery = countQuery.replace(
+          '/**SEARCH_CONDITION**/',
+          searchCondition,
+        );
+
+        listParams.push(`%${search}%`, Number(search) || 0);
+        countParams.push(`%${search}%`, Number(search) || 0);
+      } else {
+        listQuery = listQuery.replace('/**SEARCH_CONDITION**/', '');
+        countQuery = countQuery.replace('/**SEARCH_CONDITION**/', '');
+      }
+
+      // row range params
+      listParams.push(startRow, endRow);
+
+      const results = await this.connection.query(listQuery, listParams);
+      const countResult = await this.connection.query(countQuery, countParams);
+
+      const totalCount = Number(countResult[0]?.count || 0);
+
+      const resultMap = {};
+
+      for (const item of results) {
+        if (!resultMap[item.id]) {
+          resultMap[item.id] = {
+            id: item.id,
+            firstName: item.firstName,
+            lastName: item.lastName,
+            phone: item.phone,
+            email: item.email,
+            roleId: item.roleId,
+            roleName: item.roleName,
+            specialization: [],
+            centerId: item.centerId,
+            centerName: item.centerName,
+            status: item.status,
+          };
+        }
+
+        // Add specialization (avoid duplicates)
+        if (item.specializationId && item.specializationName) {
+          const exists = resultMap[item.id].specialization.some(
+            (s) => s.specializationId === item.specializationId,
+          );
+
+          if (!exists) {
+            resultMap[item.id].specialization.push({
+              specializationId: item.specializationId,
+              specializationName: item.specializationName,
+            });
+          }
+        }
+      }
+      return {
+        results: Object.values(resultMap),
+        page: page,
+        limit: limit,
+        totalCount: totalCount,
+      };
     } catch (err) {
       if (err.status) throw err;
       throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
