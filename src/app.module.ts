@@ -18,6 +18,7 @@ import { CenterModule } from './modules/center/center.module';
 import { EducatorModule } from './modules/educator/educator.module';
 import { SlotsModule } from './modules/slots/slots.module';
 import { ClinicalPsychologistModule } from './modules/clinical-psychologist/clinical-psychologist.module';
+import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
   imports: [
@@ -63,6 +64,7 @@ import { ClinicalPsychologistModule } from './modules/clinical-psychologist/clin
     EducatorModule,
     SlotsModule,
     ClinicalPsychologistModule,
+    AdminModule,
   ],
   providers: [],
 })

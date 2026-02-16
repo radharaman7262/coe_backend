@@ -1,0 +1,129 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Req,
+  UseInterceptors,
+  UploadedFiles,
+  Query,
+} from '@nestjs/common';
+import { AdminService } from './admin.service';
+import { CreateAdminDto } from './dto/create-admin.dto';
+import { UpdateAdminDto } from './dto/update-admin.dto';
+import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
+import { request } from 'http';
+import { CreateStudentDto } from './dto/create-student.dto';
+import { studentDocumentsMulterConfig } from 'src/uploads/multer/student-documents.multer';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { ApiBody, ApiConsumes, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { CreateStudentSwaggerDto } from './dto/create-student-swagger.dto';
+import { AssignSessionDto } from './dto/create-assign-session.dto';
+import { CreateStaffDto } from './dto/create-staff.dto';
+
+// @UseGuards(JwtAuthGuard)
+@Controller('admin')
+export class AdminController {
+  constructor(private readonly adminService: AdminService) {}
+
+  @Post('students')
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: CreateStudentSwaggerDto })
+  @UseInterceptors(
+    FilesInterceptor('documents', 2, studentDocumentsMulterConfig),
+  )
+  @ApiConsumes('multipart/form-data')
+  async createStudent(
+    @UploadedFiles() files: Express.Multer.File[],
+    @Body() createStudentDto: CreateStudentDto,
+    @Req() req: Request,
+  ) {
+    const uid = (req as any).user?.id;
+
+    return this.adminService.createStudent(uid, createStudentDto, files);
+  }
+
+  @Get('psychologist')
+  @ApiQuery({
+    name: 'search',
+    required: false,
+    type: String,
+    description: 'Search psychologist by first or last name',
+  })
+  async findAllPsychologist(@Query('search') search?: string) {
+    return await this.adminService.findAllPsychologist(search);
+  }
+
+  @Get('psychologist/:userId')
+  @ApiParam({ name: 'userId', type: Number })
+  @ApiQuery({ name: 'startDate', required: true })
+  @ApiQuery({ name: 'endDate', required: true })
+  async getAvailability(
+    @Param('userId') userId: string,
+    @Query('startDate') startDate: string,
+    @Query('endDate') endDate: string,
+  ) {
+    return this.adminService.getPsychologistAvailability(
+      userId,
+      startDate,
+      endDate,
+    );
+  }
+
+  @Post('assign-session')
+  @ApiBody({ type: AssignSessionDto })
+  async assignSession(@Body() dto: AssignSessionDto, @Req() req: Request) {
+    const uid = (req as any).user?.id;
+    return this.adminService.assignSession(uid, dto);
+  }
+
+  @Get('students')
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'status', required: false })
+  async getStudentList(
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+    @Query('search') search?: string,
+    @Query('status') status?: number,
+  ) {
+    return this.adminService.getStudentList(
+      Number(page),
+      Number(limit),
+      search,
+      status,
+    );
+  }
+
+  @Post('staff')
+  @ApiBody({ type: CreateStaffDto })
+  async createStaff(@Body() dto: CreateStaffDto, @Req() req: Request) {
+    const adminId = (req as any).user?.id;
+    return this.adminService.createStaff(adminId, dto);
+  }
+
+  @Get()
+  findAll() {
+    return this.adminService.findAll();
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.adminService.findOne(+id);
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() updateAdminDto: UpdateAdminDto) {
+    return this.adminService.update(+id, updateAdminDto);
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.adminService.remove(+id);
+  }
+}

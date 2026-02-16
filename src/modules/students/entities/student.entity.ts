@@ -111,9 +111,9 @@ export class StudentDocumentMapping extends Base {
   @Column({ type: 'varchar', length: 255 })
   name: string;
 
-  @ManyToOne(() => Student, { nullable: true })
+  @ManyToOne(() => Student, { nullable: false })
   @JoinColumn({ name: 'studentId' })
-  student: Student | null;
+  student: Student;
 
   @Column({ type: 'varchar', length: 255 })
   url: string;
