@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   UseGuards,
+  Req,
 } from '@nestjs/common';
 import { DashboardService } from './dashboard.service';
 import { CreateDashboardDto } from './dto/create-dashboard.dto';
@@ -102,5 +103,15 @@ export class DashboardController {
         ],
       },
     ];
+  }
+
+  @Post('center-setup/status-change/:id/:status')
+  async updateStatus(
+    @Req() request: any,
+    @Param('id') id: string,
+    @Param('status') status: string,
+  ) {
+    const uid = Number(request?.user?.userId) || null;
+    return this.dashboardService.updateStatus(id, +status, uid);
   }
 }

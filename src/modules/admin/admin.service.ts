@@ -318,7 +318,7 @@ export class AdminService {
         notes: dto.notes ?? null,
         goal: dto.goal ?? null,
         subGoal: dto.subGoal ?? null,
-        status: '1',
+        status: '0',
         createdBy: { id: adminId } as any,
         updatedBy: { id: adminId } as any,
       });
@@ -501,6 +501,405 @@ export class AdminService {
 
       console.error('Create Staff Error:', error);
       throw new HttpException('Failed to create staff', HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async getStaffList(page: number, limit: number) {
+    try {
+      const skip = (page - 1) * limit;
+
+      const qb = this.userRepository
+        .createQueryBuilder('u')
+        .leftJoin('rolemaster', 'r', 'r.id = u.roleId')
+        .leftJoin('userspecializationmapping', 'usm', 'usm.userId = u.id')
+        .leftJoin(
+          'specializationmaster',
+          'spec',
+          'spec.id = usm.specializationId',
+        )
+        .leftJoin('slotbookingmaster', 'sb', 'sb.userId = u.id')
+        .where('u.roleId NOT IN (:...excludedRoles)', {
+          excludedRoles: [1],
+        })
+        .andWhere('u.status IN (0,1)');
+
+      qb.select([
+        'u.id AS id',
+        'u.firstName AS firstName',
+        'u.lastName AS lastName',
+        'u.email AS email',
+        'u.phone AS phone',
+        'u.status AS status',
+        'r.name AS roleName',
+        'GROUP_CONCAT(DISTINCT spec.name) AS specializations',
+        'COUNT(DISTINCT sb.studentId) AS assignedStudents',
+      ])
+        .groupBy('u.id')
+        .orderBy('u.createdAt', 'ASC')
+        .offset(skip)
+        .limit(limit);
+
+      const data = await qb.getRawMany();
+
+      const total = await this.userRepository
+        .createQueryBuilder('u')
+        .where('u.roleId NOT IN (:...excludedRoles)', {
+          excludedRoles: [1],
+        })
+        .andWhere('u.status IN (0,1)')
+        .getCount();
+
+      return {
+        total,
+        page,
+        limit,
+        data: data.map((row) => ({
+          id: row.id,
+          name: `${row.firstName} ${row.lastName}`,
+          email: row.email,
+          role: row.roleName,
+          specialist: row.specializations ? row.specializations.split(',') : [],
+          phone: row.phone,
+          assignedStudents: Number(row.assignedStudents),
+          status: row.status,
+        })),
+      };
+    } catch (error) {
+      console.error('Get Staff List Error:', error);
+      throw new HttpException(
+        'Failed to fetch staff list',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+  }
+
+  private calculateAge(dob: Date): number {
+    const today = new Date();
+    const birthDate = new Date(dob);
+
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const month = today.getMonth() - birthDate.getMonth();
+
+    if (month < 0 || (month === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+
+    return age;
+  }
+
+  async getSessionList(
+    userId: number,
+    page: number,
+    limit: number,
+    search?: string,
+    status?: number,
+    assignedToMe?: string,
+  ) {
+    try {
+      const skip = (page - 1) * limit;
+
+      const qb = this.slotBookingRepo
+        .createQueryBuilder('sb')
+        .leftJoin('studentMaster', 'student', 'student.id = sb.studentId')
+        .leftJoin('userMaster', 'staff', 'staff.id = sb.userId')
+        .leftJoin('userspecializationmapping', 'usm', 'usm.userId = staff.id')
+        .leftJoin('specializationmaster', 'sm', 'sm.id = usm.specializationId')
+        .leftJoin('slotTimeMaster', 'slot', 'slot.id = sb.slotId');
+
+      if (status !== undefined) {
+        qb.andWhere('sb.status = :status', { status });
+      }
+
+      if (assignedToMe === 'true' && userId) {
+        qb.andWhere('sb.userId = :userId', { userId });
+      }
+
+      if (search) {
+        qb.andWhere(
+          `(student.name LIKE :search 
+          OR staff.firstName LIKE :search 
+          OR staff.lastName LIKE :search
+          OR sm.name LIKE :search)`,
+          { search: `%${search}%` },
+        );
+      }
+
+      qb.select([
+        'sb.id AS sessionId',
+        'student.id AS studentId',
+        'sb.bookingDate AS bookingDate',
+        'sb.status AS status',
+        'student.name AS studentName',
+        'student.dob AS dob',
+        'student.gender AS gender',
+        'staff.firstName AS staffFirstName',
+        'staff.lastName AS staffLastName',
+        'slot.startTime AS startTime',
+        'slot.endTime AS endTime',
+        'GROUP_CONCAT(DISTINCT sm.name) AS specializations',
+      ])
+        .groupBy('sb.id')
+        .orderBy('sb.createdAt', 'DESC')
+        .limit(limit)
+        .offset(skip);
+
+      const rawData = await qb.getRawMany();
+
+      const data = rawData.map((item) => ({
+        studentId: item.studentId,
+        sessionId: item.sessionId,
+        studentName: item.studentName,
+        age: item.dob ? this.calculateAge(item.dob) : null,
+        gender: item.gender,
+        staffName:
+          `${item.staffFirstName ?? ''} ${item.staffLastName ?? ''}`.trim(),
+        specializations: item.specializations
+          ? item.specializations.split(',')
+          : [],
+        bookingDate: item.bookingDate,
+        startTime: item.startTime,
+        endTime: item.endTime,
+        status: item.status,
+      }));
+
+      const countQb = this.slotBookingRepo
+        .createQueryBuilder('sb')
+        .leftJoin('studentMaster', 'student', 'student.id = sb.studentId')
+        .leftJoin('userMaster', 'staff', 'staff.id = sb.userId')
+        .leftJoin('userspecializationmapping', 'usm', 'usm.userId = staff.id')
+        .leftJoin('specializationmaster', 'sm', 'sm.id = usm.specializationId');
+
+      if (status !== undefined) {
+        countQb.andWhere('sb.status = :status', { status });
+      }
+
+      if (assignedToMe === 'true' && userId) {
+        countQb.andWhere('sb.userId = :userId', { userId });
+      }
+
+      if (search) {
+        countQb.andWhere(
+          `(student.name LIKE :search 
+          OR staff.firstName LIKE :search 
+          OR staff.lastName LIKE :search
+          OR sm.name LIKE :search)`,
+          { search: `%${search}%` },
+        );
+      }
+
+      const total = await countQb.getCount();
+
+      return {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        data,
+      };
+    } catch (error) {
+      console.error('Get Session List Error:', error);
+      throw new HttpException(
+        'Failed to fetch session list',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+  }
+
+  async getStudentById(studentId: number) {
+    try {
+      const qb = this.studentRepository
+        .createQueryBuilder('s')
+        .leftJoin('slotbookingmaster', 'sb', 'sb.studentId = s.id')
+        .leftJoin('slottimemaster', 'st', 'st.id = sb.slotId')
+        .leftJoin('usermaster', 'u', 'u.id = sb.userId')
+        .leftJoin('userspecializationmapping', 'usm', 'usm.userId = u.id')
+        .leftJoin('specializationmaster', 'sm', 'sm.id = usm.specializationId')
+        .where('s.id = :studentId', { studentId })
+        .andWhere('s.status = 1');
+
+      const rawData = await qb
+        .select([
+          's.id AS studentId',
+          's.name AS studentName',
+          's.gender AS gender',
+          's.dob AS dob',
+
+          'sb.id AS sessionId',
+          'sb.bookingDate AS sessionDate',
+          'sb.status AS sessionStatus',
+
+          'st.startTime AS startTime',
+          'st.endTime AS endTime',
+
+          'u.id AS psychologistId',
+          'u.firstName AS psyFirstName',
+          'u.lastName AS psyLastName',
+
+          'GROUP_CONCAT(DISTINCT sm.name) AS specializations',
+        ])
+        .groupBy('sb.id')
+        .orderBy('sb.bookingDate', 'DESC')
+        .getRawMany();
+
+      if (!rawData.length) {
+        throw new HttpException('Student not found', HttpStatus.NOT_FOUND);
+      }
+
+      const studentInfo = {
+        studentId: rawData[0].studentId,
+        name: rawData[0].studentName,
+        age: rawData[0].dob
+          ? dayjs().diff(dayjs(rawData[0].dob), 'year')
+          : null,
+        gender: rawData[0].gender,
+      };
+
+      const sessions = rawData.map((row) => ({
+        sessionId: row.sessionId,
+        sessionDate: row.sessionDate,
+        startTime: row.startTime,
+        endTime: row.endTime,
+        sessionStatus: row.sessionStatus,
+        assignedPsychologist: row.psyFirstName
+          ? {
+              id: row.psychologistId,
+              name: `${row.psyFirstName} ${row.psyLastName}`,
+              specializations: row.specializations
+                ? row.specializations.split(',')
+                : [],
+            }
+          : null,
+      }));
+
+      return {
+        ...studentInfo,
+        sessions,
+      };
+    } catch (error) {
+      console.error('Get Student By Id Error:', error);
+      throw new HttpException(
+        'Failed to fetch student details',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+  }
+
+  async updateSession(
+    sessionId: number,
+    adminId: number,
+    dto: AssignSessionDto,
+  ) {
+    try {
+      // 🔎 Check if booking exists
+      const existingSession = await this.slotBookingRepo.findOne({
+        where: { id: String(sessionId) },
+      });
+
+      if (!existingSession) {
+        throw new HttpException('Session not found', HttpStatus.NOT_FOUND);
+      }
+
+      // 🔎 Validate Slot
+      const slot = await this.slotTimeMasterRepo.findOne({
+        where: { id: String(dto.slotId) },
+      });
+
+      if (!slot) {
+        throw new HttpException('Slot not found', HttpStatus.NOT_FOUND);
+      }
+
+      // 🔎 Validate Staff
+      const psychologist = await this.userRepository.findOne({
+        where: { id: String(dto.userId) },
+      });
+
+      if (!psychologist) {
+        throw new HttpException('Psychologist not found', HttpStatus.NOT_FOUND);
+      }
+
+      // Validate Student
+      const student = await this.studentRepository.findOne({
+        where: { id: String(dto.studentId) },
+      });
+
+      if (!student) {
+        throw new HttpException('Student not found', HttpStatus.NOT_FOUND);
+      }
+
+      // Check duplicate booking (exclude current session)
+      const duplicateBooking = await this.slotBookingRepo
+        .createQueryBuilder('sb')
+        .where('sb.slotId = :slotId', { slotId: dto.slotId })
+        .andWhere('sb.userId = :userId', { userId: dto.userId })
+        .andWhere('sb.bookingDate = :bookingDate', {
+          bookingDate: dto.bookingDate,
+        })
+        .andWhere('sb.id != :sessionId', { sessionId })
+        .getOne();
+
+      if (duplicateBooking) {
+        throw new HttpException(
+          'Slot already booked for this date',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+
+      // Check if pending session already exists for same staff & student
+      const pendingSession = await this.slotBookingRepo.findOne({
+        where: {
+          student: { id: dto.studentId } as any,
+          user: { id: dto.userId } as any,
+          status: '0',
+        },
+      });
+
+      if (pendingSession) {
+        throw new HttpException(
+          'Previous session is still pending for this student and staff',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+
+      // Check if student already booked same slot on same date
+      const studentSlotExists = await this.slotBookingRepo
+        .createQueryBuilder('sb')
+        .where('sb.studentId = :studentId', { studentId: dto.studentId })
+        .andWhere('sb.slotId = :slotId', { slotId: dto.slotId })
+        .andWhere('sb.bookingDate = :bookingDate', {
+          bookingDate: dto.bookingDate,
+        })
+        .getOne();
+
+      if (studentSlotExists) {
+        throw new HttpException(
+          'Student already has a session booked for this slot and date',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+
+      existingSession.slot = { id: dto.slotId } as any;
+      existingSession.user = { id: dto.userId } as any;
+      existingSession.student = { id: dto.studentId } as any;
+      existingSession.bookingDate = dto.bookingDate;
+      existingSession.notes = dto.notes ?? null;
+      existingSession.goal = dto.goal ?? null;
+      existingSession.subGoal = dto.subGoal ?? null;
+      existingSession.updatedBy = { id: adminId } as any;
+
+      await this.slotBookingRepo.save(existingSession);
+
+      return {
+        message: 'Session updated successfully',
+        sessionId: existingSession.id,
+      };
+    } catch (error) {
+      if (error.status) throw error;
+
+      console.error('Update Session Error:', error);
+      throw new HttpException(
+        'Failed to update session',
+        HttpStatus.BAD_REQUEST,
+      );
     }
   }
 

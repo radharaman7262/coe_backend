@@ -11,6 +11,7 @@ import {
   UseInterceptors,
   UploadedFiles,
   Query,
+  Put,
 } from '@nestjs/common';
 import { AdminService } from './admin.service';
 import { CreateAdminDto } from './dto/create-admin.dto';
@@ -105,6 +106,56 @@ export class AdminController {
   async createStaff(@Body() dto: CreateStaffDto, @Req() req: Request) {
     const adminId = (req as any).user?.id;
     return this.adminService.createStaff(adminId, dto);
+  }
+
+  @Get('dashboard/admin/staff')
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  async getStaffList(@Query('page') page = 1, @Query('limit') limit = 10) {
+    return this.adminService.getStaffList(Number(page), Number(limit));
+  }
+
+  @Get('dashboard/admin/session')
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'status', required: false })
+  @ApiQuery({ name: 'assignedToMe', required: false })
+  async getSessionList(
+    @Req() req: Request,
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+    @Query('search') search?: string,
+    @Query('status') status?: number,
+    @Query('assignedToMe') assignedToMe?: string,
+  ) {
+    const userId = (req as any).user?.id;
+
+    return this.adminService.getSessionList(
+      userId,
+      Number(page),
+      Number(limit),
+      search,
+      status,
+      assignedToMe,
+    );
+  }
+
+  @Get('students/:id')
+  async getStudentById(@Param('id') id: number) {
+    return this.adminService.getStudentById(Number(id));
+  }
+
+  @Put('dashboard/admin/session/:id')
+  @ApiBody({ type: AssignSessionDto })
+  async updateSession(
+    @Param('id') id: number,
+    @Body() dto: AssignSessionDto,
+    @Req() req: Request,
+  ) {
+    const uid = (req as any).user?.id;
+
+    return this.adminService.updateSession(Number(id), uid, dto);
   }
 
   @Get()
