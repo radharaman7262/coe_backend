@@ -19,7 +19,7 @@ import { UpdateAdminDto } from './dto/update-admin.dto';
 import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 import { request } from 'http';
 import { CreateStudentDto } from './dto/create-student.dto';
-import { studentDocumentsMulterConfig } from 'src/uploads/multer/student-documents.multer';
+import { studentDocumentsMulterConfig } from 'src/utils/student-documents.multer';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { CreateStudentSwaggerDto } from './dto/create-student-swagger.dto';
