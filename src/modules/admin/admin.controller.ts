@@ -26,7 +26,7 @@ import { CreateStudentSwaggerDto } from './dto/create-student-swagger.dto';
 import { AssignSessionDto } from './dto/create-assign-session.dto';
 import { CreateStaffDto } from './dto/create-staff.dto';
 
-// @UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard)
 @Controller('admin')
 export class AdminController {
   constructor(private readonly adminService: AdminService) {}
@@ -146,6 +146,16 @@ export class AdminController {
     return this.adminService.getStudentById(Number(id));
   }
 
+  @Get('dashboard/admin/grade')
+  async grades(@Req() req: Request) {
+    return this.adminService.grades(req.url);
+  }
+
+  @Get('dashboard/admin/occupation')
+  async occupation(@Req() req: Request) {
+    return this.adminService.occupation(req.url);
+  }
+
   @Put('dashboard/admin/session/:id')
   @ApiBody({ type: AssignSessionDto })
   async updateSession(
@@ -156,25 +166,5 @@ export class AdminController {
     const uid = (req as any).user?.id;
 
     return this.adminService.updateSession(Number(id), uid, dto);
-  }
-
-  @Get()
-  findAll() {
-    return this.adminService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.adminService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateAdminDto: UpdateAdminDto) {
-    return this.adminService.update(+id, updateAdminDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.adminService.remove(+id);
   }
 }

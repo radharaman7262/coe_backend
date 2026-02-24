@@ -13,6 +13,7 @@ import {
   SlotBookingMaster,
   SlotTimeMaster,
 } from '../slots/entities/slot.entity';
+import { cache } from 'src/utils/cache';
 
 @Module({
   imports: [
@@ -24,9 +25,10 @@ import {
       UserMaster,
       SlotBookingMaster,
       SlotTimeMaster,
+      GradeMaster,
     ]),
   ],
   controllers: [AdminController],
-  providers: [AdminService],
+  providers: [AdminService, cache],
 })
 export class AdminModule {}
