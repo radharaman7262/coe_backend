@@ -123,7 +123,7 @@ export class AdminService {
         message: 'Student created successfully',
         studentId: savedStudent.id,
       };
-    } catch (err) {
+    } catch (err: any) {
       if (err.status) {
         throw err;
       }
@@ -329,7 +329,7 @@ export class AdminService {
         message: 'Session assigned successfully',
         bookingId: booking.id,
       };
-    } catch (error) {
+    } catch (error: any) {
       if (error.status) throw error;
 
       console.error('Assign Session Error:', error);
@@ -496,7 +496,7 @@ export class AdminService {
         message: 'Staff created successfully',
         userId: savedUser.id,
       };
-    } catch (error) {
+    } catch (error: any) {
       if (error.status) throw error;
 
       console.error('Create Staff Error:', error);
@@ -892,7 +892,7 @@ export class AdminService {
         message: 'Session updated successfully',
         sessionId: existingSession.id,
       };
-    } catch (error) {
+    } catch (error: any) {
       if (error.status) throw error;
 
       console.error('Update Session Error:', error);
