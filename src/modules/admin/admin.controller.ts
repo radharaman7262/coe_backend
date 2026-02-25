@@ -26,7 +26,7 @@ import { CreateStudentSwaggerDto } from './dto/create-student-swagger.dto';
 import { AssignSessionDto } from './dto/create-assign-session.dto';
 import { CreateStaffDto } from './dto/create-staff.dto';
 
-@UseGuards(JwtAuthGuard)
+// @UseGuards(JwtAuthGuard)
 @Controller('admin')
 export class AdminController {
   constructor(private readonly adminService: AdminService) {}
@@ -166,5 +166,94 @@ export class AdminController {
     const uid = (req as any).user?.id;
 
     return this.adminService.updateSession(Number(id), uid, dto);
+  }
+
+  @Get('stats')
+  async stats() {
+    return {
+      staff: '21',
+      activeStudents: '23',
+      sessionConducted: '31',
+    };
+  }
+
+  @Get('upcoming-session')
+  @ApiQuery({ name: 'page', required: false, default: 1 })
+  @ApiQuery({ name: 'limit', required: false, default: 10 })
+  async upcomingSession(
+    @Req() req: Request,
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+  ) {
+    return [
+      {
+        userName: 'Anjali Sharma',
+        specialization: 'Therapist',
+        studentId: '12',
+        studentName: 'Aarav Mehta',
+        sessionId: '1',
+        sessionDate: '2026-06-04',
+        sessionStartTime: '10:00',
+        sessionEndTime: '10:30',
+      },
+      {
+        userName: 'Aman Sharma',
+        specialization: 'Therapist',
+        studentId: '12',
+        studentName: 'Aarav Mehta',
+        sessionId: '1',
+        sessionDate: '2026-06-04',
+        sessionStartTime: '10:00',
+        sessionEndTime: '10:30',
+      },
+      {
+        userName: 'Nitin',
+        specialization: 'Operational Therapist',
+        studentId: '12',
+        studentName: 'Aarav Juneja',
+        sessionId: '1',
+        sessionDate: '2026-06-04',
+        sessionStartTime: '14:00',
+        sessionEndTime: '14:30',
+      },
+    ];
+  }
+
+  @Get('recent-activity')
+  async recentActivity() {
+    return [
+      {
+        date: '12-01-2026',
+        newUser: [
+          {
+            id: '1',
+            name: 'Aman Sharma',
+            specialization: [
+              {
+                id: '1',
+                name: 'Clinical Pschyologist',
+              },
+            ],
+            center: 'Mother Grace Delhi',
+            time: '2026-01-03 10:54:37',
+          },
+        ],
+        studentCaseAssigned: [
+          {
+            studentId: '1',
+            studentName: 'Aarav Sharma',
+            user: 'Dr. Kapoor',
+            specialization: [
+              {
+                id: '1',
+                name: 'Clinical Pschyologist',
+              },
+            ],
+            center: 'Mother Grace Delhi',
+            time: '2026-01-03 10:54:37',
+          },
+        ],
+      },
+    ];
   }
 }
