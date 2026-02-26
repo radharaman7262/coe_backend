@@ -6,6 +6,7 @@ import {
   IsNotEmpty,
   MaxLength,
 } from 'class-validator';
+import { Column } from 'typeorm';
 
 export class UpsertCaseStudyDto {
   @IsNumber()
@@ -16,9 +17,12 @@ export class UpsertCaseStudyDto {
   @IsNumber()
   refUserId?: number;
 
-  @IsOptional()
-  @IsIn([0, 1])
-  nicu?: number;
+  @Column({
+    type: 'tinyint',
+    width: 1,
+    nullable: true,
+  })
+  nicu: number;
 
   @IsOptional()
   @IsString()

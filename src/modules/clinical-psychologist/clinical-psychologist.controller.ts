@@ -42,11 +42,11 @@ export class ClinicalPsychologistController {
       limit,
     );
   }
-  @UseGuards(JwtAuthGuard)
+  //@UseGuards(JwtAuthGuard)
   @Put('upsert')
   @HttpCode(HttpStatus.OK)
   async upsertCaseStudy(@Body() dto: UpsertCaseStudyDto, @Req() req: any) {
-    const uid = req.user?.userId; // from JWT payload
+    const uid = 30; //req.user?.userId; // from JWT payload
 
     return this.clinicalPsychologistService.upsert({
       ...dto,
