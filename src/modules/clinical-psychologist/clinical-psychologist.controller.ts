@@ -8,11 +8,17 @@ import {
   Delete,
   Req,
   Query,
+  UseGuards,
+  Put,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ClinicalPsychologistService } from './clinical-psychologist.service';
 import { CreateClinicalPsychologistDto } from './dto/create-clinical-psychologist.dto';
 import { UpdateClinicalPsychologistDto } from './dto/update-clinical-psychologist.dto';
 import { ApiQuery } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/access-control/jwt-auth.guard';
+import { UpsertCaseStudyDto } from './dto/upsert-case-study.dto';
 
 @Controller('clinical-psychologist')
 export class ClinicalPsychologistController {
@@ -35,5 +41,17 @@ export class ClinicalPsychologistController {
       page,
       limit,
     );
+  }
+  //@UseGuards(JwtAuthGuard)
+  @Put('upsert')
+  @HttpCode(HttpStatus.OK)
+  async upsertCaseStudy(@Body() dto: UpsertCaseStudyDto, @Req() req: any) {
+    const uid = 30; //req.user?.userId; // from JWT payload
+
+    return this.clinicalPsychologistService.upsert({
+      ...dto,
+      createdBy: uid,
+      updatedBy: uid,
+    });
   }
 }
