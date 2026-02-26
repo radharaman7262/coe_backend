@@ -17,7 +17,7 @@ import { ClinicalPsychologistService } from './clinical-psychologist.service';
 import { CreateClinicalPsychologistDto } from './dto/create-clinical-psychologist.dto';
 import { UpdateClinicalPsychologistDto } from './dto/update-clinical-psychologist.dto';
 import { ApiQuery } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../auth/access-control/jwt-auth.guard';
+import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 import { UpsertCaseStudyDto } from './dto/upsert-case-study.dto';
 
 @Controller('clinical-psychologist')
@@ -26,6 +26,7 @@ export class ClinicalPsychologistController {
     private readonly clinicalPsychologistService: ClinicalPsychologistService,
   ) {}
 
+  @UseGuards(JwtAuthGuard)
   @Get('upcoming-session')
   @ApiQuery({ name: 'page', required: false, default: 1 })
   @ApiQuery({ name: 'limit', required: false, default: 10 })
@@ -35,13 +36,20 @@ export class ClinicalPsychologistController {
     @Query('limit') limit = 10,
   ) {
     const userId = (req as any).user?.id;
-
     return this.clinicalPsychologistService.upcomingSession(
       userId,
       page,
       limit,
     );
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('stats')
+  async stats(@Req() req: Request) {
+    const userId = (req as any).user?.id;
+    return this.clinicalPsychologistService.stats(userId);
+  }
+
   //@UseGuards(JwtAuthGuard)
   @Put('upsert')
   @HttpCode(HttpStatus.OK)
@@ -53,5 +61,12 @@ export class ClinicalPsychologistController {
       createdBy: uid,
       updatedBy: uid,
     });
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('form-list')
+  async formList(@Req() req: Request) {
+    const userId = (req as any).user?.id;
+    return this.clinicalPsychologistService.stats(userId);
   }
 }

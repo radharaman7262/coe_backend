@@ -136,7 +136,7 @@ export class UsersService {
                 </a>
                 </p>
 
-                <p>This link will expire in <b>${expiryMinutes} minutes</b> for security reasons.</p>
+                <p>This link will expire in <b>${expiryMinutes / 60} minutes</b> for security reasons.</p>
 
                 <p>If you did not request a password reset, please ignore this email.</p>
 
