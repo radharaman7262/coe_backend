@@ -4,9 +4,12 @@ import { ClinicalPsychologistService } from './clinical-psychologist.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { SlotBookingMaster } from '../slots/entities/slot.entity';
 import { cache } from 'src/utils/cache';
+import { CaseStudyStudentMapping } from './entities/caseStudyStudentMapping.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([SlotBookingMaster])],
+  imports: [
+    TypeOrmModule.forFeature([SlotBookingMaster, CaseStudyStudentMapping]),
+  ],
   controllers: [ClinicalPsychologistController],
   providers: [ClinicalPsychologistService, cache],
 })
