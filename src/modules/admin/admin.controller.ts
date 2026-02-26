@@ -172,7 +172,7 @@ export class AdminController {
   async stats() {
     return {
       staff: '21',
-      activeStudents: '23',
+      students: '23',
       sessionConducted: '31',
     };
   }
