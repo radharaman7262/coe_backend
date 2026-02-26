@@ -11,6 +11,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
 
 import {
+  GradeMaster,
   LanguageMaster,
   Student,
   StudentDocumentMapping,
@@ -32,6 +33,7 @@ import {
   SpecializationMaster,
 } from '../roles/entities/role.entity';
 import { UserTypeMaster } from '../user-type/entities/user-type.entity';
+import { cache } from 'src/utils/cache';
 const isSameOrBefore = require('dayjs/plugin/isSameOrBefore');
 
 dayjs.extend(isSameOrBefore);
@@ -50,6 +52,9 @@ export class AdminService {
     private readonly slotTimeMasterRepo: Repository<SlotTimeMaster>,
     @InjectRepository(LanguageMaster)
     private readonly languageRepo: Repository<LanguageMaster>,
+    @InjectRepository(GradeMaster)
+    private readonly gradeMasterRepo: Repository<GradeMaster>,
+    private readonly cache: cache,
   ) {}
 
   async createStudent(
@@ -903,19 +908,40 @@ export class AdminService {
     }
   }
 
-  findAll() {
-    return `This action returns all admin`;
+  async grades(url: string) {
+    try {
+      const cachedData = await this.cache.getFromCache(url);
+      if (cachedData) {
+        return cachedData;
+      }
+      const grades = await this.gradeMasterRepo.find();
+      await this.cache.setToCache(url, grades);
+      return grades;
+    } catch (err) {
+      if (err.status) {
+        throw err;
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} admin`;
-  }
-
-  update(id: number, updateAdminDto: UpdateAdminDto) {
-    return `This action updates a #${id} admin`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} admin`;
+  async occupation(url: string) {
+    try {
+      const cachedData = await this.cache.getFromCache(url);
+      if (cachedData) {
+        return cachedData;
+      }
+      const occupation = {
+        mother: [{ occupation: 'Homemaker' }],
+        father: [{ occupation: 'Farmer' }],
+      };
+      await this.cache.setToCache(url, occupation);
+      return occupation;
+    } catch (err) {
+      if (err.status) {
+        throw err;
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
   }
 }

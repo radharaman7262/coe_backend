@@ -146,6 +146,16 @@ export class AdminController {
     return this.adminService.getStudentById(Number(id));
   }
 
+  @Get('dashboard/admin/grade')
+  async grades(@Req() req: Request) {
+    return this.adminService.grades(req.url);
+  }
+
+  @Get('dashboard/admin/occupation')
+  async occupation(@Req() req: Request) {
+    return this.adminService.occupation(req.url);
+  }
+
   @Put('dashboard/admin/session/:id')
   @ApiBody({ type: AssignSessionDto })
   async updateSession(
@@ -158,23 +168,92 @@ export class AdminController {
     return this.adminService.updateSession(Number(id), uid, dto);
   }
 
-  @Get()
-  findAll() {
-    return this.adminService.findAll();
+  @Get('stats')
+  async stats() {
+    return {
+      staff: '21',
+      students: '23',
+      sessionConducted: '31',
+    };
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.adminService.findOne(+id);
+  @Get('upcoming-session')
+  @ApiQuery({ name: 'page', required: false, default: 1 })
+  @ApiQuery({ name: 'limit', required: false, default: 10 })
+  async upcomingSession(
+    @Req() req: Request,
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+  ) {
+    return [
+      {
+        userName: 'Anjali Sharma',
+        specialization: 'Therapist',
+        studentId: '12',
+        studentName: 'Aarav Mehta',
+        sessionId: '1',
+        sessionDate: '2026-06-04',
+        sessionStartTime: '10:00',
+        sessionEndTime: '10:30',
+      },
+      {
+        userName: 'Aman Sharma',
+        specialization: 'Therapist',
+        studentId: '12',
+        studentName: 'Aarav Mehta',
+        sessionId: '1',
+        sessionDate: '2026-06-04',
+        sessionStartTime: '10:00',
+        sessionEndTime: '10:30',
+      },
+      {
+        userName: 'Nitin',
+        specialization: 'Operational Therapist',
+        studentId: '12',
+        studentName: 'Aarav Juneja',
+        sessionId: '1',
+        sessionDate: '2026-06-04',
+        sessionStartTime: '14:00',
+        sessionEndTime: '14:30',
+      },
+    ];
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateAdminDto: UpdateAdminDto) {
-    return this.adminService.update(+id, updateAdminDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.adminService.remove(+id);
+  @Get('recent-activity')
+  async recentActivity() {
+    return [
+      {
+        date: '12-01-2026',
+        newUser: [
+          {
+            id: '1',
+            name: 'Aman Sharma',
+            specialization: [
+              {
+                id: '1',
+                name: 'Clinical Pschyologist',
+              },
+            ],
+            center: 'Mother Grace Delhi',
+            time: '2026-01-03 10:54:37',
+          },
+        ],
+        studentCaseAssigned: [
+          {
+            studentId: '1',
+            studentName: 'Aarav Sharma',
+            user: 'Dr. Kapoor',
+            specialization: [
+              {
+                id: '1',
+                name: 'Clinical Pschyologist',
+              },
+            ],
+            center: 'Mother Grace Delhi',
+            time: '2026-01-03 10:54:37',
+          },
+        ],
+      },
+    ];
   }
 }

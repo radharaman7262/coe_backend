@@ -54,6 +54,7 @@ export class CreateUserDto {
 }
 
 export class ForgotPasswordDto {
+  @IsNotEmpty()
   email: string;
 }
 
