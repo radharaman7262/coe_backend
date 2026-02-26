@@ -3,60 +3,79 @@ import { CreateClinicalPsychologistDto } from './dto/create-clinical-psychologis
 import { UpdateClinicalPsychologistDto } from './dto/update-clinical-psychologist.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { cache } from 'src/utils/cache';
-import { SlotBookingMaster } from '../slots/entities/slot.entity';
-import { Repository } from 'typeorm';
+import {
+  SlotBookingMaster,
+  SlotTimeMaster,
+} from '../slots/entities/slot.entity';
+import { Connection, Repository } from 'typeorm';
+import { UserMaster } from '../users/entities/user.entity';
+import { Student } from '../students/entities/student.entity';
+import { calculateOffset } from 'src/utils/utils';
 
 @Injectable()
 export class ClinicalPsychologistService {
   constructor(
     @InjectRepository(SlotBookingMaster)
-    private readonly studentRepository: Repository<SlotBookingMaster>,
+    private readonly slotBookingMasterRepository: Repository<SlotBookingMaster>,
     private readonly cache: cache,
+    private readonly connection: Connection,
   ) {}
+
   async upcomingSession(userId: number, page: number, limit: number) {
     try {
-      // let queryBuilder = this.subjectRepository
-      //   .createQueryBuilder('sm')
-      //   .select(['sm.id AS subjectId', 'sm.name AS subject'])
-      //   .innerJoin(
-      //     GradeSubjectMapping,
-      //     'sgm',
-      //     '(sm.id = sgm.subjectId or sgm.subjectId = sm.parentSubjectId)',
-      //   )
-      //   .where('sm.id >= 1');
-      // if (gradeId && gradeId > 0) {
-      //   queryBuilder = queryBuilder.andWhere('sgm.gradeId = ' + gradeId);
-      // }
-      // if (isParent && isParent == 1) {
-      //   queryBuilder = queryBuilder.andWhere('sm.id = sm.parentSubjectId');
-      // }
-      // queryBuilder = queryBuilder.groupBy('sm.id');
-      // let offset = 0;
-      // if (page) {
-      //   page = page - 1;
-      // }
-      // if (limit) {
-      //   limit = limit;
-      // }
-      // offset = page * limit;
-      // let subjects = await queryBuilder
-      //   .offset(offset)
-      //   .limit(limit)
-      //   .getRawMany();
-      // const subjectCount = await queryBuilder.getCount();
-      // if (subjectCount == 0) {
-      //   subjects = [];
-      // }
-      // const finalResponse: any = {};
-      // finalResponse.totalCount = subjectCount;
-      // finalResponse.result = subjects;
-      // finalResponse.page = page + 1;
-      // finalResponse.limit = limit;
-      // return finalResponse;
+      const specialization = await this.connection.query(
+        `SELECT sm.id,sm.name,usm.userId FROM userspecializationmapping usm
+          INNER JOIN specializationmaster sm ON sm.id = usm.specializationId
+          WHERE usm.userId = ?`,
+        [userId],
+      );
+      const offset = calculateOffset(page, limit);
+
+      const baseFrom = ` FROM slotbookingmaster sbm
+                          INNER JOIN usermaster um ON um.id = sbm.userId
+                          INNER JOIN slottimemaster stm ON stm.id = sbm.slotId 
+                          INNER JOIN studentmaster sm ON sm.id = sbm.studentId
+                          WHERE sbm.userId = ? 
+                          AND sbm.STATUS = 0 `;
+
+      // ✅ TOTAL COUNT QUERY
+      const countQuery = `SELECT COUNT(*) AS total ${baseFrom}`;
+      const totalResult = await this.connection.query(countQuery, [userId]);
+      const total = totalResult[0].total;
+
+      // ✅ DATA QUERY WITH PAGINATION
+      const dataQuery = ` SELECT 
+        TRIM(CONCAT(COALESCE(um.firstName,''),' ',COALESCE(um.lastName,''))) AS userName,
+        sm.id AS studentId, 
+        sm.name AS studentName,
+        stm.startTime, 
+        stm.endTime, 
+        sbm.bookingDate
+      ${baseFrom}
+      LIMIT ? OFFSET ?
+    `;
+
+      const data = await this.connection.query(dataQuery, [
+        userId,
+        +limit,
+        offset,
+      ]);
+      // ✅ Convert specialization to comma string
+      const specializationNames = specialization.map((s) => s.name).join(', ');
+
+      // ✅ Attach to each record
+      const updatedData = data.map((item) => ({
+        ...item,
+        specialization: specializationNames,
+      }));
+      return {
+        total,
+        page,
+        limit,
+        data: updatedData,
+      };
     } catch (err) {
-      if (err.status) {
-        throw err;
-      }
+      if (err.status) throw err;
       if (err.response) {
         throw new HttpException(err.response.data.error, err.response.status);
       }

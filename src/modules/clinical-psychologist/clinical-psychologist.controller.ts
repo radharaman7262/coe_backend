@@ -8,11 +8,13 @@ import {
   Delete,
   Req,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ClinicalPsychologistService } from './clinical-psychologist.service';
 import { CreateClinicalPsychologistDto } from './dto/create-clinical-psychologist.dto';
 import { UpdateClinicalPsychologistDto } from './dto/update-clinical-psychologist.dto';
 import { ApiQuery } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 
 @Controller('clinical-psychologist')
 export class ClinicalPsychologistController {
@@ -20,6 +22,7 @@ export class ClinicalPsychologistController {
     private readonly clinicalPsychologistService: ClinicalPsychologistService,
   ) {}
 
+  @UseGuards(JwtAuthGuard)
   @Get('upcoming-session')
   @ApiQuery({ name: 'page', required: false, default: 1 })
   @ApiQuery({ name: 'limit', required: false, default: 10 })
@@ -29,7 +32,6 @@ export class ClinicalPsychologistController {
     @Query('limit') limit = 10,
   ) {
     const userId = (req as any).user?.id;
-
     return this.clinicalPsychologistService.upcomingSession(
       userId,
       page,
