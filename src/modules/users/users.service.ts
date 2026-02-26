@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserMaster } from './entities/user.entity';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UserTypeMaster } from '../user-type/entities/user-type.entity';
@@ -26,6 +26,7 @@ export class UsersService {
     private readonly userTypeMasterRepository: Repository<UserTypeMaster>,
     @InjectRepository(RoleMaster)
     private readonly roleMasterRepository: Repository<RoleMaster>,
+    private dataSource: DataSource,
   ) {}
 
   async login(email: string, password: string) {
@@ -91,14 +92,14 @@ export class UsersService {
       if (!user) {
         throw new NotFoundException('Email not found');
       }
+      const jwtExpireForget = process.env.JWT_EXPIRE_FORGET; // "15m"
 
       const token = this.jwtService.sign(
         { userId: user.id },
-        { expiresIn: process.env.JWT_EXPIRE_FORGET },
+        { expiresIn: parseInt(process.env.JWT_EXPIRE_FORGET) },
       );
       const resetLink = `${process.env.RESET_PASSWORD_BASE_URL}?token=${token}`;
 
-      const jwtExpireForget = process.env.JWT_EXPIRE_FORGET; // "15m"
       const expiryMinutes = parseInt(jwtExpireForget, 10); // 15
 
       const finalHtml = `

@@ -26,7 +26,7 @@ import { CreateStudentSwaggerDto } from './dto/create-student-swagger.dto';
 import { AssignSessionDto } from './dto/create-assign-session.dto';
 import { CreateStaffDto } from './dto/create-staff.dto';
 
-// @UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard)
 @Controller('admin')
 export class AdminController {
   constructor(private readonly adminService: AdminService) {}
@@ -169,12 +169,9 @@ export class AdminController {
   }
 
   @Get('stats')
-  async stats() {
-    return {
-      staff: '21',
-      students: '23',
-      sessionConducted: '31',
-    };
+  async stats(@Req() req: Request) {
+    const uid = (req as any).user?.userId;
+    return this.adminService.stats(uid);
   }
 
   @Get('upcoming-session')

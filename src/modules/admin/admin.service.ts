@@ -8,7 +8,7 @@ import * as nodemailer from 'nodemailer';
 import { CreateStudentDto } from './dto/create-student.dto';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between } from 'typeorm';
+import { Repository, Between, DataSource } from 'typeorm';
 
 import {
   GradeMaster,
@@ -55,6 +55,7 @@ export class AdminService {
     @InjectRepository(GradeMaster)
     private readonly gradeMasterRepo: Repository<GradeMaster>,
     private readonly cache: cache,
+    private dataSource: DataSource,
   ) {}
 
   async createStudent(
@@ -942,6 +943,38 @@ export class AdminService {
         throw err;
       }
       throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async stats(userId: number) {
+    try {
+      const sql = `
+  SELECT 
+        COALESCE(um.TotalStaff, 0) AS TotalStaff,
+        COALESCE(sb.TotalStudents, 0) AS TotalStudents,
+        COALESCE(sb.SessionConducted, 0) AS SessionConducted
+      FROM
+        (SELECT COUNT(id) AS TotalStaff
+         FROM usermaster 
+         WHERE createdBy = ? AND status = 1) um,
+        (SELECT 
+            COUNT(DISTINCT studentId) AS TotalStudents,
+            COUNT(slotId) AS SessionConducted
+         FROM slotbookingmaster as s
+          INNER JOIN usermaster AS u ON s.createdBy = u.id
+         WHERE  (s.createdBy = ? or s.createdBy = u.id) AND s.status = 1) sb
+`;
+      const [result] = await this.dataSource.query(sql, [userId, userId]);
+      return {
+        staff: result?.TotalStaff,
+        students: result?.TotalStudents,
+        sessionConducted: result?.SessionConducted,
+      };
+    } catch (err) {
+      if (err.status) {
+        throw err;
+      }
+      throw new HttpException(err, HttpStatus.INTERNAL_SERVER_ERROR);
     }
   }
 }
