@@ -3,6 +3,7 @@ import { ClinicalPsychologistController } from './clinical-psychologist.controll
 import { ClinicalPsychologistService } from './clinical-psychologist.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import {
+  FormMaster,
   SlotBookingMaster,
   TransferMapping,
 } from '../slots/entities/slot.entity';
@@ -15,6 +16,7 @@ import { CaseStudyStudentMapping } from './entities/caseStudyStudentMapping.enti
       SlotBookingMaster,
       CaseStudyStudentMapping,
       TransferMapping,
+      FormMaster,
     ]),
   ],
   controllers: [ClinicalPsychologistController],

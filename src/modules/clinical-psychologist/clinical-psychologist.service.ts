@@ -9,11 +9,12 @@ import { UpdateClinicalPsychologistDto } from './dto/update-clinical-psychologis
 import { InjectRepository } from '@nestjs/typeorm';
 import { cache } from 'src/utils/cache';
 import {
+  FormMaster,
   SlotBookingMaster,
   SlotTimeMaster,
   TransferMapping,
 } from '../slots/entities/slot.entity';
-import { Connection, Repository } from 'typeorm';
+import { Connection, MoreThan, Repository } from 'typeorm';
 import { UserMaster } from '../users/entities/user.entity';
 import { Student } from '../students/entities/student.entity';
 import { calculateOffset } from 'src/utils/utils';
@@ -33,6 +34,8 @@ export class ClinicalPsychologistService {
     private readonly connection: Connection,
     @InjectRepository(TransferMapping)
     private readonly transferMappingRepository: Repository<TransferMapping>,
+    @InjectRepository(FormMaster)
+    private readonly formMasterRepository: Repository<FormMaster>,
   ) {}
 
   async upcomingSession(userId: number, page: number, limit: number) {
@@ -188,28 +191,22 @@ export class ClinicalPsychologistService {
     }
   }
 
-  async formList(userId: number, roleId: number) {
+  async formList(userId: number, studentId: string, roleId: number) {
     try {
-      const sql = `SELECT
-                    (SELECT COUNT(*) 
-                    FROM casestudystudentmapping csm 
-                    WHERE csm.createdBy = ?) AS historyForm,
-
-                    (SELECT COUNT(DISTINCT sb.studentId) 
-                    FROM slotbookingmaster sb 
-                    WHERE sb.userId = ?) AS assignedStudents,
-
-                    (SELECT COUNT(*) 
-                    FROM transfermapping tm 
-                    WHERE tm.fromId = ?) AS completedAssessment `;
-      const result = await this.connection.query(sql, [userId, userId, userId]);
-      return {
-        assignedStudents: result[0]?.assignedStudents,
-        historyForm: result[0]?.historyForm,
-        assessmentDue:
-          Number(result[0]?.assignedStudents) -
-          Number(result[0]?.completedAssessment),
-      };
+      const forms = await this.formMasterRepository.find({
+        where: {
+          role: { id: roleId.toString() },
+          priority: MoreThan(0),
+        },
+        //  relations: ['role'],
+      });
+      const formTransformData = this.groupFormsList(forms);
+      const result = await this.calculateFormPercentages(
+        formTransformData, // your JSON tree
+        studentId,
+        userId,
+      );
+      return result;
     } catch (err) {
       if (err.status) throw err;
       if (err.response) {
@@ -313,5 +310,183 @@ export class ClinicalPsychologistService {
     }));
 
     return result;
+  }
+
+  private groupFormsList(forms) {
+    const map = {};
+    const tree = [];
+
+    // Step 1: Create map of all forms
+    forms.forEach((f) => {
+      map[f.id] = {
+        id: f.id,
+        name: f.name,
+        tableName: f.tableName,
+        priority: f.priority,
+        parentId: f.parentId,
+        children: [],
+      };
+    });
+
+    // Step 2: Build tree using parentId
+    forms.forEach((f) => {
+      if (f.parentId) {
+        map[f.parentId]?.children.push(map[f.id]);
+      } else {
+        tree.push(map[f.id]);
+      }
+    });
+
+    // Step 3: Sort recursively by priority
+    function sortTree(nodes) {
+      nodes.sort((a, b) => a.priority - b.priority);
+      nodes.forEach((n) => sortTree(n.children));
+    }
+
+    sortTree(tree);
+
+    return tree;
+  }
+
+  // async calculateFormPercentages(tree, studentId, createdBy) {
+  //   const percentageMap: Record<string, number> = {};
+  //   const tables = new Set<string>();
+
+  //   function collectTables(node) {
+  //     if (node.tableName) tables.add(node.tableName);
+  //     node.children?.forEach(collectTables);
+  //   }
+
+  //   tree.forEach(collectTables);
+  //   const tableList = [...tables];
+
+  //   // SINGLE UNION QUERY
+  //   if (tableList.length) {
+  //     const unionQuery = tableList
+  //       .map(
+  //         (table) => `
+  //       SELECT '${table}' AS tableName,
+  //              COALESCE(AVG(percentage),0) AS percentage
+  //       FROM \`${table}\`
+  //       WHERE studentId=? AND createdBy=?
+  //     `,
+  //       )
+  //       .join(' UNION ALL ');
+
+  //     const params = tableList.flatMap(() => [studentId, createdBy]);
+  //     const results = await this.connection.query(unionQuery, params);
+
+  //     results.forEach((row: any) => {
+  //       percentageMap[row.tableName] = Number(row.percentage) || 0;
+  //     });
+  //   }
+
+  //   // TREE CALCULATION
+  //   function calculate(node) {
+  //     if (node.tableName) {
+  //       node.percentage = percentageMap[node.tableName] ?? 0;
+  //       return node.percentage;
+  //     }
+
+  //     let total = 0;
+  //     let count = 0;
+
+  //     node.children?.forEach((child) => {
+  //       total += calculate(child);
+  //       count++;
+  //     });
+
+  //     node.percentage = count ? Math.round(total / count) : 0;
+  //     return node.percentage;
+  //   }
+
+  //   tree.forEach(calculate);
+
+  //   // ✅ OVERALL BASED ON TOTAL FORMS
+  //   const totalForms = tableList.length;
+
+  //   let totalSum = 0;
+  //   Object.values(percentageMap).forEach((v) => (totalSum += v));
+
+  //   const overallPercentage = totalForms
+  //     ? Math.round(totalSum / totalForms)
+  //     : 0;
+
+  //   return {
+  //     overallPercentage,
+  //     totalForms,
+  //     tree,
+  //   };
+  // }
+
+  async calculateFormPercentages(tree, studentId, createdBy) {
+    const percentageMap: Record<string, number> = {};
+    const tables = new Set<string>();
+
+    function collectTables(node) {
+      if (node.tableName) tables.add(node.tableName);
+      node.children?.forEach(collectTables);
+    }
+
+    tree.forEach(collectTables);
+    const tableList = [...tables];
+
+    // SINGLE UNION QUERY
+    if (tableList.length) {
+      const unionQuery = tableList
+        .map(
+          (table) => `
+        SELECT '${table}' AS tableName,
+               COALESCE(AVG(percentage),0) AS percentage
+        FROM \`${table}\`
+        WHERE studentId=? AND createdBy=?
+      `,
+        )
+        .join(' UNION ALL ');
+
+      const params = tableList.flatMap(() => [studentId, createdBy]);
+      const results = await this.connection.query(unionQuery, params);
+
+      results.forEach((row: any) => {
+        percentageMap[row.tableName] = Number(row.percentage) || 0;
+      });
+    }
+
+    // TREE CALCULATION
+    function calculate(node) {
+      if (node.tableName) {
+        node.percentage = percentageMap[node.tableName] ?? 0;
+        return node.percentage;
+      }
+
+      let total = 0;
+      let count = 0;
+
+      node.children?.forEach((child) => {
+        total += calculate(child);
+        count++;
+      });
+
+      node.percentage = count ? Number((total / count).toFixed(2)) : 0;
+      return node.percentage;
+    }
+
+    tree.forEach(calculate);
+
+    // ✅ FLOAT OVERALL %
+    const totalForms = tableList.length;
+    let totalSum = 0;
+
+    Object.values(percentageMap).forEach((v) => (totalSum += v));
+
+    const overallPercentage = totalForms
+      ? Number((totalSum / totalForms).toFixed(2))
+      : 0;
+
+    return {
+      overallPercentage,
+      totalForms,
+      tree,
+    };
   }
 }

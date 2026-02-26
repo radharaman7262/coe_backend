@@ -63,7 +63,7 @@ export class ClinicalPsychologistController {
     });
   }
 
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('assessments')
   @ApiQuery({ name: 'page', required: false, default: 1 })
   @ApiQuery({ name: 'limit', required: false, default: 10 })
@@ -78,12 +78,22 @@ export class ClinicalPsychologistController {
   ) {
     const userId = (req as any).user?.id;
     return this.clinicalPsychologistService.assessments(
-      // userId,
-      29,
+      userId,
       page,
       limit,
       search,
       status,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('form-list/:studentId')
+  async formList(@Req() req: any, @Param('studentId') studentId: string) {
+    const userId = (req as any).user?.id;
+    return this.clinicalPsychologistService.formList(
+      userId,
+      studentId,
+      req.user.roleId,
     );
   }
 }

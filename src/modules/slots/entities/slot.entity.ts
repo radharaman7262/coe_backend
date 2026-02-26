@@ -112,9 +112,12 @@ export class FormMaster extends Base {
 
   /* -------------------- Parent Form (Self Reference) -------------------- */
 
+  @Column({ nullable: true })
+  parentId: number;
+
   @ManyToOne(() => FormMaster, { nullable: true })
   @JoinColumn({ name: 'parentId' })
-  parentForm: FormMaster | null;
+  parent: FormMaster;
 
   @ManyToOne(() => UserMaster, { nullable: true })
   @JoinColumn({ name: 'createdBy' })
@@ -123,6 +126,9 @@ export class FormMaster extends Base {
   @ManyToOne(() => UserMaster, { nullable: true })
   @JoinColumn({ name: 'updatedBy' })
   updatedBy: UserMaster | null;
+
+  @Column({ type: 'int' })
+  priority: number;
 }
 
 @Entity({ name: 'formStepTracking' })
