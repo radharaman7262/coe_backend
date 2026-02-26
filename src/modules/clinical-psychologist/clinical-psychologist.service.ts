@@ -24,7 +24,7 @@ export class ClinicalPsychologistService {
   constructor(
     @InjectRepository(SlotBookingMaster)
     private readonly slotBookingMasterRepository: Repository<SlotBookingMaster>,
-    private readonly studentRepository: Repository<SlotBookingMaster>,
+
     @InjectRepository(CaseStudyStudentMapping)
     private readonly caseStudyRepository: Repository<CaseStudyStudentMapping>,
     private readonly cache: cache,
