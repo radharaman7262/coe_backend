@@ -38,4 +38,11 @@ export class ClinicalPsychologistController {
       limit,
     );
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('stats')
+  async stats(@Req() req: Request) {
+    const userId = (req as any).user?.id;
+    return this.clinicalPsychologistService.stats(userId);
+  }
 }

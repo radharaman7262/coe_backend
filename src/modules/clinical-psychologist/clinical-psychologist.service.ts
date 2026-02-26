@@ -82,4 +82,35 @@ export class ClinicalPsychologistService {
       throw new HttpException(err, HttpStatus.BAD_REQUEST);
     }
   }
+
+  async stats(userId: number) {
+    try {
+      const sql = `SELECT
+                    (SELECT COUNT(*) 
+                    FROM casestudystudentmapping csm 
+                    WHERE csm.createdBy = ?) AS historyForm,
+
+                    (SELECT COUNT(DISTINCT sb.studentId) 
+                    FROM slotbookingmaster sb 
+                    WHERE sb.userId = ?) AS assignedStudents,
+
+                    (SELECT COUNT(*) 
+                    FROM transfermapping tm 
+                    WHERE tm.fromId = ?) AS completedAssessment `;
+      const result = await this.connection.query(sql, [userId, userId, userId]);
+      return {
+        assignedStudents: result[0]?.assignedStudents,
+        historyForm: result[0]?.historyForm,
+        assessmentDue:
+          Number(result[0]?.assignedStudents) -
+          Number(result[0]?.completedAssessment),
+      };
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
 }
