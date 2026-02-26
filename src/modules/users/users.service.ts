@@ -94,7 +94,7 @@ export class UsersService {
 
       const token = this.jwtService.sign(
         { userId: user.id },
-        { expiresIn: parseInt(process.env.JWT_EXPIRE_FORGET )},
+        { expiresIn: parseInt(process.env.JWT_EXPIRE_FORGET) },
       );
       const resetLink = `${process.env.RESET_PASSWORD_BASE_URL}?token=${token}`;
 

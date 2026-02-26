@@ -1,4 +1,9 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { CreateClinicalPsychologistDto } from './dto/create-clinical-psychologist.dto';
 import { UpdateClinicalPsychologistDto } from './dto/update-clinical-psychologist.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -11,12 +16,17 @@ import { Connection, Repository } from 'typeorm';
 import { UserMaster } from '../users/entities/user.entity';
 import { Student } from '../students/entities/student.entity';
 import { calculateOffset } from 'src/utils/utils';
+import { CaseStudyStudentMapping } from './entities/caseStudyStudentMapping.entity';
+import { UpsertCaseStudyDto } from './dto/upsert-case-study.dto';
 
 @Injectable()
 export class ClinicalPsychologistService {
   constructor(
     @InjectRepository(SlotBookingMaster)
     private readonly slotBookingMasterRepository: Repository<SlotBookingMaster>,
+    private readonly studentRepository: Repository<SlotBookingMaster>,
+    @InjectRepository(CaseStudyStudentMapping)
+    private readonly caseStudyRepository: Repository<CaseStudyStudentMapping>,
     private readonly cache: cache,
     private readonly connection: Connection,
   ) {}
@@ -111,6 +121,66 @@ export class ClinicalPsychologistService {
         throw new HttpException(err.response.data.error, err.response.status);
       }
       throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  // UPSERT
+  async upsert(
+    dto: UpsertCaseStudyDto & {
+      createdBy?: number;
+      updatedBy?: number;
+    },
+  ) {
+    try {
+      // check existing record by studentId
+      let record = await this.caseStudyRepository.findOne({
+        where: { studentId: dto.studentId },
+      });
+
+      if (record) {
+        // UPDATE
+        record.refUserId = dto.refUserId ?? record.refUserId;
+        record.nicu = dto.nicu ?? record.nicu;
+        record.duration = dto.duration ?? record.duration;
+        record.informant = dto.informant ?? record.informant;
+        record.modeOfAssessment =
+          dto.modeOfAssessment ?? record.modeOfAssessment;
+        record.status = dto.status ?? record.status;
+        record.updatedBy = dto.updatedBy;
+
+        record = await this.caseStudyRepository.save(record);
+
+        return {
+          success: true,
+          message: 'Case Study Updated Successfully',
+          data: record,
+        };
+      }
+
+      // CREATE
+      const newRecord = this.caseStudyRepository.create({
+        refUserId: dto.refUserId,
+        studentId: dto.studentId,
+        nicu: dto.nicu,
+        duration: dto.duration,
+        informant: dto.informant,
+        modeOfAssessment: dto.modeOfAssessment,
+        status: dto.status ?? 1,
+        createdBy: dto.createdBy,
+        updatedBy: dto.updatedBy,
+      });
+
+      const savedRecord = await this.caseStudyRepository.save(newRecord);
+
+      return {
+        success: true,
+        message: 'Case Study Created Successfully',
+        data: savedRecord,
+      };
+    } catch (error) {
+      throw new InternalServerErrorException(
+        error.message || 'Failed to upsert case study',
+      );
     }
   }
 }
