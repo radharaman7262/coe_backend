@@ -6,9 +6,16 @@ import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import * as nodemailer from 'nodemailer';
 import { CreateStudentDto } from './dto/create-student.dto';
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
+import axios from 'axios';
 
 import {
   GradeMaster,
@@ -24,8 +31,9 @@ import {
 import {
   SlotBookingMaster,
   SlotTimeMaster,
+  TransferMapping,
 } from '../slots/entities/slot.entity';
-import * as dayjs from 'dayjs';
+import dayjs = require('dayjs');
 import { AssignSessionDto } from './dto/create-assign-session.dto';
 import { CreateStaffDto } from './dto/create-staff.dto';
 import {
@@ -33,6 +41,8 @@ import {
   SpecializationMaster,
 } from '../roles/entities/role.entity';
 import { UserTypeMaster } from '../user-type/entities/user-type.entity';
+import { EducatorMaster } from '../educator/entities/educator.entity';
+import { UpdateStaffDto } from './dto/update-staff.dto';
 import { cache } from 'src/utils/cache';
 const isSameOrBefore = require('dayjs/plugin/isSameOrBefore');
 
@@ -52,6 +62,16 @@ export class AdminService {
     private readonly slotTimeMasterRepo: Repository<SlotTimeMaster>,
     @InjectRepository(LanguageMaster)
     private readonly languageRepo: Repository<LanguageMaster>,
+    @InjectRepository(EducatorMaster)
+    private readonly educatorRepo: Repository<EducatorMaster>,
+    @InjectRepository(UserLanguageMapping)
+    private readonly userLanguageRepo: Repository<UserLanguageMapping>,
+    @InjectRepository(UserSpecializationMapping)
+    private readonly userSpecializationRepo: Repository<UserSpecializationMapping>,
+    @InjectRepository(RoleMaster)
+    private readonly roleRepo: Repository<RoleMaster>,
+    @InjectRepository(TransferMapping)
+    private readonly transferMappingRepo: Repository<TransferMapping>,
     @InjectRepository(GradeMaster)
     private readonly gradeMasterRepo: Repository<GradeMaster>,
     private readonly cache: cache,
@@ -323,12 +343,26 @@ export class AdminService {
         notes: dto.notes ?? null,
         goal: dto.goal ?? null,
         subGoal: dto.subGoal ?? null,
-        status: '0',
+        status: '2',
+        createdBy: { id: adminId } as any,
+      });
+
+      await this.slotBookingRepo.save(booking);
+
+      // ADDING IN TRANSFER MAPPING
+      const transfer = this.transferMappingRepo.create({
+        fromUser: { id: adminId } as any, // Admin ID
+        toUser: { id: dto.userId } as any, // Psychologist ID
+        student: { id: dto.studentId } as any,
         createdBy: { id: adminId } as any,
         updatedBy: { id: adminId } as any,
       });
 
-      await this.slotBookingRepo.save(booking);
+      await this.transferMappingRepo.save(transfer);
+
+      console.log('ADMIN ID:', adminId);
+      console.log('PSYCHOLOGIST ID:', dto.userId);
+      console.log('STUDENT ID:', dto.studentId);
 
       return {
         message: 'Session assigned successfully',
@@ -433,7 +467,30 @@ export class AdminService {
   }
 
   private generatePassword(): string {
-    return crypto.randomBytes(5).toString('hex');
+    const lowercase = 'abcdefghijklmnopqrstuvwxyz';
+    const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const digits = '0123456789';
+    const special = '!@#$%^&*';
+
+    const allChars = lowercase + uppercase + digits + special;
+
+    // Ensure at least one from each required type
+    let password =
+      lowercase[Math.floor(Math.random() * lowercase.length)] +
+      uppercase[Math.floor(Math.random() * uppercase.length)] +
+      digits[Math.floor(Math.random() * digits.length)] +
+      special[Math.floor(Math.random() * special.length)];
+
+    // Remaining 6 characters (to make total 10)
+    for (let i = 0; i < 6; i++) {
+      password += allChars[Math.floor(Math.random() * allChars.length)];
+    }
+
+    // Shuffle password so pattern is not predictable
+    return password
+      .split('')
+      .sort(() => Math.random() - 0.5)
+      .join('');
   }
   private async sendStaffEmail(email: string, name: string, password: string) {
     const transporter = nodemailer.createTransport({
@@ -470,13 +527,16 @@ export class AdminService {
         throw new HttpException('Email already exists', HttpStatus.BAD_REQUEST);
       }
 
-      const plainPassword = randomBytes(5).toString('hex'); // 10 chars
+      const role = await this.roleRepo.findOne({
+        where: { id: String(dto.roleId) },
+        relations: ['userType'],
+      });
+
+      const plainPassword = this.generatePassword();
 
       const encryptedPassword = await bcrypt.hash(plainPassword, 10);
 
       const user = this.userRepository.create({
-        firstName: dto.firstName,
-        lastName: dto.lastName,
         email: dto.email,
         phone: dto.phone ?? null,
 
@@ -485,12 +545,51 @@ export class AdminService {
         isEmailSent: 0,
 
         role: { id: dto.roleId } as any,
+
+        userType: { id: role.userType.id } as any,
         createdBy: { id: adminId } as any,
       });
 
       const savedUser = await this.userRepository.save(user);
 
-      await this.sendStaffEmail(dto.email, dto.firstName, plainPassword);
+      const educator = this.educatorRepo.create({
+        name: `${dto.name}`,
+        gender: dto.gender,
+        totalYearExperience: dto.totalYearExperience ?? null,
+        status: 1,
+        user: { id: savedUser.id } as any,
+        createdBy: { id: adminId } as any,
+      });
+
+      await this.educatorRepo.save(educator);
+
+      if (dto.languages && dto.languages.length > 0) {
+        const languageMappings = dto.languages.map((languageId) => {
+          return this.userLanguageRepo.create({
+            language: { id: languageId } as any,
+            user: { id: savedUser.id } as any,
+            createdBy: { id: adminId } as any,
+          });
+        });
+
+        await this.userLanguageRepo.save(languageMappings);
+      }
+
+      if (dto.specializations && dto.specializations.length > 0) {
+        const specializationMappings = dto.specializations.map(
+          (specializationId) => {
+            return this.userSpecializationRepo.create({
+              user: { id: savedUser.id } as any,
+              specialization: { id: specializationId } as any,
+              createdBy: { id: adminId } as any,
+            });
+          },
+        );
+
+        await this.userSpecializationRepo.save(specializationMappings);
+      }
+
+      await this.sendStaffEmail(dto.email, dto.name, plainPassword);
 
       await this.userRepository.update(
         { id: savedUser.id },
@@ -908,6 +1007,254 @@ export class AdminService {
     }
   }
 
+  async getSchoolByUdiseCode(udiseCode: string) {
+    try {
+      const base_url = process.env.SCHOOL_LIST_BASE_URL;
+      const url = `${base_url}${udiseCode}`;
+
+      const response = await axios.get(url);
+
+      return {
+        isSuccess: true,
+        message: 'School data fetched successfully',
+        data: response.data,
+      };
+    } catch (error: any) {
+      console.error(
+        'School API Error:',
+        error?.response?.data || error.message,
+      );
+
+      throw new HttpException(
+        'Failed to fetch school data',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+  }
+
+  async getAllLanguages() {
+    try {
+      const languages = await this.languageRepo.find({
+        where: { status: 1 },
+        order: { name: 'ASC' },
+      });
+
+      if (!languages.length) {
+        throw new HttpException(
+          'No active languages found',
+          HttpStatus.NOT_FOUND,
+        );
+      }
+
+      return {
+        message: 'Languages fetched successfully',
+        count: languages.length,
+        data: languages,
+      };
+    } catch (error: any) {
+      if (error.status) throw error;
+
+      throw new HttpException(
+        'Failed to fetch languages',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+  }
+
+  async updateStatus(id: string, status: number, uid: any) {
+    try {
+      if (![0, 1].includes(status)) {
+        throw new BadRequestException('Invalid status value.');
+      }
+
+      const staff = await this.userRepository.findOneBy({ id });
+
+      if (!staff) {
+        throw new NotFoundException('Staff not found.');
+      }
+
+      if (staff.status === status) {
+        throw new BadRequestException(
+          status === 1 ? 'Staff already enabled.' : 'Staff already disabled.',
+        );
+      }
+
+      staff.status = status;
+      staff.updatedBy = uid;
+
+      await this.userRepository.save(staff);
+      return 'Successfully status updated';
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new BadRequestException(error);
+    }
+  }
+
+  async getStaffById(id: number) {
+    try {
+      if (!id) {
+        throw new HttpException('Staff Id is required', HttpStatus.BAD_REQUEST);
+      }
+
+      const qb = this.userRepository
+        .createQueryBuilder('u')
+        .leftJoin('rolemaster', 'r', 'r.id = u.roleId')
+        .leftJoin('educatormaster', 'e', 'e.userId = u.id')
+        .leftJoin('userlanguagemapping', 'ulm', 'ulm.userId = u.id')
+        .leftJoin('languagemaster', 'lang', 'lang.id = ulm.languageId')
+        .leftJoin('userspecializationmapping', 'usm', 'usm.userId = u.id')
+        .leftJoin(
+          'specializationmaster',
+          'spec',
+          'spec.id = usm.specializationId',
+        )
+        .where('u.id = :id', { id })
+        .andWhere('u.roleId NOT IN (:...excludedRoles)', {
+          excludedRoles: [1],
+        })
+        .andWhere('u.status IN (0,1)');
+
+      qb.select([
+        'u.id AS id',
+        'u.email AS email',
+        'u.phone AS phone',
+        'u.status AS userStatus',
+
+        'r.name AS roleName',
+
+        'e.name AS name',
+        'e.gender AS gender',
+        'e.totalYearExperience AS totalYearExperience',
+        'e.status AS educatorStatus',
+
+        'GROUP_CONCAT(DISTINCT lang.name) AS languages',
+        'GROUP_CONCAT(DISTINCT spec.name) AS specializations',
+      ]).groupBy('u.id');
+
+      const staff = await qb.getRawOne();
+
+      if (!staff) {
+        throw new HttpException('Staff not found', HttpStatus.NOT_FOUND);
+      }
+
+      return {
+        id: staff.id,
+        name: staff.name,
+        email: staff.email,
+        phone: staff.phone,
+        role: staff.roleName,
+        gender: staff.gender,
+        totalYearExperience: staff.totalYearExperience,
+        languages: staff.languages ? staff.languages.split(',') : [],
+        specializations: staff.specializations
+          ? staff.specializations.split(',')
+          : [],
+        status: staff.userStatus,
+      };
+    } catch (error: any) {
+      throw new HttpException(
+        error?.message || 'Failed to fetch staff details',
+        error?.status || HttpStatus.BAD_REQUEST,
+      );
+    }
+  }
+
+  async updateStaff(
+    adminId: number,
+    updateStaffDto: UpdateStaffDto,
+    id: string,
+  ) {
+    try {
+      const existingUser = await this.userRepository.findOne({
+        where: { id },
+      });
+
+      const userUpdateData: any = {};
+
+      if (updateStaffDto.email) userUpdateData.email = updateStaffDto.email;
+      if (updateStaffDto.phone !== undefined)
+        userUpdateData.phone = updateStaffDto.phone;
+      if (updateStaffDto.roleId)
+        userUpdateData.role = { id: updateStaffDto.roleId } as any;
+
+      userUpdateData.updatedBy = { id: adminId } as any;
+
+      if (Object.keys(userUpdateData).length > 0) {
+        await this.userRepository.update({ id }, userUpdateData);
+      }
+
+      // UPDATE EDUCATOR TABLE
+
+      const educatorUpdateData: any = {};
+
+      if (updateStaffDto.name) educatorUpdateData.name = updateStaffDto.name;
+      if (updateStaffDto.gender)
+        educatorUpdateData.gender = updateStaffDto.gender;
+      if (updateStaffDto.totalYearExperience !== undefined)
+        educatorUpdateData.totalYearExperience =
+          updateStaffDto.totalYearExperience;
+
+      educatorUpdateData.updatedBy = { id: adminId } as any;
+
+      if (Object.keys(educatorUpdateData).length > 0) {
+        await this.educatorRepo.update({ user: { id } }, educatorUpdateData);
+      }
+
+      // UPDATE LANGUAGES
+
+      if (updateStaffDto.languages) {
+        await this.userLanguageRepo.delete({
+          user: { id },
+        });
+
+        if (updateStaffDto.languages.length > 0) {
+          const languageMappings = updateStaffDto.languages.map((languageId) =>
+            this.userLanguageRepo.create({
+              user: { id } as any,
+              language: { id: languageId } as any,
+              createdBy: { id: adminId } as any,
+            }),
+          );
+
+          await this.userLanguageRepo.save(languageMappings);
+        }
+      }
+
+      // UPDATE SPECIALIZATIONS
+
+      if (updateStaffDto.specializations) {
+        await this.userSpecializationRepo.delete({
+          user: { id },
+        });
+
+        if (updateStaffDto.specializations.length > 0) {
+          const specializationMappings = updateStaffDto.specializations.map(
+            (specializationId) =>
+              this.userSpecializationRepo.create({
+                user: { id } as any,
+                specialization: { id: specializationId } as any,
+                createdBy: { id: adminId } as any,
+              }),
+          );
+
+          await this.userSpecializationRepo.save(specializationMappings);
+        }
+      }
+
+      return {
+        message: 'Staff updated successfully',
+      };
+    } catch (error: any) {
+      console.error('Update Staff Error:', error);
+      throw new HttpException(
+        error?.message || 'Failed to update staff',
+        error?.status || HttpStatus.BAD_REQUEST,
+      );
+    }
+  }
+
   async grades(url: string) {
     try {
       const cachedData = await this.cache.getFromCache(url);
@@ -917,7 +1264,7 @@ export class AdminService {
       const grades = await this.gradeMasterRepo.find();
       await this.cache.setToCache(url, grades);
       return grades;
-    } catch (err) {
+    } catch (err: any) {
       if (err.status) {
         throw err;
       }
@@ -937,7 +1284,7 @@ export class AdminService {
       };
       await this.cache.setToCache(url, occupation);
       return occupation;
-    } catch (err) {
+    } catch (err: any) {
       if (err.status) {
         throw err;
       }
