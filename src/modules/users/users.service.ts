@@ -27,12 +27,8 @@ export class UsersService {
     private readonly userTypeMasterRepository: Repository<UserTypeMaster>,
     @InjectRepository(RoleMaster)
     private readonly roleMasterRepository: Repository<RoleMaster>,
-<<<<<<< HEAD
-    private dataSource: DataSource,
-=======
     @InjectRepository(CenterMaster)
     private readonly centerMasterRepository: Repository<CenterMaster>,
->>>>>>> 4ab3571df173dbbd922ccc9e0c63c48e29416d03
   ) {}
 
   async login(email: string, password: string) {
