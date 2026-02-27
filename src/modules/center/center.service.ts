@@ -309,7 +309,7 @@ export class CenterService {
       });
 
       //  Generate random 8-character password
-      const randomPassword = Math.random().toString(36).slice(-8);
+      const randomPassword = this.generatePassword();
 
       //  Hash password
       const hashedPassword = await bcrypt.hash(randomPassword, 10);
@@ -661,5 +661,32 @@ export class CenterService {
     } finally {
       await queryRunner.release();
     }
+  }
+
+  private generatePassword(): string {
+    const lowercase = 'abcdefghijklmnopqrstuvwxyz';
+    const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const digits = '0123456789';
+    const special = '!@#$%^&*';
+
+    const allChars = lowercase + uppercase + digits + special;
+
+    // Ensure at least one from each required type
+    let password =
+      lowercase[Math.floor(Math.random() * lowercase.length)] +
+      uppercase[Math.floor(Math.random() * uppercase.length)] +
+      digits[Math.floor(Math.random() * digits.length)] +
+      special[Math.floor(Math.random() * special.length)];
+
+    // Remaining 6 characters (to make total 10)
+    for (let i = 0; i < 6; i++) {
+      password += allChars[Math.floor(Math.random() * allChars.length)];
+    }
+
+    // Shuffle password so pattern is not predictable
+    return password
+      .split('')
+      .sort(() => Math.random() - 0.5)
+      .join('');
   }
 }

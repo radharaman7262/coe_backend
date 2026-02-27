@@ -15,6 +15,7 @@ import { UserTypeMaster } from '../user-type/entities/user-type.entity';
 import { RoleMaster } from '../roles/entities/role.entity';
 import { CommunicationType } from 'src/utils/enums';
 import * as nodemailer from 'nodemailer';
+import { CenterMaster } from '../center/entities/center.entity';
 
 @Injectable()
 export class UsersService {
@@ -26,6 +27,8 @@ export class UsersService {
     private readonly userTypeMasterRepository: Repository<UserTypeMaster>,
     @InjectRepository(RoleMaster)
     private readonly roleMasterRepository: Repository<RoleMaster>,
+    @InjectRepository(CenterMaster)
+    private readonly centerMasterRepository: Repository<CenterMaster>,
   ) {}
 
   async login(email: string, password: string) {
@@ -60,7 +63,13 @@ export class UsersService {
       );
       delete user.password;
       user.assignedMenus = assignedMenus ?? [];
-
+      let adminData;
+      if (user?.userType.name == 'Admin') {
+        adminData = await this.centerMasterRepository.find({
+          where: { user: { id: user?.id } },
+        });
+        user.adminData = adminData;
+      }
       const token = this.jwtService.sign({
         userId: user.id,
         email: user.email,

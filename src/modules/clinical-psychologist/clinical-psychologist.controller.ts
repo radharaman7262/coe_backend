@@ -96,4 +96,19 @@ export class ClinicalPsychologistController {
       req.user.roleId,
     );
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('form/:studentId/:formId')
+  async formByStudentId(
+    @Req() req: any,
+    @Param('studentId') studentId: string,
+    @Param('formId') formId: string,
+  ) {
+    const userId = (req as any).user?.id;
+    return this.clinicalPsychologistService.formByStudentId(
+      userId,
+      +studentId,
+      +formId,
+    );
+  }
 }
