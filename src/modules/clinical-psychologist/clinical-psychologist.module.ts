@@ -2,7 +2,11 @@ import { Module } from '@nestjs/common';
 import { ClinicalPsychologistController } from './clinical-psychologist.controller';
 import { ClinicalPsychologistService } from './clinical-psychologist.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { SlotBookingMaster } from '../slots/entities/slot.entity';
+import {
+  FormMaster,
+  SlotBookingMaster,
+  TransferMapping,
+} from '../slots/entities/slot.entity';
 import { cache } from 'src/utils/cache';
 import { CaseStudyStudentMapping } from './entities/caseStudyStudentMapping.entity';
 import { CpChildInformation } from './entities/cpChildInformation.entity';
@@ -13,6 +17,8 @@ import { CpChildInformation } from './entities/cpChildInformation.entity';
       SlotBookingMaster,
       CaseStudyStudentMapping,
       CpChildInformation,
+      TransferMapping,
+      FormMaster,
     ]),
   ],
   controllers: [ClinicalPsychologistController],
