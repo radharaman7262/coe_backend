@@ -207,12 +207,9 @@ export class AdminController {
   }
 
   @Get('stats')
-  async stats() {
-    return {
-      staff: '21',
-      students: '23',
-      sessionConducted: '31',
-    };
+  async stats(@Req() req: Request) {
+    const userId = (req as any).user?.userId;
+    return this.adminService.stats(userId);
   }
 
   @Get('upcoming-session')
@@ -223,6 +220,8 @@ export class AdminController {
     @Query('page') page = 1,
     @Query('limit') limit = 10,
   ) {
+    const userId = (req as any).user?.userId;
+    return this.adminService.upcomingSession(userId, page, limit);
     return [
       {
         userName: 'Anjali Sharma',
@@ -258,40 +257,9 @@ export class AdminController {
   }
 
   @Get('recent-activity')
-  async recentActivity() {
-    return [
-      {
-        date: '12-01-2026',
-        newUser: [
-          {
-            id: '1',
-            name: 'Aman Sharma',
-            specialization: [
-              {
-                id: '1',
-                name: 'Clinical Pschyologist',
-              },
-            ],
-            center: 'Mother Grace Delhi',
-            time: '2026-01-03 10:54:37',
-          },
-        ],
-        studentCaseAssigned: [
-          {
-            studentId: '1',
-            studentName: 'Aarav Sharma',
-            user: 'Dr. Kapoor',
-            specialization: [
-              {
-                id: '1',
-                name: 'Clinical Pschyologist',
-              },
-            ],
-            center: 'Mother Grace Delhi',
-            time: '2026-01-03 10:54:37',
-          },
-        ],
-      },
-    ];
+  async recentActivity(@Req() req: any) {
+    const userId = (req as any).user?.userId;
+
+    return this.adminService.recentActivity(userId);
   }
 }

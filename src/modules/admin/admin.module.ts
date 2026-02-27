@@ -21,6 +21,7 @@ import {
 import { EducatorMaster } from '../educator/entities/educator.entity';
 import { RoleMaster } from '../roles/entities/role.entity';
 import { cache } from 'src/utils/cache';
+import { SpecializationMaster } from '../roles/entities/role.entity';
 
 @Module({
   imports: [
@@ -37,7 +38,7 @@ import { cache } from 'src/utils/cache';
       UserSpecializationMapping,
       RoleMaster,
       TransferMapping,
-      GradeMaster,
+      SpecializationMaster,
     ]),
   ],
   controllers: [AdminController],
