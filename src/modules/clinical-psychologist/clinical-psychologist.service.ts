@@ -21,6 +21,8 @@ import { calculateOffset } from 'src/utils/utils';
 import { CaseStudyStudentMapping } from './entities/caseStudyStudentMapping.entity';
 import { UpsertCaseStudyDto } from './dto/upsert-case-study.dto';
 import { EducatorMaster } from '../educator/entities/educator.entity';
+import { CpChildInformation } from './entities/cpChildInformation.entity';
+import { UpsertCpChildInformationDto } from './dto/upsert-cp-child-information.dto';
 
 @Injectable()
 export class ClinicalPsychologistService {
@@ -36,6 +38,10 @@ export class ClinicalPsychologistService {
     private readonly transferMappingRepository: Repository<TransferMapping>,
     @InjectRepository(FormMaster)
     private readonly formMasterRepository: Repository<FormMaster>,
+    @InjectRepository(CpChildInformation)
+    private readonly cpChildInformationRepository: Repository<CpChildInformation>,
+    @InjectRepository(Student)
+    private readonly studentRepository: Repository<Student>,
   ) {}
 
   async upcomingSession(userId: number, page: number, limit: number) {
@@ -128,66 +134,6 @@ export class ClinicalPsychologistService {
         throw new HttpException(err.response.data.error, err.response.status);
       }
       throw new HttpException(err, HttpStatus.BAD_REQUEST);
-    }
-  }
-
-  // UPSERT
-  async upsert(
-    dto: UpsertCaseStudyDto & {
-      createdBy?: number;
-      updatedBy?: number;
-    },
-  ) {
-    try {
-      // check existing record by studentId
-      let record = await this.caseStudyRepository.findOne({
-        where: { studentId: dto.studentId },
-      });
-
-      if (record) {
-        // UPDATE
-        record.refUserId = dto.refUserId ?? record.refUserId;
-        record.nicu = dto.nicu ?? record.nicu;
-        record.duration = dto.duration ?? record.duration;
-        record.informant = dto.informant ?? record.informant;
-        record.modeOfAssessment =
-          dto.modeOfAssessment ?? record.modeOfAssessment;
-        record.status = dto.status ?? record.status;
-        record.updatedBy = dto.updatedBy;
-
-        record = await this.caseStudyRepository.save(record);
-
-        return {
-          success: true,
-          message: 'Case Study Updated Successfully',
-          data: record,
-        };
-      }
-
-      // CREATE
-      const newRecord = this.caseStudyRepository.create({
-        refUserId: dto.refUserId,
-        studentId: dto.studentId,
-        nicu: dto.nicu,
-        duration: dto.duration,
-        informant: dto.informant,
-        modeOfAssessment: dto.modeOfAssessment,
-        status: dto.status ?? 1,
-        createdBy: dto.createdBy,
-        updatedBy: dto.updatedBy,
-      });
-
-      const savedRecord = await this.caseStudyRepository.save(newRecord);
-
-      return {
-        success: true,
-        message: 'Case Study Created Successfully',
-        data: savedRecord,
-      };
-    } catch (error) {
-      throw new InternalServerErrorException(
-        error.message || 'Failed to upsert case study',
-      );
     }
   }
 
@@ -419,6 +365,120 @@ export class ClinicalPsychologistService {
     };
   }
 
+  // UPSERT
+  async upsert(dto: UpsertCpChildInformationDto, userId: number) {
+    try {
+      let record = await this.cpChildInformationRepository.findOne({
+        where: { studentId: dto.studentId },
+      });
+
+      // UPDATE
+      if (record) {
+        Object.assign(record, dto);
+        record.updatedBy = userId;
+
+        record = await this.cpChildInformationRepository.save(record);
+
+        return {
+          success: true,
+          message: 'Child Information Updated Successfully',
+          data: record,
+        };
+      }
+
+      // CREATE
+      record = this.cpChildInformationRepository.create({
+        ...dto,
+        createdBy: userId,
+        updatedBy: userId,
+      });
+
+      record = await this.caseStudyRepository.save(record);
+
+      return {
+        success: true,
+        message: 'Child Information Created Successfully',
+        data: record,
+      };
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  // GET BY STUDENT ID
+  async findByStudentId(studentId: number) {
+    try {
+      const record = await this.cpChildInformationRepository.findOne({
+        where: { studentId },
+        relations: ['student', 'createdByUser', 'updatedByUser'],
+      });
+
+      if (!record) {
+        return {
+          success: false,
+          message: 'Child Information not found',
+          data: null,
+        };
+      }
+
+      // Flatten response
+      const flatData = {
+        id: record.id,
+
+        // Child Information fields
+        referredBy: record.referredBy,
+        dateOfVisit: record.dateOfVisit,
+        informantNameRelationship: record.informantNameRelationship,
+        reliabilityOfInformant: record.reliabilityOfInformant,
+        chiefComplaints: record.chiefComplaints,
+        ageWhenProblemRecognized: record.ageWhenProblemRecognized,
+        onset: record.onset,
+        course: record.course,
+        progress: record.progress,
+        predisposingFactors: record.predisposingFactors,
+        precipitatingFactors: record.precipitatingFactors,
+        perpetuatingFactors: record.perpetuatingFactors,
+
+        // Student fields
+        studentId: record.student?.id,
+        studentName: record.student?.name,
+        gender: record.student?.gender,
+        dob: record.student?.dob,
+        fatherName: record.student?.fatherName,
+        motherName: record.student?.motherName,
+        fatherOccupation: record.student?.fatherOccupation,
+        motherOccupation: record.student?.motherOccupation,
+        schoolName: record.student?.schoolName,
+
+        // Created By
+        createdBy: record.createdByUser?.id,
+        createdByName: record.createdByUser
+          ? `${record.createdByUser.firstName} ${record.createdByUser.lastName}`
+          : null,
+
+        // Updated By
+        updatedBy: record.updatedByUser?.id,
+        updatedByName: record.updatedByUser
+          ? `${record.updatedByUser.firstName} ${record.updatedByUser.lastName}`
+          : null,
+
+        createdAt: record.createdAt,
+        updatedAt: record.updatedAt,
+      };
+
+      return {
+        success: true,
+        message: 'Success',
+        data: flatData,
+      };
+    } catch (error) {
+      throw new InternalServerErrorException({
+        success: false,
+        message: 'Failed to fetch Child Information',
+        error: error.message,
+      });
+    }
+  }
   async formByStudentId(userId: number, studentId: number, formId: number) {
     try {
       const table = await this.formMasterRepository.findOne({

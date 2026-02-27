@@ -19,6 +19,7 @@ import { UpdateClinicalPsychologistDto } from './dto/update-clinical-psychologis
 import { ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 import { UpsertCaseStudyDto } from './dto/upsert-case-study.dto';
+import { UpsertCpChildInformationDto } from './dto/upsert-cp-child-information.dto';
 
 @Controller('clinical-psychologist')
 export class ClinicalPsychologistController {
@@ -48,19 +49,6 @@ export class ClinicalPsychologistController {
   async stats(@Req() req: Request) {
     const userId = (req as any).user?.id;
     return this.clinicalPsychologistService.stats(userId);
-  }
-
-  //@UseGuards(JwtAuthGuard)
-  @Put('upsert')
-  @HttpCode(HttpStatus.OK)
-  async upsertCaseStudy(@Body() dto: UpsertCaseStudyDto, @Req() req: any) {
-    const uid = 30; //req.user?.userId; // from JWT payload
-
-    return this.clinicalPsychologistService.upsert({
-      ...dto,
-      createdBy: uid,
-      updatedBy: uid,
-    });
   }
 
   @UseGuards(JwtAuthGuard)
@@ -98,17 +86,17 @@ export class ClinicalPsychologistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get('form/:studentId/:formId')
-  async formByStudentId(
-    @Req() req: any,
-    @Param('studentId') studentId: string,
-    @Param('formId') formId: string,
-  ) {
-    const userId = (req as any).user?.id;
-    return this.clinicalPsychologistService.formByStudentId(
-      userId,
-      +studentId,
-      +formId,
-    );
+  @Post('student-information')
+  @HttpCode(HttpStatus.OK)
+  async upsert(@Body() dto: UpsertCpChildInformationDto, @Req() req: any) {
+    const userId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsert(dto, userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get(':studentId')
+  async findByStudentId(@Param('studentId') studentId: number) {
+    return this.clinicalPsychologistService.findByStudentId(studentId);
   }
 }
