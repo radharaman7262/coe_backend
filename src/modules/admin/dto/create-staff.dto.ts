@@ -1,41 +1,36 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsEmail,
+  IsEnum,
   IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
 } from 'class-validator';
 
+export enum Gender {
+  Male = 'Male',
+  Female = 'Female',
+  Other = 'Other',
+}
+
 export class CreateStaffDto {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  firstName: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  lastName: string;
+  name: string;
 
   @ApiProperty()
   @IsEmail()
   email: string;
 
-  @IsOptional()
-  userTypeId?: number;
-
   @ApiProperty()
   @IsString()
   phone: string;
 
-  @ApiProperty()
-  @IsString()
+  @ApiProperty({ enum: Gender })
+  @IsEnum(Gender)
   gender: string;
-
-  @ApiProperty()
-  @IsNumber()
-  experience: number;
 
   @ApiProperty({ description: 'Role ID (Admin / Psychologist / Staff)' })
   @IsNumber()
@@ -48,4 +43,8 @@ export class CreateStaffDto {
   @ApiProperty({ required: false })
   @IsOptional()
   specializations?: number[];
+
+  @ApiProperty()
+  @IsString()
+  totalYearExperience?: string;
 }

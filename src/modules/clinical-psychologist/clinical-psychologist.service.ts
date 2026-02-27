@@ -479,4 +479,24 @@ export class ClinicalPsychologistService {
       });
     }
   }
+  async formByStudentId(userId: number, studentId: number, formId: number) {
+    try {
+      const table = await this.formMasterRepository.findOne({
+        where: { id: formId.toString() },
+      });
+      if (!table) {
+        throw new HttpException('No form Found', HttpStatus.BAD_REQUEST);
+      }
+      const tableData = await this.connection.query(
+        `select * from ${table.tableName} where studentId = ${studentId} and createdBy = ${userId}`,
+      );
+      return tableData;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
 }

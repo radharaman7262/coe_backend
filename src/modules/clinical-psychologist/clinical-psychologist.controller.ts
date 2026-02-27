@@ -85,6 +85,7 @@ export class ClinicalPsychologistController {
     );
   }
 
+<<<<<<< HEAD
   // @UseGuards(JwtAuthGuard)
   @Post('student-information')
   @HttpCode(HttpStatus.OK)
@@ -98,6 +99,21 @@ export class ClinicalPsychologistController {
   @Get(':studentId')
   async findByStudentId(@Param('studentId') studentId: number) {
     return this.clinicalPsychologistService.findByStudentId(studentId);
+=======
+  @UseGuards(JwtAuthGuard)
+  @Get('form/:studentId/:formId')
+  async formByStudentId(
+    @Req() req: any,
+    @Param('studentId') studentId: string,
+    @Param('formId') formId: string,
+  ) {
+    const userId = (req as any).user?.id;
+    return this.clinicalPsychologistService.formByStudentId(
+      userId,
+      +studentId,
+      +formId,
+    );
+>>>>>>> a241cc3e5b2dd61859f9ef3971d2499abf32ed37
   }
 }
 

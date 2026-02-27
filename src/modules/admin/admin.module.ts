@@ -8,11 +8,18 @@ import {
   Student,
   StudentDocumentMapping,
 } from '../students/entities/student.entity';
-import { UserMaster } from '../users/entities/user.entity';
+import {
+  UserLanguageMapping,
+  UserMaster,
+  UserSpecializationMapping,
+} from '../users/entities/user.entity';
 import {
   SlotBookingMaster,
   SlotTimeMaster,
+  TransferMapping,
 } from '../slots/entities/slot.entity';
+import { EducatorMaster } from '../educator/entities/educator.entity';
+import { RoleMaster } from '../roles/entities/role.entity';
 import { cache } from 'src/utils/cache';
 
 @Module({
@@ -25,6 +32,11 @@ import { cache } from 'src/utils/cache';
       UserMaster,
       SlotBookingMaster,
       SlotTimeMaster,
+      EducatorMaster,
+      UserLanguageMapping,
+      UserSpecializationMapping,
+      RoleMaster,
+      TransferMapping,
       GradeMaster,
     ]),
   ],
