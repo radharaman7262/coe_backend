@@ -1,6 +1,6 @@
 import { Base } from 'src/modules/base';
 import { UserMaster } from 'src/modules/users/entities/user.entity';
-import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, ManyToOne, JoinColumn, OneToOne } from 'typeorm';
 
 @Entity({ name: 'educatorMaster' })
 export class EducatorMaster extends Base {
@@ -19,6 +19,10 @@ export class EducatorMaster extends Base {
   @ManyToOne(() => UserMaster, { nullable: true })
   @JoinColumn({ name: 'createdBy' })
   createdBy: UserMaster | null;
+
+  @ManyToOne(() => UserMaster, { nullable: true })
+  @JoinColumn({ name: 'userId' })
+  user: UserMaster | null;
 
   @ManyToOne(() => UserMaster, { nullable: true })
   @JoinColumn({ name: 'updatedBy' })

@@ -25,8 +25,9 @@ import { ApiBody, ApiConsumes, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { CreateStudentSwaggerDto } from './dto/create-student-swagger.dto';
 import { AssignSessionDto } from './dto/create-assign-session.dto';
 import { CreateStaffDto } from './dto/create-staff.dto';
+import { UpdateStaffDto } from './dto/update-staff.dto';
 
-// @UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard)
 @Controller('admin')
 export class AdminController {
   constructor(private readonly adminService: AdminService) {}
@@ -156,6 +157,43 @@ export class AdminController {
     const uid = (req as any).user?.id;
 
     return this.adminService.updateSession(Number(id), uid, dto);
+  }
+
+  @Get('schools')
+  @ApiQuery({ name: 'udiseCode', required: true })
+  async getSchoolByUdiseCode(@Query('udiseCode') udiseCode: string) {
+    return this.adminService.getSchoolByUdiseCode(udiseCode);
+  }
+
+  @Get('languages')
+  async getAllLanguages() {
+    return await this.adminService.getAllLanguages();
+  }
+
+  @Post('staff/status/:id/:status')
+  async updateStatus(
+    @Req() request: any,
+    @Param('id') id: string,
+    @Param('status') status: string,
+  ) {
+    const uid = Number(request?.user?.id) || null;
+    return await this.adminService.updateStatus(id, +status, uid);
+  }
+
+  @Get('staff/:id')
+  async getStaffById(@Param('id') id: string) {
+    return this.adminService.getStaffById(Number(id));
+  }
+
+  @Put('staff/:id')
+  @ApiBody({ type: UpdateStaffDto })
+  async updateStaff(
+    @Param('id') id: string,
+    @Body() dto: UpdateStaffDto,
+    @Req() req: Request,
+  ) {
+    const adminId = (req as any).user?.id;
+    return this.adminService.updateStaff(adminId, dto, id);
   }
 
   @Get()
