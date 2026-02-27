@@ -91,9 +91,11 @@ export class ClinicalPsychologistController {
   async formList(@Req() req: any, @Param('studentId') studentId: string) {
     const userId = (req as any).user?.id;
     return this.clinicalPsychologistService.formList(
-      userId,
+      // userId,
+      29,
       studentId,
-      req.user.roleId,
+      // req.user.roleId,
+      3,
     );
   }
 }
