@@ -18,6 +18,7 @@ import { Repository, Between } from 'typeorm';
 import axios from 'axios';
 
 import {
+  GradeMaster,
   LanguageMaster,
   Student,
   StudentDocumentMapping,
@@ -32,7 +33,7 @@ import {
   SlotTimeMaster,
   TransferMapping,
 } from '../slots/entities/slot.entity';
-import * as dayjs from 'dayjs';
+import dayjs = require('dayjs');
 import { AssignSessionDto } from './dto/create-assign-session.dto';
 import { CreateStaffDto } from './dto/create-staff.dto';
 import {
@@ -42,6 +43,7 @@ import {
 import { UserTypeMaster } from '../user-type/entities/user-type.entity';
 import { EducatorMaster } from '../educator/entities/educator.entity';
 import { UpdateStaffDto } from './dto/update-staff.dto';
+import { cache } from 'src/utils/cache';
 const isSameOrBefore = require('dayjs/plugin/isSameOrBefore');
 
 dayjs.extend(isSameOrBefore);
@@ -70,6 +72,9 @@ export class AdminService {
     private readonly roleRepo: Repository<RoleMaster>,
     @InjectRepository(TransferMapping)
     private readonly transferMappingRepo: Repository<TransferMapping>,
+    @InjectRepository(GradeMaster)
+    private readonly gradeMasterRepo: Repository<GradeMaster>,
+    private readonly cache: cache,
   ) {}
 
   async createStudent(
@@ -1250,19 +1255,40 @@ export class AdminService {
     }
   }
 
-  findAll() {
-    return `This action returns all admin`;
+  async grades(url: string) {
+    try {
+      const cachedData = await this.cache.getFromCache(url);
+      if (cachedData) {
+        return cachedData;
+      }
+      const grades = await this.gradeMasterRepo.find();
+      await this.cache.setToCache(url, grades);
+      return grades;
+    } catch (err: any) {
+      if (err.status) {
+        throw err;
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} admin`;
-  }
-
-  update(id: number, updateAdminDto: UpdateAdminDto) {
-    return `This action updates a #${id} admin`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} admin`;
+  async occupation(url: string) {
+    try {
+      const cachedData = await this.cache.getFromCache(url);
+      if (cachedData) {
+        return cachedData;
+      }
+      const occupation = {
+        mother: [{ occupation: 'Homemaker' }],
+        father: [{ occupation: 'Farmer' }],
+      };
+      await this.cache.setToCache(url, occupation);
+      return occupation;
+    } catch (err: any) {
+      if (err.status) {
+        throw err;
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
   }
 }

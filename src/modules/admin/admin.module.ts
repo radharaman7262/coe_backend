@@ -20,6 +20,7 @@ import {
 } from '../slots/entities/slot.entity';
 import { EducatorMaster } from '../educator/entities/educator.entity';
 import { RoleMaster } from '../roles/entities/role.entity';
+import { cache } from 'src/utils/cache';
 
 @Module({
   imports: [
@@ -36,9 +37,10 @@ import { RoleMaster } from '../roles/entities/role.entity';
       UserSpecializationMapping,
       RoleMaster,
       TransferMapping,
+      GradeMaster,
     ]),
   ],
   controllers: [AdminController],
-  providers: [AdminService],
+  providers: [AdminService, cache],
 })
 export class AdminModule {}

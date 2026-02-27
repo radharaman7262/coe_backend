@@ -20,3 +20,9 @@ export enum StatusType {
 export enum Role {
   CenterAdmin = 'Center Admin',
 }
+
+export enum CommunicationType {
+  OTHER = '0',
+  EMAIL = '1',
+  WHATSAPP = '2',
+}
