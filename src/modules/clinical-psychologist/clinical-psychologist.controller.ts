@@ -91,11 +91,24 @@ export class ClinicalPsychologistController {
   async formList(@Req() req: any, @Param('studentId') studentId: string) {
     const userId = (req as any).user?.id;
     return this.clinicalPsychologistService.formList(
-      // userId,
-      29,
+      userId,
       studentId,
-      // req.user.roleId,
-      3,
+      req.user.roleId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('form/:studentId/:formId')
+  async formByStudentId(
+    @Req() req: any,
+    @Param('studentId') studentId: string,
+    @Param('formId') formId: string,
+  ) {
+    const userId = (req as any).user?.id;
+    return this.clinicalPsychologistService.formByStudentId(
+      userId,
+      +studentId,
+      +formId,
     );
   }
 }
