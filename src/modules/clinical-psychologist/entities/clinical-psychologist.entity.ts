@@ -356,3 +356,72 @@ export class CpsDiagnosis extends Base {
   @JoinColumn({ name: 'updatedBy' })
   updatedBy: UserMaster | null;
 }
+
+@Entity('cpsHomeEnvironment')
+export class CpsHomeEnvironment extends Base {
+  // -------- Parental Functioning --------
+
+  @Column({
+    type: 'enum',
+    enum: ['Permissiveness', 'Rigidity'],
+    nullable: true,
+  })
+  parentalPermissiveness: string;
+
+  @Column({
+    type: 'enum',
+    enum: ['Consistency', 'Inconsistency'],
+    nullable: true,
+  })
+  consistency: string;
+
+  @Column({
+    type: 'enum',
+    enum: ['Strict', 'Liberal'],
+    nullable: true,
+  })
+  discipline: string;
+
+  @Column({
+    type: 'enum',
+    enum: ['Approval', 'Disapproval'],
+    nullable: true,
+  })
+  approvalOfInterests: string;
+
+  @Column({
+    type: 'enum',
+    enum: ['Protective', 'NonProtective', 'OverProtection'],
+    nullable: true,
+  })
+  protectiveness: string;
+
+  @Column({
+    type: 'enum',
+    enum: ['Tolerance', 'NonTolerance'],
+    nullable: true,
+  })
+  toleranceOfDeviance: string;
+
+  // -------- Expectations --------
+
+  @Column({
+    type: 'enum',
+    enum: ['Pressure', 'Deprivation'],
+    nullable: true,
+  })
+  expectationsFromChild: string;
+
+  // -------- Text Area --------
+
+  @Column({ type: 'text', nullable: true })
+  familyDynamics: string;
+
+  // -------- Common Fields --------
+
+  @Column({ type: 'bigint' })
+  studentId: number;
+
+  @Column({ type: 'float', default: 0 })
+  percentage: number;
+}

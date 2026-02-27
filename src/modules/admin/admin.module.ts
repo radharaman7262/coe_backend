@@ -9,6 +9,7 @@ import {
   StudentDocumentMapping,
 } from '../students/entities/student.entity';
 import {
+  UserLanguageMapping,
   UserMaster,
   UserSpecializationMapping,
 } from '../users/entities/user.entity';
@@ -17,8 +18,9 @@ import {
   SlotTimeMaster,
   TransferMapping,
 } from '../slots/entities/slot.entity';
-import { cache } from 'src/utils/cache';
 import { EducatorMaster } from '../educator/entities/educator.entity';
+import { RoleMaster } from '../roles/entities/role.entity';
+import { cache } from 'src/utils/cache';
 import { SpecializationMaster } from '../roles/entities/role.entity';
 
 @Module({
@@ -31,11 +33,12 @@ import { SpecializationMaster } from '../roles/entities/role.entity';
       UserMaster,
       SlotBookingMaster,
       SlotTimeMaster,
-      GradeMaster,
       EducatorMaster,
-      SpecializationMaster,
+      UserLanguageMapping,
       UserSpecializationMapping,
+      RoleMaster,
       TransferMapping,
+      SpecializationMaster,
     ]),
   ],
   controllers: [AdminController],

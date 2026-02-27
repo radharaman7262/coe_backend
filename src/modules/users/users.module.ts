@@ -14,10 +14,16 @@ import { RoleMaster } from '../roles/entities/role.entity';
 import { AuthService } from '../auth/access-control/AuthServiceAuthGuard';
 import { JwtDatabaseAuthGuard } from '../auth/access-control/JwtDatabaseAuthGuard';
 import { Http } from 'winston/lib/winston/transports';
+import { CenterMaster } from '../center/entities/center.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([UserMaster, UserTypeMaster, RoleMaster]),
+    TypeOrmModule.forFeature([
+      UserMaster,
+      UserTypeMaster,
+      RoleMaster,
+      CenterMaster,
+    ]),
     PassportModule,
     ConfigModule.forRoot(),
     JwtModule.register({
