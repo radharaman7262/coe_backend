@@ -18,6 +18,7 @@ import {
   CpsNeonatalHistory,
   CpsPerenatalBirthHistory,
   CpsPostNatalHistory,
+  CpsSelfHelp,
   CpsSocialDevelopment,
 } from './entities/clinical-psychologist.entity';
 
@@ -37,6 +38,7 @@ import {
       CpsFineMotorCognition,
       CpsLanguage,
       CpsSocialDevelopment,
+      CpsSelfHelp,
     ]),
   ],
   controllers: [ClinicalPsychologistController],

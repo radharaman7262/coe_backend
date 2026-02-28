@@ -28,6 +28,7 @@ import { UpsertCpsGrossMotorDto } from './dto/upsert-cps-gross-motor.dto';
 import { UpsertCpsFineMotorCognitionDto } from './dto/upsert-cps-fine-motor-cognition.dto';
 import { UpsertCpsLanguageDto } from './dto/upsert-cps-language.dto';
 import { UpsertCpsSocialDevelopmentDto } from './dto/upsert-cps-social-development.dto';
+import { UpsertCpsSelfHelpDto } from './dto/upsert-cps-self-help.dto';
 
 @Controller('clinical-psychologist')
 export class ClinicalPsychologistController {
@@ -204,5 +205,16 @@ export class ClinicalPsychologistController {
       dto,
       loginUserId,
     );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('self-help')
+  @ApiOperation({ summary: 'Upsert Self Help Skills' })
+  @ApiBody({ type: UpsertCpsSelfHelpDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertSelfHelp(@Body() dto: UpsertCpsSelfHelpDto, @Req() req: any) {
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsertSelfHelp(dto, loginUserId);
   }
 }

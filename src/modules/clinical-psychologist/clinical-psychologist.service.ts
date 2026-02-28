@@ -32,6 +32,7 @@ import {
   CpsNeonatalHistory,
   CpsPerenatalBirthHistory,
   CpsPostNatalHistory,
+  CpsSelfHelp,
   CpsSocialDevelopment,
 } from './entities/clinical-psychologist.entity';
 import { UpsertCpsPerenatalBirthHistoryDto } from './dto/upsert-cps-perenatal-birth-history.dto';
@@ -43,6 +44,7 @@ import { UpsertCpsGrossMotorDto } from './dto/upsert-cps-gross-motor.dto';
 import { UpsertCpsFineMotorCognitionDto } from './dto/upsert-cps-fine-motor-cognition.dto';
 import { UpsertCpsLanguageDto } from './dto/upsert-cps-language.dto';
 import { UpsertCpsSocialDevelopmentDto } from './dto/upsert-cps-social-development.dto';
+import { UpsertCpsSelfHelpDto } from './dto/upsert-cps-self-help.dto';
 
 @Injectable()
 export class ClinicalPsychologistService {
@@ -76,6 +78,8 @@ export class ClinicalPsychologistService {
     private readonly cpsLanguageRepository: Repository<CpsLanguage>,
     @InjectRepository(CpsSocialDevelopment)
     private readonly cpsSocialDevelopmentRepository: Repository<CpsSocialDevelopment>,
+    @InjectRepository(CpsSelfHelp)
+    private readonly cpsSelfHelpRepository: Repository<CpsSelfHelp>,
   ) {}
 
   async upcomingSession(userId: number, page: number, limit: number) {
@@ -689,5 +693,8 @@ export class ClinicalPsychologistService {
       dto,
       loginUserId,
     );
+  }
+  async upsertSelfHelp(dto: UpsertCpsSelfHelpDto, loginUserId: number) {
+    return this.baseUpsert(this.cpsSelfHelpRepository, dto, loginUserId);
   }
 }
