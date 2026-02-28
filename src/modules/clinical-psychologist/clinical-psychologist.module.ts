@@ -11,6 +11,8 @@ import { cache } from 'src/utils/cache';
 import { CaseStudyStudentMapping } from './entities/caseStudyStudentMapping.entity';
 import { CpChildInformation } from './entities/cpChildInformation.entity';
 import { Student } from '../students/entities/student.entity';
+import { UserMaster } from '../users/entities/user.entity';
+import { SpecializationMaster } from '../roles/entities/role.entity';
 
 @Module({
   imports: [
@@ -21,6 +23,8 @@ import { Student } from '../students/entities/student.entity';
       TransferMapping,
       FormMaster,
       Student,
+      UserMaster,
+      SpecializationMaster,
     ]),
   ],
   controllers: [ClinicalPsychologistController],

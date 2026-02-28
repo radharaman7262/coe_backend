@@ -15,7 +15,10 @@ import {
   TransferMapping,
 } from '../slots/entities/slot.entity';
 import { Connection, MoreThan, Repository } from 'typeorm';
-import { UserMaster } from '../users/entities/user.entity';
+import {
+  UserMaster,
+  UserSpecializationMapping,
+} from '../users/entities/user.entity';
 import { Student } from '../students/entities/student.entity';
 import { calculateOffset } from 'src/utils/utils';
 import { CaseStudyStudentMapping } from './entities/caseStudyStudentMapping.entity';
@@ -23,6 +26,7 @@ import { UpsertCaseStudyDto } from './dto/upsert-case-study.dto';
 import { EducatorMaster } from '../educator/entities/educator.entity';
 import { CpChildInformation } from './entities/cpChildInformation.entity';
 import { UpsertCpChildInformationDto } from './dto/upsert-cp-child-information.dto';
+import { SpecializationMaster } from '../roles/entities/role.entity';
 
 @Injectable()
 export class ClinicalPsychologistService {
@@ -42,6 +46,10 @@ export class ClinicalPsychologistService {
     private readonly cpChildInformationRepository: Repository<CpChildInformation>,
     @InjectRepository(Student)
     private readonly studentRepository: Repository<Student>,
+    @InjectRepository(UserMaster)
+    private readonly userRepository: Repository<UserMaster>,
+    @InjectRepository(SpecializationMaster)
+    private readonly specializationMasterRepo: Repository<SpecializationMaster>,
   ) {}
 
   async upcomingSession(userId: number, page: number, limit: number) {
@@ -479,6 +487,7 @@ export class ClinicalPsychologistService {
       });
     }
   }
+
   async formByStudentId(userId: number, studentId: number, formId: number) {
     try {
       const table = await this.formMasterRepository.findOne({
@@ -498,5 +507,95 @@ export class ClinicalPsychologistService {
       }
       throw new HttpException(err, HttpStatus.BAD_REQUEST);
     }
+  }
+
+  async recentActivity(userId: number) {
+    try {
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+
+      const yesterdayStart = new Date(todayStart);
+      yesterdayStart.setDate(yesterdayStart.getDate() - 1);
+
+      // ================= TODAY NEW USER ADDED DATA =================
+      const todayUserData = await this.userRepository
+        .createQueryBuilder('um')
+        .innerJoin(EducatorMaster, 'em', 'um.id=em.userid')
+        .select([
+          'um.id as userId',
+          'em.name as name',
+          'um.createdAt as dateTime',
+          'Mother`s Grace as center',
+          'Delhi as state',
+        ])
+        .where('um.createdBy=:userId', { userId })
+        .andWhere('um.createdAt >= :todayStart', { todayStart })
+        .orderBy('um.createdAt', 'DESC')
+        .limit(1)
+        .getRawOne();
+
+      // ================= YESTERDAY NEW USER ADDED DATA =================
+      const yesterdayUserData = await this.userRepository
+        .createQueryBuilder('um')
+        .innerJoin(EducatorMaster, 'em', 'um.id = em.userid')
+        .select([
+          'um.id as userId',
+          'em.name as name',
+          'um.createdAt as dateTime',
+          'Mother`s Grace as center',
+          'Delhi as state',
+        ])
+        .where('um.createdBy = :userId', { userId })
+        .andWhere('um.createdAt >= :yesterdayStart', { yesterdayStart })
+        .andWhere('um.createdAt < :todayStart', { todayStart })
+        .orderBy('um.createdAt', 'DESC')
+        .limit(1)
+        .getRawOne();
+
+      // ================= SPECIALIZATION DATA =================
+      const specializationData = await this.specializationMasterRepo
+        .createQueryBuilder('sm')
+        .innerJoin(
+          UserSpecializationMapping,
+          'usm',
+          'sm.id=usm.specializationId',
+        )
+        .select([
+          'sm.name as SpecializationName',
+          'sm.Id as Id',
+          'usm.userId as userId',
+        ])
+        .getRawMany();
+
+      // ================= MAP NEW USER ADDED DATA TO SPECIALIZATION =================
+      const attachUserSpecialization = (user: any) => {
+        if (!user) return [];
+
+        const specialization = specializationData.filter(
+          (s) => s.userId === user.userId,
+        );
+
+        return [
+          {
+            ...user,
+            specialization,
+          },
+        ];
+      };
+
+      // ================= FINAL RESPONSE =================
+      return [
+        {
+          today: {
+            newUserAdded: attachUserSpecialization(todayUserData),
+            assigned: [],
+          },
+          yesterday: {
+            newUserAdded: attachUserSpecialization(yesterdayUserData),
+            assigned: [],
+          },
+        },
+      ];
+    } catch (error) {}
   }
 }
