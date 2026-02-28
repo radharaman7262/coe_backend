@@ -13,6 +13,16 @@ import { CpChildInformation } from './entities/cpChildInformation.entity';
 import { Student } from '../students/entities/student.entity';
 import { UserMaster } from '../users/entities/user.entity';
 import { SpecializationMaster } from '../roles/entities/role.entity';
+import {
+  CpsFineMotorCognition,
+  CpsGrossMotor,
+  CpsLanguage,
+  CpsNeonatalHistory,
+  CpsPerenatalBirthHistory,
+  CpsPostNatalHistory,
+  CpsSelfHelp,
+  CpsSocialDevelopment,
+} from './entities/clinical-psychologist.entity';
 
 @Module({
   imports: [
@@ -25,6 +35,14 @@ import { SpecializationMaster } from '../roles/entities/role.entity';
       Student,
       UserMaster,
       SpecializationMaster,
+      CpsPerenatalBirthHistory,
+      CpsNeonatalHistory,
+      CpsPostNatalHistory,
+      CpsGrossMotor,
+      CpsFineMotorCognition,
+      CpsLanguage,
+      CpsSocialDevelopment,
+      CpsSelfHelp,
     ]),
   ],
   controllers: [ClinicalPsychologistController],
