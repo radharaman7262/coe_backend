@@ -11,6 +11,15 @@ import { cache } from 'src/utils/cache';
 import { CaseStudyStudentMapping } from './entities/caseStudyStudentMapping.entity';
 import { CpChildInformation } from './entities/cpChildInformation.entity';
 import { Student } from '../students/entities/student.entity';
+import {
+  CpsFineMotorCognition,
+  CpsGrossMotor,
+  CpsLanguage,
+  CpsNeonatalHistory,
+  CpsPerenatalBirthHistory,
+  CpsPostNatalHistory,
+  CpsSocialDevelopment,
+} from './entities/clinical-psychologist.entity';
 
 @Module({
   imports: [
@@ -21,6 +30,13 @@ import { Student } from '../students/entities/student.entity';
       TransferMapping,
       FormMaster,
       Student,
+      CpsPerenatalBirthHistory,
+      CpsNeonatalHistory,
+      CpsPostNatalHistory,
+      CpsGrossMotor,
+      CpsFineMotorCognition,
+      CpsLanguage,
+      CpsSocialDevelopment,
     ]),
   ],
   controllers: [ClinicalPsychologistController],

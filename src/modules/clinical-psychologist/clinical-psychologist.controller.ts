@@ -12,14 +12,22 @@ import {
   Put,
   HttpCode,
   HttpStatus,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import { ClinicalPsychologistService } from './clinical-psychologist.service';
 import { CreateClinicalPsychologistDto } from './dto/create-clinical-psychologist.dto';
 import { UpdateClinicalPsychologistDto } from './dto/update-clinical-psychologist.dto';
-import { ApiQuery } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 import { UpsertCaseStudyDto } from './dto/upsert-case-study.dto';
 import { UpsertCpChildInformationDto } from './dto/upsert-cp-child-information.dto';
+import { UpsertCpsPerenatalBirthHistoryDto } from './dto/upsert-cps-perenatal-birth-history.dto';
+import { UpsertCpsNeonatalHistoryDto } from './dto/upsert-cps-neonatal-history.dto';
+import { UpsertCpsPostNatalHistoryDto } from './dto/upsert-cps-post-natal-history.dto';
+import { UpsertCpsGrossMotorDto } from './dto/upsert-cps-gross-motor.dto';
+import { UpsertCpsFineMotorCognitionDto } from './dto/upsert-cps-fine-motor-cognition.dto';
+import { UpsertCpsLanguageDto } from './dto/upsert-cps-language.dto';
+import { UpsertCpsSocialDevelopmentDto } from './dto/upsert-cps-social-development.dto';
 
 @Controller('clinical-psychologist')
 export class ClinicalPsychologistController {
@@ -98,5 +106,103 @@ export class ClinicalPsychologistController {
   @Get(':studentId')
   async findByStudentId(@Param('studentId') studentId: number) {
     return this.clinicalPsychologistService.findByStudentId(studentId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('personal-birth-history')
+  @ApiOperation({ summary: 'Upsert Perinatal Birth History' })
+  @ApiBody({ type: UpsertCpsPerenatalBirthHistoryDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertPerenatal(
+    @Body() dto: UpsertCpsPerenatalBirthHistoryDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsertPerenatal(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('neonatal-history')
+  @ApiOperation({ summary: 'Upsert Neonatal History' })
+  @ApiBody({ type: UpsertCpsNeonatalHistoryDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertNeonatal(
+    @Body() dto: UpsertCpsNeonatalHistoryDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsertNeonatal(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('post-natal-history')
+  @ApiOperation({ summary: 'Upsert Post Natal History' })
+  @ApiBody({ type: UpsertCpsPostNatalHistoryDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertPostNatal(
+    @Body() dto: UpsertCpsPostNatalHistoryDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsertPostNatal(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('gross-motor')
+  @ApiOperation({ summary: 'Upsert Gross Motor Development' })
+  @ApiBody({ type: UpsertCpsGrossMotorDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertGrossMotor(@Body() dto: UpsertCpsGrossMotorDto, @Req() req: any) {
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsertGrossMotor(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('fine-motor-cognition')
+  @ApiOperation({ summary: 'Upsert Fine Motor & Cognition' })
+  @ApiBody({ type: UpsertCpsFineMotorCognitionDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertFineMotorCognition(
+    @Body() dto: UpsertCpsFineMotorCognitionDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsertFineMotorCognition(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('language')
+  @ApiOperation({ summary: 'Upsert Language Development' })
+  @ApiBody({ type: UpsertCpsLanguageDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertLanguage(@Body() dto: UpsertCpsLanguageDto, @Req() req: any) {
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsertLanguage(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('social-development')
+  @ApiOperation({ summary: 'Upsert Social Development' })
+  @ApiBody({ type: UpsertCpsSocialDevelopmentDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertSocialDevelopment(
+    @Body() dto: UpsertCpsSocialDevelopmentDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsertSocialDevelopment(
+      dto,
+      loginUserId,
+    );
   }
 }
