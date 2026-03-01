@@ -1,4 +1,6 @@
 import {
+  BadRequestException,
+  ConflictException,
   HttpException,
   HttpStatus,
   Injectable,
@@ -15,12 +17,42 @@ import {
   TransferMapping,
 } from '../slots/entities/slot.entity';
 import { Connection, MoreThan, Repository } from 'typeorm';
-import { UserMaster } from '../users/entities/user.entity';
+import {
+  UserMaster,
+  UserSpecializationMapping,
+} from '../users/entities/user.entity';
 import { Student } from '../students/entities/student.entity';
 import { calculateOffset } from 'src/utils/utils';
 import { CaseStudyStudentMapping } from './entities/caseStudyStudentMapping.entity';
 import { UpsertCaseStudyDto } from './dto/upsert-case-study.dto';
 import { EducatorMaster } from '../educator/entities/educator.entity';
+import { CpChildInformation } from './entities/cpChildInformation.entity';
+import { UpsertCpChildInformationDto } from './dto/upsert-cp-child-information.dto';
+import { SpecializationMaster } from '../roles/entities/role.entity';
+import {
+  CpsFamilyHistory,
+  CpsFineMotorCognition,
+  CpsGrossMotor,
+  CpsLanguage,
+  CpsMedicalHistory,
+  CpsNeonatalHistory,
+  CpsPerenatalBirthHistory,
+  CpsPostNatalHistory,
+  CpsSelfHelp,
+  CpsSocialDevelopment,
+} from './entities/clinical-psychologist.entity';
+import { UpsertCpsPerenatalBirthHistoryDto } from './dto/upsert-cps-perenatal-birth-history.dto';
+import { UpsertCpsNeonatalHistoryDto } from './dto/upsert-cps-neonatal-history.dto';
+import { request } from 'https';
+import { catchError, throwError } from 'rxjs';
+import { UpsertCpsPostNatalHistoryDto } from './dto/upsert-cps-post-natal-history.dto';
+import { UpsertCpsGrossMotorDto } from './dto/upsert-cps-gross-motor.dto';
+import { UpsertCpsFineMotorCognitionDto } from './dto/upsert-cps-fine-motor-cognition.dto';
+import { UpsertCpsLanguageDto } from './dto/upsert-cps-language.dto';
+import { UpsertCpsSocialDevelopmentDto } from './dto/upsert-cps-social-development.dto';
+import { UpsertCpsSelfHelpDto } from './dto/upsert-cps-self-help.dto';
+import { UpsertCpsMedicalHistoryDto } from './dto/upsert-cps-medical-history.dto';
+import { UpsertCpsFamilyHistoryDto } from './dto/upsert-cps-family-history.dto';
 
 @Injectable()
 export class ClinicalPsychologistService {
@@ -36,6 +68,34 @@ export class ClinicalPsychologistService {
     private readonly transferMappingRepository: Repository<TransferMapping>,
     @InjectRepository(FormMaster)
     private readonly formMasterRepository: Repository<FormMaster>,
+    @InjectRepository(CpChildInformation)
+    private readonly cpChildInformationRepository: Repository<CpChildInformation>,
+    @InjectRepository(Student)
+    private readonly studentRepository: Repository<Student>,
+    @InjectRepository(UserMaster)
+    private readonly userRepository: Repository<UserMaster>,
+    @InjectRepository(SpecializationMaster)
+    private readonly specializationMasterRepo: Repository<SpecializationMaster>,
+    @InjectRepository(CpsPerenatalBirthHistory)
+    private readonly cpsPerenatalBirthHistoryRepository: Repository<CpsPerenatalBirthHistory>,
+    @InjectRepository(CpsNeonatalHistory)
+    private readonly cpsNeonatalHistoryRepository: Repository<CpsNeonatalHistory>,
+    @InjectRepository(CpsPostNatalHistory)
+    private readonly cpsPostNatalHistoryRepository: Repository<CpsPostNatalHistory>,
+    @InjectRepository(CpsGrossMotor)
+    private readonly cpsGrossMotorRepository: Repository<CpsGrossMotor>,
+    @InjectRepository(CpsFineMotorCognition)
+    private readonly cpsFineMotorCognitionRepository: Repository<CpsFineMotorCognition>,
+    @InjectRepository(CpsLanguage)
+    private readonly cpsLanguageRepository: Repository<CpsLanguage>,
+    @InjectRepository(CpsSocialDevelopment)
+    private readonly cpsSocialDevelopmentRepository: Repository<CpsSocialDevelopment>,
+    @InjectRepository(CpsSelfHelp)
+    private readonly cpsSelfHelpRepository: Repository<CpsSelfHelp>,
+    @InjectRepository(CpsMedicalHistory)
+    private readonly cpsMedicalHistoryRepository: Repository<CpsMedicalHistory>,
+    @InjectRepository(CpsFamilyHistory)
+    private readonly cpsFamilyHistoryRepository: Repository<CpsFamilyHistory>,
   ) {}
 
   async upcomingSession(userId: number, page: number, limit: number) {
@@ -128,66 +188,6 @@ export class ClinicalPsychologistService {
         throw new HttpException(err.response.data.error, err.response.status);
       }
       throw new HttpException(err, HttpStatus.BAD_REQUEST);
-    }
-  }
-
-  // UPSERT
-  async upsert(
-    dto: UpsertCaseStudyDto & {
-      createdBy?: number;
-      updatedBy?: number;
-    },
-  ) {
-    try {
-      // check existing record by studentId
-      let record = await this.caseStudyRepository.findOne({
-        where: { studentId: dto.studentId },
-      });
-
-      if (record) {
-        // UPDATE
-        record.refUserId = dto.refUserId ?? record.refUserId;
-        record.nicu = dto.nicu ?? record.nicu;
-        record.duration = dto.duration ?? record.duration;
-        record.informant = dto.informant ?? record.informant;
-        record.modeOfAssessment =
-          dto.modeOfAssessment ?? record.modeOfAssessment;
-        record.status = dto.status ?? record.status;
-        record.updatedBy = dto.updatedBy;
-
-        record = await this.caseStudyRepository.save(record);
-
-        return {
-          success: true,
-          message: 'Case Study Updated Successfully',
-          data: record,
-        };
-      }
-
-      // CREATE
-      const newRecord = this.caseStudyRepository.create({
-        refUserId: dto.refUserId,
-        studentId: dto.studentId,
-        nicu: dto.nicu,
-        duration: dto.duration,
-        informant: dto.informant,
-        modeOfAssessment: dto.modeOfAssessment,
-        status: dto.status ?? 1,
-        createdBy: dto.createdBy,
-        updatedBy: dto.updatedBy,
-      });
-
-      const savedRecord = await this.caseStudyRepository.save(newRecord);
-
-      return {
-        success: true,
-        message: 'Case Study Created Successfully',
-        data: savedRecord,
-      };
-    } catch (error) {
-      throw new InternalServerErrorException(
-        error.message || 'Failed to upsert case study',
-      );
     }
   }
 
@@ -417,5 +417,450 @@ export class ClinicalPsychologistService {
       totalForms,
       tree,
     };
+  }
+
+  // UPSERT
+  async upsert(dto: UpsertCpChildInformationDto, userId: number) {
+    try {
+      let record = await this.cpChildInformationRepository.findOne({
+        where: { studentId: dto.studentId },
+      });
+
+      // UPDATE
+      if (record) {
+        Object.assign(record, dto);
+        record.updatedBy = userId;
+
+        record = await this.cpChildInformationRepository.save(record);
+
+        return {
+          success: true,
+          message: 'Child Information Updated Successfully',
+          data: record,
+        };
+      }
+
+      // CREATE
+      record = this.cpChildInformationRepository.create({
+        ...dto,
+        createdBy: userId,
+        updatedBy: userId,
+      });
+
+      record = await this.caseStudyRepository.save(record);
+
+      return {
+        success: true,
+        message: 'Child Information Created Successfully',
+        data: record,
+      };
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  // GET BY STUDENT ID
+  async findByStudentId(studentId: number) {
+    try {
+      const record = await this.cpChildInformationRepository.findOne({
+        where: { studentId },
+        relations: ['student', 'createdByUser', 'updatedByUser'],
+      });
+
+      if (!record) {
+        return {
+          success: false,
+          message: 'Child Information not found',
+          data: null,
+        };
+      }
+
+      // Flatten response
+      const flatData = {
+        id: record.id,
+
+        // Child Information fields
+        referredBy: record.referredBy,
+        dateOfVisit: record.dateOfVisit,
+        informantNameRelationship: record.informantNameRelationship,
+        reliabilityOfInformant: record.reliabilityOfInformant,
+        chiefComplaints: record.chiefComplaints,
+        ageWhenProblemRecognized: record.ageWhenProblemRecognized,
+        onset: record.onset,
+        course: record.course,
+        progress: record.progress,
+        predisposingFactors: record.predisposingFactors,
+        precipitatingFactors: record.precipitatingFactors,
+        perpetuatingFactors: record.perpetuatingFactors,
+
+        // Student fields
+        studentId: record.student?.id,
+        studentName: record.student?.name,
+        gender: record.student?.gender,
+        dob: record.student?.dob,
+        fatherName: record.student?.fatherName,
+        motherName: record.student?.motherName,
+        fatherOccupation: record.student?.fatherOccupation,
+        motherOccupation: record.student?.motherOccupation,
+        schoolName: record.student?.schoolName,
+
+        // Created By
+        createdBy: record.createdByUser?.id,
+        createdByName: record.createdByUser
+          ? `${record.createdByUser.firstName} ${record.createdByUser.lastName}`
+          : null,
+
+        // Updated By
+        updatedBy: record.updatedByUser?.id,
+        updatedByName: record.updatedByUser
+          ? `${record.updatedByUser.firstName} ${record.updatedByUser.lastName}`
+          : null,
+
+        createdAt: record.createdAt,
+        updatedAt: record.updatedAt,
+      };
+
+      return {
+        success: true,
+        message: 'Success',
+        data: flatData,
+      };
+    } catch (error) {
+      throw new InternalServerErrorException({
+        success: false,
+        message: 'Failed to fetch Child Information',
+        error: error.message,
+      });
+    }
+  }
+
+  async formByStudentId(userId: number, studentId: number, formId: number) {
+    try {
+      const table = await this.formMasterRepository.findOne({
+        where: { id: formId.toString() },
+      });
+      if (!table) {
+        throw new HttpException('No form Found', HttpStatus.BAD_REQUEST);
+      }
+      const tableData = await this.connection.query(
+        `select * from ${table.tableName} where studentId = ${studentId} and createdBy = ${userId}`,
+      );
+      return tableData;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  // Steps Form Insert Start
+
+  protected async baseUpsert(
+    repository: Repository<any>,
+    dto: any,
+    loginUserId: number,
+  ) {
+    try {
+      if (!dto?.studentId) {
+        throw new BadRequestException('studentId is required');
+      }
+
+      let record = await repository.findOne({
+        where: {
+          studentId: dto.studentId,
+          createdBy: loginUserId,
+        },
+      });
+
+      let operation: 'CREATED' | 'UPDATED';
+
+      // UPDATE
+      if (record) {
+        Object.assign(record, dto);
+        record.updatedBy = loginUserId;
+
+        record = await repository.save(record);
+        operation = 'UPDATED';
+      } else {
+        // CREATE
+        record = repository.create({
+          ...dto,
+          createdBy: loginUserId,
+          updatedBy: loginUserId,
+          status: 1,
+        });
+
+        record = await repository.save(record);
+        operation = 'CREATED';
+      }
+
+      return {
+        operation,
+        data: record,
+      };
+    } catch (error) {
+      console.error('BaseUpsert Error:', error);
+      throw new InternalServerErrorException(
+        error?.message || 'Internal Server Error',
+      );
+    }
+  }
+  async upsertPerenatalbk(
+    dto: UpsertCpsPerenatalBirthHistoryDto,
+    loginUserId: number,
+  ) {
+    try {
+      if (!dto.studentId) {
+        throw new BadRequestException('studentId is required');
+      }
+      // Check existing record for same student + same creator
+      let record = await this.cpsPerenatalBirthHistoryRepository.findOne({
+        where: {
+          studentId: dto.studentId,
+          createdBy: loginUserId,
+        },
+      });
+
+      if (record) {
+        // UPDATE
+        Object.assign(record, dto);
+        record.updatedBy = loginUserId;
+
+        record = await this.cpsPerenatalBirthHistoryRepository.save(record);
+
+        return {
+          success: true,
+          message: 'Perinatal Birth History Updated Successfully',
+          data: record,
+        };
+      }
+
+      // CREATE
+      record = this.cpsPerenatalBirthHistoryRepository.create({
+        ...dto,
+        createdBy: loginUserId,
+        updatedBy: loginUserId,
+      });
+
+      record = await this.cpsPerenatalBirthHistoryRepository.save(record);
+
+      return {
+        success: true,
+        message: 'Perinatal Birth History Created Successfully',
+        data: record,
+      };
+    } catch (error) {
+      throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async upsertPerenatal(
+    dto: UpsertCpsPerenatalBirthHistoryDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.cpsPerenatalBirthHistoryRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertNeonatal(dto: UpsertCpsNeonatalHistoryDto, loginUserId: number) {
+    return this.baseUpsert(this.cpsNeonatalHistoryRepository, dto, loginUserId);
+  }
+
+  async upsertPostNatal(
+    dto: UpsertCpsPostNatalHistoryDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.cpsPostNatalHistoryRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertGrossMotor(dto: UpsertCpsGrossMotorDto, loginUserId: number) {
+    return this.baseUpsert(this.cpsGrossMotorRepository, dto, loginUserId);
+  }
+
+  async upsertFineMotorCognition(
+    dto: UpsertCpsFineMotorCognitionDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.cpsFineMotorCognitionRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertLanguage(dto: UpsertCpsLanguageDto, loginUserId: number) {
+    return this.baseUpsert(this.cpsLanguageRepository, dto, loginUserId);
+  }
+
+  async upsertSocialDevelopment(
+    dto: UpsertCpsSocialDevelopmentDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.cpsSocialDevelopmentRepository,
+      dto,
+      loginUserId,
+    );
+  }
+  async upsertSelfHelp(dto: UpsertCpsSelfHelpDto, loginUserId: number) {
+    return this.baseUpsert(this.cpsSelfHelpRepository, dto, loginUserId);
+  }
+
+  async upsertMedicalHistory(
+    dto: UpsertCpsMedicalHistoryDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.cpsMedicalHistoryRepository, dto, loginUserId);
+  }
+
+  async upsertFamilyHistory(
+    dto: UpsertCpsFamilyHistoryDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.cpsFamilyHistoryRepository, dto, loginUserId);
+  }
+
+  async recentActivity(userId: number) {
+    try {
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+
+      const yesterdayStart = new Date(todayStart);
+      yesterdayStart.setDate(yesterdayStart.getDate() - 1);
+
+      // ================= TODAY NEW USER ADDED DATA =================
+      const todayUserData = await this.userRepository
+        .createQueryBuilder('um')
+        .innerJoin(EducatorMaster, 'em', 'um.id=em.userid')
+        .select([
+          'um.id as userId',
+          'em.name as name',
+          'um.createdAt as dateTime',
+          "'Mother`s Grace' as center",
+          "'Delhi' as state",
+        ])
+        .where('um.createdBy=:userId', { userId })
+        .andWhere('um.createdAt >= :todayStart', { todayStart })
+        .orderBy('um.createdAt', 'DESC')
+        .limit(1)
+        .getRawOne();
+
+      // ================= YESTERDAY NEW USER ADDED DATA =================
+      const yesterdayUserData = await this.userRepository
+        .createQueryBuilder('um')
+        .innerJoin(EducatorMaster, 'em', 'um.id = em.userid')
+        .select([
+          'um.id as userId',
+          'em.name as name',
+          'um.createdAt as dateTime',
+          "'Mother`s Grace' as center",
+          "'Delhi' as state",
+        ])
+        .where('um.createdBy = :userId', { userId })
+        .andWhere('um.createdAt >= :yesterdayStart', { yesterdayStart })
+        .andWhere('um.createdAt < :todayStart', { todayStart })
+        .orderBy('um.createdAt', 'DESC')
+        .limit(1)
+        .getRawOne();
+
+      // ================= TODAY STUDENT CASE ASSIGN DATA =================
+      const todayStudentCaseAssignData = await this.transferMappingRepository
+        .createQueryBuilder('tm')
+        .innerJoin(EducatorMaster, 'em', 'tm.toId=em.userid')
+        .innerJoin(Student, 'sm', 'tm.studentId=sm.id')
+        .innerJoin(UserMaster, 'um', 'tm.createdBy=um.id')
+        .select([
+          'tm.studentId as studentId',
+          'sm.name as studentName',
+          'tm.toId as userId',
+          'em.name as userName',
+          'tm.createdAt as dateTime',
+        ])
+        .where('tm.createdAt >= :todayStart', { todayStart })
+        .andWhere('um.id=:userId OR um.createdBy=:userId', { userId })
+        .orderBy('tm.createdAt', 'DESC')
+        .limit(1)
+        .getRawOne();
+
+      // ================= YESTERDAY STUDENT CASE ASSIGN DATA =================
+      const yesterdayStudentCaseAssignData =
+        await this.transferMappingRepository
+          .createQueryBuilder('tm')
+          .innerJoin(EducatorMaster, 'em', 'tm.toId=em.userid')
+          .innerJoin(Student, 'sm', 'tm.studentId=sm.id')
+          .innerJoin(UserMaster, 'um', 'tm.createdBy=um.id')
+          .select([
+            'tm.studentId as studentId',
+            'sm.name as studentName',
+            'em.name as userName',
+            'tm.createdAt as dateTime',
+          ])
+          .where('tm.createdAt >= :yesterdayStart', { yesterdayStart })
+          .andWhere('tm.createdAt < :todayStart', { todayStart })
+          .andWhere('um.id=:userId OR um.createdBy=:userId', { userId })
+          .orderBy('tm.createdAt', 'DESC')
+          .limit(1)
+          .getRawOne();
+
+      // ================= SPECIALIZATION DATA =================
+      const specializationData = await this.specializationMasterRepo
+        .createQueryBuilder('sm')
+        .innerJoin(
+          UserSpecializationMapping,
+          'usm',
+          'sm.id=usm.specializationId',
+        )
+        .select([
+          'sm.name as SpecializationName',
+          'sm.Id as Id',
+          'usm.userId as userId',
+        ])
+        .getRawMany();
+
+      // ================= MAP NEW USER ADDED DATA TO SPECIALIZATION =================
+      const attachUserSpecialization = (user: any) => {
+        if (!user) return [];
+
+        const specialization = specializationData.filter(
+          (s) => s.userId === user.userId,
+        );
+
+        return [
+          {
+            ...user,
+            specialization,
+          },
+        ];
+      };
+
+      // ================= FINAL RESPONSE =================
+      return [
+        {
+          today: {
+            newUserAdded: attachUserSpecialization(todayUserData),
+            studentCaseAssigned: attachUserSpecialization(
+              todayStudentCaseAssignData,
+            ),
+          },
+          yesterday: {
+            newUserAdded: attachUserSpecialization(yesterdayUserData),
+            studentCaseAssigned: attachUserSpecialization(
+              yesterdayStudentCaseAssignData,
+            ),
+          },
+        },
+      ];
+    } catch (error) {
+      console.log('exception occure');
+    }
   }
 }

@@ -1,4 +1,11 @@
-import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  UpdateDateColumn,
+  CreateDateColumn,
+} from 'typeorm';
 import { Base } from 'src/modules/base';
 import { UserMaster } from 'src/modules/users/entities/user.entity';
 import { Student } from 'src/modules/students/entities/student.entity';
@@ -18,18 +25,54 @@ export class CpsPerenatalBirthHistory extends Base {
   historyOfPsychologicalStress: string;
   @Column({ type: 'int', nullable: true }) motherAgeAtBirth: number;
   @Column({ type: 'text', nullable: true }) fetalGrowthRelatedIssues: string;
+  @Column({ type: 'varchar', nullable: true }) percentage: string;
 
-  @ManyToOne(() => Student)
+  // Student
+  @Column({ type: 'bigint', nullable: true })
+  studentId: number;
+
+  @ManyToOne(() => Student, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'studentId' })
   student: Student;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
-  @JoinColumn({ name: 'createdBy' })
-  createdBy: UserMaster | null;
+  // Status
+  @Column({
+    type: 'tinyint',
+    default: 1,
+    comment: '0->Inactive,1->Active',
+  })
+  status: number;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
+  // Created By
+  @Column({ type: 'bigint', nullable: true })
+  createdBy: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'createdBy' })
+  createdByUser: UserMaster;
+
+  // Updated By
+  @Column({ type: 'bigint', nullable: true })
+  updatedBy: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'updatedBy' })
-  updatedBy: UserMaster | null;
+  updatedByUser: UserMaster;
+
+  // Created At
+  @CreateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  createdAt: Date;
+
+  // Updated At
+  @UpdateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP',
+  })
+  updatedAt: Date;
 }
 
 @Entity({ name: 'cpsNeonatalHistory' })
@@ -43,18 +86,54 @@ export class CpsNeonatalHistory extends Base {
   @Column({ type: 'varchar', nullable: true }) nicuStay: string;
   @Column({ type: 'varchar', nullable: true }) nicuStayDuration: string;
   @Column({ type: 'text', nullable: true }) birthPositionTetheredCord: string;
+  @Column({ type: 'varchar', nullable: true }) percentage: string;
 
-  @ManyToOne(() => Student)
+  // Status
+  @Column({
+    type: 'tinyint',
+    default: 1,
+    comment: '0->Inactive,1->Active',
+  })
+  status: number;
+
+  // Student
+  @Column({ type: 'bigint', nullable: true })
+  studentId: number;
+
+  @ManyToOne(() => Student, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'studentId' })
   student: Student;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
-  @JoinColumn({ name: 'createdBy' })
-  createdBy: UserMaster | null;
+  // Created By
+  @Column({ type: 'bigint', nullable: true })
+  createdBy: number;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'createdBy' })
+  createdByUser: UserMaster;
+
+  // Updated By
+  @Column({ type: 'bigint', nullable: true })
+  updatedBy: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'updatedBy' })
-  updatedBy: UserMaster | null;
+  updatedByUser: UserMaster;
+
+  // Created At
+  @CreateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  createdAt: Date;
+
+  // Updated At
+  @UpdateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP',
+  })
+  updatedAt: Date;
 }
 
 @Entity({ name: 'cpsPostNatalHistory' })
@@ -66,18 +145,54 @@ export class CpsPostNatalHistory extends Base {
   @Column({ type: 'text', nullable: true }) otherComplications: string;
   @Column({ type: 'varchar', nullable: true }) vaccination: string;
   @Column({ type: 'text', nullable: true }) chiefComplaints: string;
+  @Column({ type: 'varchar', nullable: true }) percentage: string;
 
-  @ManyToOne(() => Student)
+  // Status
+  @Column({
+    type: 'tinyint',
+    default: 1,
+    comment: '0->Inactive,1->Active',
+  })
+  status: number;
+
+  // Student
+  @Column({ type: 'bigint', nullable: true })
+  studentId: number;
+
+  @ManyToOne(() => Student, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'studentId' })
   student: Student;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
-  @JoinColumn({ name: 'createdBy' })
-  createdBy: UserMaster | null;
+  // Created By
+  @Column({ type: 'bigint', nullable: true })
+  createdBy: number;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'createdBy' })
+  createdByUser: UserMaster;
+
+  // Updated By
+  @Column({ type: 'bigint', nullable: true })
+  updatedBy: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'updatedBy' })
-  updatedBy: UserMaster | null;
+  updatedByUser: UserMaster;
+
+  // Created At
+  @CreateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  createdAt: Date;
+
+  // Updated At
+  @UpdateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP',
+  })
+  updatedAt: Date;
 }
 
 /* -------------------- Developmental History -------------------- */
@@ -89,18 +204,54 @@ export class CpsGrossMotor extends Base {
   @Column({ type: 'varchar', nullable: true }) walksAlone: string;
   @Column({ type: 'varchar', nullable: true }) runsWalksUpDown: string;
   @Column({ type: 'varchar', nullable: true }) ridesTricycle: string;
+  @Column({ type: 'varchar', nullable: true }) percentage: string;
 
-  @ManyToOne(() => Student)
+  // Status
+  @Column({
+    type: 'tinyint',
+    default: 1,
+    comment: '0->Inactive,1->Active',
+  })
+  status: number;
+
+  // Student
+  @Column({ type: 'bigint', nullable: true })
+  studentId: number;
+
+  @ManyToOne(() => Student, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'studentId' })
   student: Student;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
-  @JoinColumn({ name: 'createdBy' })
-  createdBy: UserMaster | null;
+  // Created By
+  @Column({ type: 'bigint', nullable: true })
+  createdBy: number;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'createdBy' })
+  createdByUser: UserMaster;
+
+  // Updated By
+  @Column({ type: 'bigint', nullable: true })
+  updatedBy: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'updatedBy' })
-  updatedBy: UserMaster | null;
+  updatedByUser: UserMaster;
+
+  // Created At
+  @CreateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  createdAt: Date;
+
+  // Updated At
+  @UpdateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP',
+  })
+  updatedAt: Date;
 }
 
 @Entity({ name: 'cpsFineMotorCognition' })
@@ -110,18 +261,54 @@ export class CpsFineMotorCognition extends Base {
   @Column({ type: 'varchar', nullable: true }) copiesCircle: string;
   @Column({ type: 'varchar', nullable: true }) identifiesBodyParts: string;
   @Column({ type: 'varchar', nullable: true }) tellsAddress: string;
+  @Column({ type: 'varchar', nullable: true }) percentage: string;
 
-  @ManyToOne(() => Student)
+  // Status
+  @Column({
+    type: 'tinyint',
+    default: 1,
+    comment: '0->Inactive,1->Active',
+  })
+  status: number;
+
+  // Student
+  @Column({ type: 'bigint', nullable: true })
+  studentId: number;
+
+  @ManyToOne(() => Student, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'studentId' })
   student: Student;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
-  @JoinColumn({ name: 'createdBy' })
-  createdBy: UserMaster | null;
+  // Created By
+  @Column({ type: 'bigint', nullable: true })
+  createdBy: number;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'createdBy' })
+  createdByUser: UserMaster;
+
+  // Updated By
+  @Column({ type: 'bigint', nullable: true })
+  updatedBy: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'updatedBy' })
-  updatedBy: UserMaster | null;
+  updatedByUser: UserMaster;
+
+  // Created At
+  @CreateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  createdAt: Date;
+
+  // Updated At
+  @UpdateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP',
+  })
+  updatedAt: Date;
 }
 
 @Entity({ name: 'cpsLanguage' })
@@ -132,18 +319,54 @@ export class CpsLanguage extends Base {
   @Column({ type: 'varchar', nullable: true }) knowsFullNameGender: string;
   @Column({ type: 'varchar', nullable: true }) tellsStoryPoem: string;
   @Column({ type: 'varchar', nullable: true }) askMeaningOfWords: string;
+  @Column({ type: 'varchar', nullable: true }) percentage: string;
 
-  @ManyToOne(() => Student)
+  // Status
+  @Column({
+    type: 'tinyint',
+    default: 1,
+    comment: '0->Inactive,1->Active',
+  })
+  status: number;
+
+  // Student
+  @Column({ type: 'bigint', nullable: true })
+  studentId: number;
+
+  @ManyToOne(() => Student, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'studentId' })
   student: Student;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
-  @JoinColumn({ name: 'createdBy' })
-  createdBy: UserMaster | null;
+  // Created By
+  @Column({ type: 'bigint', nullable: true })
+  createdBy: number;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'createdBy' })
+  createdByUser: UserMaster;
+
+  // Updated By
+  @Column({ type: 'bigint', nullable: true })
+  updatedBy: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'updatedBy' })
-  updatedBy: UserMaster | null;
+  updatedByUser: UserMaster;
+
+  // Created At
+  @CreateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  createdAt: Date;
+
+  // Updated At
+  @UpdateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP',
+  })
+  updatedAt: Date;
 }
 
 /* -------------------- Social & Self-help -------------------- */
@@ -154,18 +377,54 @@ export class CpsSocialDevelopment extends Base {
   @Column({ type: 'varchar', nullable: true }) recognisesMother: string;
   @Column({ type: 'varchar', nullable: true }) pretendPlay: string;
   @Column({ type: 'varchar', nullable: true }) associativePlay: string;
+  @Column({ type: 'varchar', nullable: true }) percentage: string;
 
-  @ManyToOne(() => Student)
+  // Status
+  @Column({
+    type: 'tinyint',
+    default: 1,
+    comment: '0->Inactive,1->Active',
+  })
+  status: number;
+
+  // Student
+  @Column({ type: 'bigint', nullable: true })
+  studentId: number;
+
+  @ManyToOne(() => Student, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'studentId' })
   student: Student;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
-  @JoinColumn({ name: 'createdBy' })
-  createdBy: UserMaster | null;
+  // Created By
+  @Column({ type: 'bigint', nullable: true })
+  createdBy: number;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'createdBy' })
+  createdByUser: UserMaster;
+
+  // Updated By
+  @Column({ type: 'bigint', nullable: true })
+  updatedBy: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'updatedBy' })
-  updatedBy: UserMaster | null;
+  updatedByUser: UserMaster;
+
+  // Created At
+  @CreateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  createdAt: Date;
+
+  // Updated At
+  @UpdateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP',
+  })
+  updatedAt: Date;
 }
 
 @Entity({ name: 'cpsSelfHelp' })
@@ -175,18 +434,54 @@ export class CpsSelfHelp extends Base {
   @Column({ type: 'varchar', nullable: true }) bowelControl: string;
   @Column({ type: 'varchar', nullable: true }) bladderControl: string;
   @Column({ type: 'varchar', nullable: true }) dressesSelf: string;
+  @Column({ type: 'varchar', nullable: true }) percentage: string;
 
-  @ManyToOne(() => Student)
+  // Status
+  @Column({
+    type: 'tinyint',
+    default: 1,
+    comment: '0->Inactive,1->Active',
+  })
+  status: number;
+
+  // Student
+  @Column({ type: 'bigint', nullable: true })
+  studentId: number;
+
+  @ManyToOne(() => Student, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'studentId' })
   student: Student;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
-  @JoinColumn({ name: 'createdBy' })
-  createdBy: UserMaster | null;
+  // Created By
+  @Column({ type: 'bigint', nullable: true })
+  createdBy: number;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'createdBy' })
+  createdByUser: UserMaster;
+
+  // Updated By
+  @Column({ type: 'bigint', nullable: true })
+  updatedBy: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'updatedBy' })
-  updatedBy: UserMaster | null;
+  updatedByUser: UserMaster;
+
+  // Created At
+  @CreateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  createdAt: Date;
+
+  // Updated At
+  @UpdateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP',
+  })
+  updatedAt: Date;
 }
 
 /* -------------------- Medical & Family -------------------- */
@@ -202,18 +497,54 @@ export class CpsMedicalHistory extends Base {
   @Column({ type: 'varchar', nullable: true })
   previousTreatmentsMedications: string;
   @Column({ type: 'json', nullable: true }) diagnosedDisabilities: any;
+  @Column({ type: 'varchar', nullable: true }) percentage: string;
 
-  @ManyToOne(() => Student)
+  // Status
+  @Column({
+    type: 'tinyint',
+    default: 1,
+    comment: '0->Inactive,1->Active',
+  })
+  status: number;
+
+  // Student
+  @Column({ type: 'bigint', nullable: true })
+  studentId: number;
+
+  @ManyToOne(() => Student, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'studentId' })
   student: Student;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
-  @JoinColumn({ name: 'createdBy' })
-  createdBy: UserMaster | null;
+  // Created By
+  @Column({ type: 'bigint', nullable: true })
+  createdBy: number;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'createdBy' })
+  createdByUser: UserMaster;
+
+  // Updated By
+  @Column({ type: 'bigint', nullable: true })
+  updatedBy: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'updatedBy' })
-  updatedBy: UserMaster | null;
+  updatedByUser: UserMaster;
+
+  // Created At
+  @CreateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  createdAt: Date;
+
+  // Updated At
+  @UpdateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP',
+  })
+  updatedAt: Date;
 }
 
 @Entity({ name: 'cpsFamilyHistory' })
@@ -227,18 +558,54 @@ export class CpsFamilyHistory extends Base {
   familyHistorySpeechHearingDevDelay: string;
   @Column({ type: 'varchar', nullable: true }) consanguinity: string;
   @Column({ type: 'varchar', nullable: true }) familyGenogram: string;
+  @Column({ type: 'varchar', nullable: true }) percentage: string;
 
-  @ManyToOne(() => Student)
+  // Status
+  @Column({
+    type: 'tinyint',
+    default: 1,
+    comment: '0->Inactive,1->Active',
+  })
+  status: number;
+
+  // Student
+  @Column({ type: 'bigint', nullable: true })
+  studentId: number;
+
+  @ManyToOne(() => Student, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'studentId' })
   student: Student;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
-  @JoinColumn({ name: 'createdBy' })
-  createdBy: UserMaster | null;
+  // Created By
+  @Column({ type: 'bigint', nullable: true })
+  createdBy: number;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'createdBy' })
+  createdByUser: UserMaster;
+
+  // Updated By
+  @Column({ type: 'bigint', nullable: true })
+  updatedBy: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'updatedBy' })
-  updatedBy: UserMaster | null;
+  updatedByUser: UserMaster;
+
+  // Created At
+  @CreateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  createdAt: Date;
+
+  // Updated At
+  @UpdateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP',
+  })
+  updatedAt: Date;
 }
 
 /* -------------------- Social Environment & Scholastic -------------------- */
@@ -253,17 +620,54 @@ export class CpsSocialEnvironmentalHistory extends Base {
   @Column({ type: 'varchar', nullable: true }) screenTime: string;
   @Column({ type: 'varchar', nullable: true }) adaptabilityToChanges: string;
 
-  @ManyToOne(() => Student)
+  @Column({ type: 'varchar', nullable: true }) percentage: string;
+
+  // Status
+  @Column({
+    type: 'tinyint',
+    default: 1,
+    comment: '0->Inactive,1->Active',
+  })
+  status: number;
+
+  // Student
+  @Column({ type: 'bigint', nullable: true })
+  studentId: number;
+
+  @ManyToOne(() => Student, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'studentId' })
   student: Student;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
-  @JoinColumn({ name: 'createdBy' })
-  createdBy: UserMaster | null;
+  // Created By
+  @Column({ type: 'bigint', nullable: true })
+  createdBy: number;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'createdBy' })
+  createdByUser: UserMaster;
+
+  // Updated By
+  @Column({ type: 'bigint', nullable: true })
+  updatedBy: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'updatedBy' })
-  updatedBy: UserMaster | null;
+  updatedByUser: UserMaster;
+
+  // Created At
+  @CreateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  createdAt: Date;
+
+  // Updated At
+  @UpdateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP',
+  })
+  updatedAt: Date;
 }
 
 /* -------------------- Scholastic & Play -------------------- */
@@ -276,18 +680,54 @@ export class CpsScholasticHistory extends Base {
   @Column({ type: 'varchar', nullable: true }) scholasticPerformance: string;
   @Column({ type: 'varchar', nullable: true }) attendance: string;
   @Column({ type: 'json', nullable: true }) reasonsForIrregularity: any;
+  @Column({ type: 'varchar', nullable: true }) percentage: string;
 
-  @ManyToOne(() => Student)
+  // Status
+  @Column({
+    type: 'tinyint',
+    default: 1,
+    comment: '0->Inactive,1->Active',
+  })
+  status: number;
+
+  // Student
+  @Column({ type: 'bigint', nullable: true })
+  studentId: number;
+
+  @ManyToOne(() => Student, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'studentId' })
   student: Student;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
-  @JoinColumn({ name: 'createdBy' })
-  createdBy: UserMaster | null;
+  // Created By
+  @Column({ type: 'bigint', nullable: true })
+  createdBy: number;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'createdBy' })
+  createdByUser: UserMaster;
+
+  // Updated By
+  @Column({ type: 'bigint', nullable: true })
+  updatedBy: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'updatedBy' })
-  updatedBy: UserMaster | null;
+  updatedByUser: UserMaster;
+
+  // Created At
+  @CreateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  createdAt: Date;
+
+  // Updated At
+  @UpdateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP',
+  })
+  updatedAt: Date;
 }
 
 @Entity({ name: 'cpsPlayHistory' })
@@ -298,17 +738,54 @@ export class CpsPlayHistory extends Base {
   @Column({ type: 'varchar', nullable: true }) behaviourInGroup: string;
   @Column({ type: 'text', nullable: true }) specialLikesDislikes: string;
 
-  @ManyToOne(() => Student)
+  @Column({ type: 'varchar', nullable: true }) percentage: string;
+
+  // Status
+  @Column({
+    type: 'tinyint',
+    default: 1,
+    comment: '0->Inactive,1->Active',
+  })
+  status: number;
+
+  // Student
+  @Column({ type: 'bigint', nullable: true })
+  studentId: number;
+
+  @ManyToOne(() => Student, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'studentId' })
   student: Student;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
-  @JoinColumn({ name: 'createdBy' })
-  createdBy: UserMaster | null;
+  // Created By
+  @Column({ type: 'bigint', nullable: true })
+  createdBy: number;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'createdBy' })
+  createdByUser: UserMaster;
+
+  // Updated By
+  @Column({ type: 'bigint', nullable: true })
+  updatedBy: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'updatedBy' })
-  updatedBy: UserMaster | null;
+  updatedByUser: UserMaster;
+
+  // Created At
+  @CreateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  createdAt: Date;
+
+  // Updated At
+  @UpdateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP',
+  })
+  updatedAt: Date;
 }
 
 /* -------------------- General Observation & Diagnosis -------------------- */
@@ -324,18 +801,54 @@ export class CpsGeneralObservation extends Base {
   attentionSpanDistractibility: string;
   @Column({ type: 'text', nullable: true }) intellectualCapacity: string;
   @Column({ type: 'text', nullable: true }) motivationalInsight: string;
+  @Column({ type: 'varchar', nullable: true }) percentage: string;
 
-  @ManyToOne(() => Student)
+  // Status
+  @Column({
+    type: 'tinyint',
+    default: 1,
+    comment: '0->Inactive,1->Active',
+  })
+  status: number;
+
+  // Student
+  @Column({ type: 'bigint', nullable: true })
+  studentId: number;
+
+  @ManyToOne(() => Student, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'studentId' })
   student: Student;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
-  @JoinColumn({ name: 'createdBy' })
-  createdBy: UserMaster | null;
+  // Created By
+  @Column({ type: 'bigint', nullable: true })
+  createdBy: number;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'createdBy' })
+  createdByUser: UserMaster;
+
+  // Updated By
+  @Column({ type: 'bigint', nullable: true })
+  updatedBy: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'updatedBy' })
-  updatedBy: UserMaster | null;
+  updatedByUser: UserMaster;
+
+  // Created At
+  @CreateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  createdAt: Date;
+
+  // Updated At
+  @UpdateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP',
+  })
+  updatedAt: Date;
 }
 
 @Entity({ name: 'cpsDiagnosis' })
@@ -343,16 +856,52 @@ export class CpsDiagnosis extends Base {
   @Column({ type: 'text', nullable: true }) diagnosticFormulation: string;
   @Column({ type: 'text', nullable: true }) diagnosis: string;
   @Column({ type: 'text', nullable: true }) recommendation: string;
+  @Column({ type: 'varchar', nullable: true }) percentage: string;
 
-  @ManyToOne(() => Student)
+  // Status
+  @Column({
+    type: 'tinyint',
+    default: 1,
+    comment: '0->Inactive,1->Active',
+  })
+  status: number;
+
+  // Student
+  @Column({ type: 'bigint', nullable: true })
+  studentId: number;
+
+  @ManyToOne(() => Student, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'studentId' })
   student: Student;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
-  @JoinColumn({ name: 'createdBy' })
-  createdBy: UserMaster | null;
+  // Created By
+  @Column({ type: 'bigint', nullable: true })
+  createdBy: number;
 
-  @ManyToOne(() => UserMaster, { nullable: true })
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'createdBy' })
+  createdByUser: UserMaster;
+
+  // Updated By
+  @Column({ type: 'bigint', nullable: true })
+  updatedBy: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'updatedBy' })
-  updatedBy: UserMaster | null;
+  updatedByUser: UserMaster;
+
+  // Created At
+  @CreateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  createdAt: Date;
+
+  // Updated At
+  @UpdateDateColumn({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+    onUpdate: 'CURRENT_TIMESTAMP',
+  })
+  updatedAt: Date;
 }

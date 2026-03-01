@@ -8,13 +8,14 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserMaster } from './entities/user.entity';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UserTypeMaster } from '../user-type/entities/user-type.entity';
 import { RoleMaster } from '../roles/entities/role.entity';
 import { CommunicationType } from 'src/utils/enums';
 import * as nodemailer from 'nodemailer';
+import { CenterMaster } from '../center/entities/center.entity';
 
 @Injectable()
 export class UsersService {
@@ -26,6 +27,8 @@ export class UsersService {
     private readonly userTypeMasterRepository: Repository<UserTypeMaster>,
     @InjectRepository(RoleMaster)
     private readonly roleMasterRepository: Repository<RoleMaster>,
+    @InjectRepository(CenterMaster)
+    private readonly centerMasterRepository: Repository<CenterMaster>,
   ) {}
 
   async login(email: string, password: string) {
@@ -60,7 +63,13 @@ export class UsersService {
       );
       delete user.password;
       user.assignedMenus = assignedMenus ?? [];
-
+      let adminData;
+      if (user?.userType.name == 'Admin') {
+        adminData = await this.centerMasterRepository.find({
+          where: { user: { id: user?.id } },
+        });
+        user.adminData = adminData;
+      }
       const token = this.jwtService.sign({
         userId: user.id,
         email: user.email,
@@ -91,6 +100,7 @@ export class UsersService {
       if (!user) {
         throw new NotFoundException('Email not found');
       }
+      const jwtExpireForget = process.env.JWT_EXPIRE_FORGET; // "15m"
 
       const token = this.jwtService.sign(
         { userId: user.id },
@@ -98,7 +108,6 @@ export class UsersService {
       );
       const resetLink = `${process.env.RESET_PASSWORD_BASE_URL}?token=${token}`;
 
-      const jwtExpireForget = process.env.JWT_EXPIRE_FORGET; // "15m"
       const expiryMinutes = parseInt(jwtExpireForget, 10); // 15
 
       const finalHtml = `
