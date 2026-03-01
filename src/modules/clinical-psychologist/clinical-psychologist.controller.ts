@@ -29,6 +29,8 @@ import { UpsertCpsFineMotorCognitionDto } from './dto/upsert-cps-fine-motor-cogn
 import { UpsertCpsLanguageDto } from './dto/upsert-cps-language.dto';
 import { UpsertCpsSocialDevelopmentDto } from './dto/upsert-cps-social-development.dto';
 import { UpsertCpsSelfHelpDto } from './dto/upsert-cps-self-help.dto';
+import { UpsertCpsMedicalHistoryDto } from './dto/upsert-cps-medical-history.dto';
+import { UpsertCpsFamilyHistoryDto } from './dto/upsert-cps-family-history.dto';
 
 @Controller('clinical-psychologist')
 export class ClinicalPsychologistController {
@@ -107,6 +109,13 @@ export class ClinicalPsychologistController {
   @Get('student/:studentId')
   async findByStudentId(@Param('studentId') studentId: number) {
     return this.clinicalPsychologistService.findByStudentId(studentId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('recent-activity')
+  async recentActivity(@Req() req: Request) {
+    const userId = (req as any).user?.userId;
+    return this.clinicalPsychologistService.recentActivity(userId);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -219,9 +228,35 @@ export class ClinicalPsychologistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get('recent-activity')
-  async recentActivity(@Req() req: Request) {
-    const userId = (req as any).user?.userId;
-    return this.clinicalPsychologistService.recentActivity(userId);
+  @Post('medical-history')
+  @ApiOperation({ summary: 'Upsert Medical History' })
+  @ApiBody({ type: UpsertCpsMedicalHistoryDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertMedicalHistory(
+    @Body() dto: UpsertCpsMedicalHistoryDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsertMedicalHistory(
+      dto,
+      loginUserId,
+    );
+  }
+  @UseGuards(JwtAuthGuard)
+  @Post('family-history')
+  @ApiOperation({ summary: 'Upsert Family History' })
+  @ApiBody({ type: UpsertCpsFamilyHistoryDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertFamilyHistory(
+    @Body() dto: UpsertCpsFamilyHistoryDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsertFamilyHistory(
+      dto,
+      loginUserId,
+    );
   }
 }

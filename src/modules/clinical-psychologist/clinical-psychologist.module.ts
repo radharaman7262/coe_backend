@@ -11,18 +11,20 @@ import { cache } from 'src/utils/cache';
 import { CaseStudyStudentMapping } from './entities/caseStudyStudentMapping.entity';
 import { CpChildInformation } from './entities/cpChildInformation.entity';
 import { Student } from '../students/entities/student.entity';
-import { UserMaster } from '../users/entities/user.entity';
-import { SpecializationMaster } from '../roles/entities/role.entity';
 import {
+  CpsFamilyHistory,
   CpsFineMotorCognition,
   CpsGrossMotor,
   CpsLanguage,
+  CpsMedicalHistory,
   CpsNeonatalHistory,
   CpsPerenatalBirthHistory,
   CpsPostNatalHistory,
   CpsSelfHelp,
   CpsSocialDevelopment,
 } from './entities/clinical-psychologist.entity';
+import { UserMaster } from '../users/entities/user.entity';
+import { SpecializationMaster } from '../roles/entities/role.entity';
 
 @Module({
   imports: [
@@ -43,6 +45,8 @@ import {
       CpsLanguage,
       CpsSocialDevelopment,
       CpsSelfHelp,
+      CpsMedicalHistory,
+      CpsFamilyHistory,
     ]),
   ],
   controllers: [ClinicalPsychologistController],

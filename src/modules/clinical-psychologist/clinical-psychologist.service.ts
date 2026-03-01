@@ -30,9 +30,11 @@ import { CpChildInformation } from './entities/cpChildInformation.entity';
 import { UpsertCpChildInformationDto } from './dto/upsert-cp-child-information.dto';
 import { SpecializationMaster } from '../roles/entities/role.entity';
 import {
+  CpsFamilyHistory,
   CpsFineMotorCognition,
   CpsGrossMotor,
   CpsLanguage,
+  CpsMedicalHistory,
   CpsNeonatalHistory,
   CpsPerenatalBirthHistory,
   CpsPostNatalHistory,
@@ -49,6 +51,8 @@ import { UpsertCpsFineMotorCognitionDto } from './dto/upsert-cps-fine-motor-cogn
 import { UpsertCpsLanguageDto } from './dto/upsert-cps-language.dto';
 import { UpsertCpsSocialDevelopmentDto } from './dto/upsert-cps-social-development.dto';
 import { UpsertCpsSelfHelpDto } from './dto/upsert-cps-self-help.dto';
+import { UpsertCpsMedicalHistoryDto } from './dto/upsert-cps-medical-history.dto';
+import { UpsertCpsFamilyHistoryDto } from './dto/upsert-cps-family-history.dto';
 
 @Injectable()
 export class ClinicalPsychologistService {
@@ -88,6 +92,10 @@ export class ClinicalPsychologistService {
     private readonly cpsSocialDevelopmentRepository: Repository<CpsSocialDevelopment>,
     @InjectRepository(CpsSelfHelp)
     private readonly cpsSelfHelpRepository: Repository<CpsSelfHelp>,
+    @InjectRepository(CpsMedicalHistory)
+    private readonly cpsMedicalHistoryRepository: Repository<CpsMedicalHistory>,
+    @InjectRepository(CpsFamilyHistory)
+    private readonly cpsFamilyHistoryRepository: Repository<CpsFamilyHistory>,
   ) {}
 
   async upcomingSession(userId: number, page: number, limit: number) {
@@ -705,6 +713,20 @@ export class ClinicalPsychologistService {
   }
   async upsertSelfHelp(dto: UpsertCpsSelfHelpDto, loginUserId: number) {
     return this.baseUpsert(this.cpsSelfHelpRepository, dto, loginUserId);
+  }
+
+  async upsertMedicalHistory(
+    dto: UpsertCpsMedicalHistoryDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.cpsMedicalHistoryRepository, dto, loginUserId);
+  }
+
+  async upsertFamilyHistory(
+    dto: UpsertCpsFamilyHistoryDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.cpsFamilyHistoryRepository, dto, loginUserId);
   }
 
   async recentActivity(userId: number) {
