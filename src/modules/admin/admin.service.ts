@@ -1455,6 +1455,7 @@ export class AdminService {
         .innerJoin(EducatorMaster, 'em', 'tm.fromId=em.userId')
         .innerJoin(EducatorMaster, 'emm', 'tm.toId=emm.userId')
         .innerJoin(Student, 'sm', 'tm.studentId=sm.id')
+        .innerJoin(UserMaster, 'um', 'tm.createdBy=um.id')
         .select([
           'tm.fromId as fromUserId',
           'em.name AS fromUsername',
@@ -1465,6 +1466,7 @@ export class AdminService {
           'tm.createdAt as dateTime',
         ])
         .where('tm.createdAt >= :todayStart', { todayStart })
+        .andWhere('um.id=:userId OR um.createdBy=:userId', { userId })
         .orderBy('tm.createdAt', 'DESC')
         .limit(1)
         .getRawOne();
@@ -1475,6 +1477,7 @@ export class AdminService {
         .innerJoin(EducatorMaster, 'em', 'tm.fromId=em.userId')
         .innerJoin(EducatorMaster, 'emm', 'tm.toId=emm.userId')
         .innerJoin(Student, 'sm', 'tm.studentId=sm.id')
+        .innerJoin(UserMaster, 'um', 'tm.createdBy=um.id')
         .select([
           'tm.fromId as fromUserId',
           'em.name AS fromUsername',
@@ -1486,6 +1489,7 @@ export class AdminService {
         ])
         .where('tm.createdAt >= :yesterdayStart', { yesterdayStart })
         .andWhere('tm.createdAt < :todayStart', { todayStart })
+        .andWhere('um.id=:userId OR um.createdBy=:userId', { userId })
         .orderBy('tm.createdAt', 'DESC')
         .limit(1)
         .getRawOne();
@@ -1555,8 +1559,12 @@ export class AdminService {
           },
         },
       ];
-    } catch (error) {
-      console.log(error, 'error');
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
     }
   }
 }

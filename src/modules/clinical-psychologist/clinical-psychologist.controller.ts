@@ -104,7 +104,7 @@ export class ClinicalPsychologistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get(':studentId')
+  @Get('student/:studentId')
   async findByStudentId(@Param('studentId') studentId: number) {
     return this.clinicalPsychologistService.findByStudentId(studentId);
   }
@@ -216,5 +216,12 @@ export class ClinicalPsychologistController {
     const loginUserId = req.user.userId;
 
     return this.clinicalPsychologistService.upsertSelfHelp(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('recent-activity')
+  async recentActivity(@Req() req: Request) {
+    const userId = (req as any).user?.userId;
+    return this.clinicalPsychologistService.recentActivity(userId);
   }
 }
