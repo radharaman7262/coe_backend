@@ -1411,6 +1411,160 @@ export class AdminService {
   }
 
   async recentActivity(userId: number) {
-    return 'recent-activity';
+    try {
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+
+      const yesterdayStart = new Date(todayStart);
+      yesterdayStart.setDate(yesterdayStart.getDate() - 1);
+
+      // ================= TODAY NEW USER ADDED DATA =================
+      const todayUserData = await this.userRepository
+        .createQueryBuilder('um')
+        .innerJoin(EducatorMaster, 'em', 'um.id=em.userid')
+        .select([
+          'um.id as userId',
+          'em.name as name',
+          'um.createdAt as dateTime',
+        ])
+        .where('um.createdBy=:userId', { userId })
+        .andWhere('um.createdAt >= :todayStart', { todayStart })
+        .orderBy('um.createdAt', 'DESC')
+        .limit(1)
+        .getRawOne();
+
+      // ================= YESTERDAY NEW USER ADDED DATA =================
+      const yesterdayUserData = await this.userRepository
+        .createQueryBuilder('um')
+        .innerJoin(EducatorMaster, 'em', 'um.id = em.userid')
+        .select([
+          'um.id as userId',
+          'em.name as name',
+          'um.createdAt as dateTime',
+        ])
+        .where('um.createdBy = :userId', { userId })
+        .andWhere('um.createdAt >= :yesterdayStart', { yesterdayStart })
+        .andWhere('um.createdAt < :todayStart', { todayStart })
+        .orderBy('um.createdAt', 'DESC')
+        .limit(1)
+        .getRawOne();
+
+      // ================= TODAY ASSIGNED DATA =================
+      const todayAssignedData = await this.transferMappingRepo
+        .createQueryBuilder('tm')
+        .innerJoin(EducatorMaster, 'em', 'tm.fromId=em.userId')
+        .innerJoin(EducatorMaster, 'emm', 'tm.toId=emm.userId')
+        .innerJoin(Student, 'sm', 'tm.studentId=sm.id')
+        .innerJoin(UserMaster, 'um', 'tm.createdBy=um.id')
+        .select([
+          'tm.fromId as fromUserId',
+          'em.name AS fromUsername',
+          'tm.toId as toUserId',
+          'emm.name AS toUsername',
+          'tm.studentId as studentId',
+          'sm.name AS studentName',
+          'tm.createdAt as dateTime',
+        ])
+        .where('tm.createdAt >= :todayStart', { todayStart })
+        .andWhere('um.id=:userId OR um.createdBy=:userId', { userId })
+        .orderBy('tm.createdAt', 'DESC')
+        .limit(1)
+        .getRawOne();
+
+      // ================= YESTERDAY ASSIGNED DATA =================
+      const yesterdayAssignedData = await this.transferMappingRepo
+        .createQueryBuilder('tm')
+        .innerJoin(EducatorMaster, 'em', 'tm.fromId=em.userId')
+        .innerJoin(EducatorMaster, 'emm', 'tm.toId=emm.userId')
+        .innerJoin(Student, 'sm', 'tm.studentId=sm.id')
+        .innerJoin(UserMaster, 'um', 'tm.createdBy=um.id')
+        .select([
+          'tm.fromId as fromUserId',
+          'em.name AS fromUsername',
+          'tm.toId as toUserId',
+          'emm.name AS toUsername',
+          'tm.studentId as studentId',
+          'sm.name AS studentName',
+          'tm.createdAt as dateTime',
+        ])
+        .where('tm.createdAt >= :yesterdayStart', { yesterdayStart })
+        .andWhere('tm.createdAt < :todayStart', { todayStart })
+        .andWhere('um.id=:userId OR um.createdBy=:userId', { userId })
+        .orderBy('tm.createdAt', 'DESC')
+        .limit(1)
+        .getRawOne();
+
+      // ================= SPECIALIZATION DATA =================
+      const specializationData = await this.specializationMasterRepo
+        .createQueryBuilder('sm')
+        .innerJoin(
+          UserSpecializationMapping,
+          'usm',
+          'sm.id=usm.specializationId',
+        )
+        .select([
+          'sm.name as SpecializationName',
+          'sm.Id as Id',
+          'usm.userId as userId',
+        ])
+        .getRawMany();
+
+      // ================= MAP NEW USER ADDED DATA TO SPECIALIZATION =================
+      const attachUserSpecialization = (user: any) => {
+        if (!user) return [];
+
+        const specialization = specializationData.filter(
+          (s) => s.userId === user.userId,
+        );
+
+        return [
+          {
+            ...user,
+            specialization,
+          },
+        ];
+      };
+
+      // ================= MAP ASSIGN DATA TO SPECIALIZATION =================
+      const attachAssignSpecialization = (data: any) => {
+        if (!data) return [];
+
+        const fromSpecialization = specializationData.filter(
+          (s) => s.userId === data.fromUserId,
+        );
+
+        const toSpecialization = specializationData.filter(
+          (s) => s.userId === data.toUserId,
+        );
+
+        return [
+          {
+            ...data,
+            fromUserSpecialization: fromSpecialization,
+            toUserSpecialization: toSpecialization,
+          },
+        ];
+      };
+
+      // ================= FINAL RESPONSE =================
+      return [
+        {
+          today: {
+            newUserAdded: attachUserSpecialization(todayUserData),
+            assigned: attachAssignSpecialization(todayAssignedData),
+          },
+          yesterday: {
+            newUserAdded: attachUserSpecialization(yesterdayUserData),
+            assigned: attachAssignSpecialization(yesterdayAssignedData),
+          },
+        },
+      ];
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
   }
 }
