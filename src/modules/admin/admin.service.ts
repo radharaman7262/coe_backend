@@ -294,6 +294,11 @@ export class AdminService {
     }
   }
 
+  // STATUS VALUES
+  // PENDING: '0'
+  // DONE: '1'
+  // SCHEDULED: '2'
+
   async assignSession(adminId: number, dto: AssignSessionDto) {
     try {
       const slot = await this.slotTimeMasterRepo.findOne({
@@ -360,9 +365,9 @@ export class AdminService {
 
       await this.transferMappingRepo.save(transfer);
 
-      console.log('ADMIN ID:', adminId);
-      console.log('PSYCHOLOGIST ID:', dto.userId);
-      console.log('STUDENT ID:', dto.studentId);
+      // console.log('ADMIN ID:', adminId);
+      // console.log('PSYCHOLOGIST ID:', dto.userId);
+      // console.log('STUDENT ID:', dto.studentId);
 
       return {
         message: 'Session assigned successfully',
@@ -990,7 +995,24 @@ export class AdminService {
       existingSession.subGoal = dto.subGoal ?? null;
       existingSession.updatedBy = { id: adminId } as any;
 
+      existingSession.status = '2';
+
       await this.slotBookingRepo.save(existingSession);
+
+      // FOR TRANSFER MAPPING
+      await this.transferMappingRepo
+        .createQueryBuilder()
+        .update()
+        .set({
+          toUser: { id: String(dto.userId) } as any,
+          fromUser: { id: String(adminId) } as any,
+          updatedBy: { id: String(adminId) } as any,
+        })
+        .where('studentId = :studentId', {
+          studentId: dto.studentId,
+          userId: adminId,
+        })
+        .execute();
 
       return {
         message: 'Session updated successfully',
