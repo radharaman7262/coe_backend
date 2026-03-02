@@ -30,16 +30,21 @@ import { CpChildInformation } from './entities/cpChildInformation.entity';
 import { UpsertCpChildInformationDto } from './dto/upsert-cp-child-information.dto';
 import { SpecializationMaster } from '../roles/entities/role.entity';
 import {
+  CpsDiagnosis,
   CpsFamilyHistory,
   CpsFineMotorCognition,
+  CpsGeneralObservation,
   CpsGrossMotor,
   CpsLanguage,
   CpsMedicalHistory,
   CpsNeonatalHistory,
   CpsPerenatalBirthHistory,
+  CpsPlayHistory,
   CpsPostNatalHistory,
+  CpsScholasticHistory,
   CpsSelfHelp,
   CpsSocialDevelopment,
+  CpsSocialEnvironmentalHistory,
 } from './entities/clinical-psychologist.entity';
 import { UpsertCpsPerenatalBirthHistoryDto } from './dto/upsert-cps-perenatal-birth-history.dto';
 import { UpsertCpsNeonatalHistoryDto } from './dto/upsert-cps-neonatal-history.dto';
@@ -53,6 +58,11 @@ import { UpsertCpsSocialDevelopmentDto } from './dto/upsert-cps-social-developme
 import { UpsertCpsSelfHelpDto } from './dto/upsert-cps-self-help.dto';
 import { UpsertCpsMedicalHistoryDto } from './dto/upsert-cps-medical-history.dto';
 import { UpsertCpsFamilyHistoryDto } from './dto/upsert-cps-family-history.dto';
+import { UpsertCpsSocialEnvironmentalHistoryDto } from './dto/upsert-cps-social-environmental-history.dto';
+import { UpsertCpsScholasticHistoryDto } from './dto/upsert-cps-scholastic-history.dto';
+import { UpsertCpsPlayHistoryDto } from './dto/upsert-cps-play-history.dto';
+import { UpsertCpsGeneralObservationDto } from './dto/upsert-cps-general-observation.dto';
+import { UpsertCpsDiagnosisDto } from './dto/upsert-cps-diagnosis.dto';
 
 @Injectable()
 export class ClinicalPsychologistService {
@@ -96,6 +106,16 @@ export class ClinicalPsychologistService {
     private readonly cpsMedicalHistoryRepository: Repository<CpsMedicalHistory>,
     @InjectRepository(CpsFamilyHistory)
     private readonly cpsFamilyHistoryRepository: Repository<CpsFamilyHistory>,
+    @InjectRepository(CpsSocialEnvironmentalHistory)
+    private readonly cpsSocialEnvironmentalHistoryRepository: Repository<CpsSocialEnvironmentalHistory>,
+    @InjectRepository(CpsScholasticHistory)
+    private readonly cpsScholasticHistoryRepository: Repository<CpsScholasticHistory>,
+    @InjectRepository(CpsPlayHistory)
+    private readonly cpsPlayHistoryRepository: Repository<CpsPlayHistory>,
+    @InjectRepository(CpsGeneralObservation)
+    private readonly cpsGeneralObservationRepository: Repository<CpsGeneralObservation>,
+    @InjectRepository(CpsDiagnosis)
+    private readonly cpsDiagnosisRepository: Repository<CpsDiagnosis>,
   ) {}
 
   async upcomingSession(userId: number, page: number, limit: number) {
@@ -727,6 +747,47 @@ export class ClinicalPsychologistService {
     loginUserId: number,
   ) {
     return this.baseUpsert(this.cpsFamilyHistoryRepository, dto, loginUserId);
+  }
+
+  async upsertSocialEnvironmentalHistory(
+    dto: UpsertCpsSocialEnvironmentalHistoryDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.cpsSocialEnvironmentalHistoryRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertScholasticHistory(
+    dto: UpsertCpsScholasticHistoryDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.cpsScholasticHistoryRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertPlayHistory(dto: UpsertCpsPlayHistoryDto, loginUserId: number) {
+    return this.baseUpsert(this.cpsPlayHistoryRepository, dto, loginUserId);
+  }
+
+  async upsertGeneralObservation(
+    dto: UpsertCpsGeneralObservationDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.cpsGeneralObservationRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertDiagnosis(dto: UpsertCpsDiagnosisDto, loginUserId: number) {
+    return this.baseUpsert(this.cpsDiagnosisRepository, dto, loginUserId);
   }
 
   async recentActivity(userId: number) {

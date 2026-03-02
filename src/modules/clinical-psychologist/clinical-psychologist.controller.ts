@@ -31,6 +31,11 @@ import { UpsertCpsSocialDevelopmentDto } from './dto/upsert-cps-social-developme
 import { UpsertCpsSelfHelpDto } from './dto/upsert-cps-self-help.dto';
 import { UpsertCpsMedicalHistoryDto } from './dto/upsert-cps-medical-history.dto';
 import { UpsertCpsFamilyHistoryDto } from './dto/upsert-cps-family-history.dto';
+import { UpsertCpsSocialEnvironmentalHistoryDto } from './dto/upsert-cps-social-environmental-history.dto';
+import { UpsertCpsScholasticHistoryDto } from './dto/upsert-cps-scholastic-history.dto';
+import { UpsertCpsPlayHistoryDto } from './dto/upsert-cps-play-history.dto';
+import { UpsertCpsGeneralObservationDto } from './dto/upsert-cps-general-observation.dto';
+import { UpsertCpsDiagnosisDto } from './dto/upsert-cps-diagnosis.dto';
 
 @Controller('clinical-psychologist')
 export class ClinicalPsychologistController {
@@ -258,5 +263,80 @@ export class ClinicalPsychologistController {
       dto,
       loginUserId,
     );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('social-environmental-history')
+  @ApiOperation({ summary: 'Upsert Social & Environmental History' })
+  @ApiBody({ type: UpsertCpsSocialEnvironmentalHistoryDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertSocialEnvironmentalHistory(
+    @Body() dto: UpsertCpsSocialEnvironmentalHistoryDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsertSocialEnvironmentalHistory(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('scholastic-history')
+  @ApiOperation({ summary: 'Upsert Scholastic History' })
+  @ApiBody({ type: UpsertCpsScholasticHistoryDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertScholasticHistory(
+    @Body() dto: UpsertCpsScholasticHistoryDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsertScholasticHistory(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('play-history')
+  @ApiOperation({ summary: 'Upsert Play History' })
+  @ApiBody({ type: UpsertCpsPlayHistoryDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertPlayHistory(
+    @Body() dto: UpsertCpsPlayHistoryDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsertPlayHistory(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('general-observation')
+  @ApiOperation({ summary: 'Upsert General Observation' })
+  @ApiBody({ type: UpsertCpsGeneralObservationDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertGeneralObservation(
+    @Body() dto: UpsertCpsGeneralObservationDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsertGeneralObservation(
+      dto,
+      loginUserId,
+    );
+  }
+  @UseGuards(JwtAuthGuard)
+  @Post('diagnosis')
+  @ApiOperation({ summary: 'Upsert Diagnosis' })
+  @ApiBody({ type: UpsertCpsDiagnosisDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertDiagnosis(@Body() dto: UpsertCpsDiagnosisDto, @Req() req: any) {
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsertDiagnosis(dto, loginUserId);
   }
 }
