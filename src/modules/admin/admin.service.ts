@@ -717,7 +717,8 @@ export class AdminService {
         .leftJoin('userMaster', 'staff', 'staff.id = sb.userId')
         .leftJoin('userspecializationmapping', 'usm', 'usm.userId = staff.id')
         .leftJoin('specializationmaster', 'sm', 'sm.id = usm.specializationId')
-        .leftJoin('slotTimeMaster', 'slot', 'slot.id = sb.slotId');
+        .leftJoin('slotTimeMaster', 'slot', 'slot.id = sb.slotId')
+        .andWhere('sb.createdBy = :userId', { userId });
 
       if (status !== undefined) {
         qb.andWhere('sb.status = :status', { status });
@@ -752,7 +753,7 @@ export class AdminService {
         'GROUP_CONCAT(DISTINCT sm.name) AS specializations',
       ])
         .groupBy('sb.id')
-        .orderBy('sb.createdAt', 'DESC')
+        .orderBy('sb.createdAt', 'ASC')
         .limit(limit)
         .offset(skip);
 
@@ -780,7 +781,8 @@ export class AdminService {
         .leftJoin('studentMaster', 'student', 'student.id = sb.studentId')
         .leftJoin('userMaster', 'staff', 'staff.id = sb.userId')
         .leftJoin('userspecializationmapping', 'usm', 'usm.userId = staff.id')
-        .leftJoin('specializationmaster', 'sm', 'sm.id = usm.specializationId');
+        .leftJoin('specializationmaster', 'sm', 'sm.id = usm.specializationId')
+        .andWhere('sb.createdBy = :userId', { userId });
 
       if (status !== undefined) {
         countQb.andWhere('sb.status = :status', { status });
@@ -1342,7 +1344,7 @@ export class AdminService {
         students: result?.TotalStudents,
         sessionConducted: result?.SessionConducted,
       };
-    } catch (err) {
+    } catch (err: any) {
       if (err.status) {
         throw err;
       }
@@ -1423,7 +1425,7 @@ export class AdminService {
         limit,
         data: updatedData,
       };
-    } catch (err) {
+    } catch (err: any) {
       if (err.status) throw err;
       if (err.response) {
         throw new HttpException(err.response.data.error, err.response.status);
@@ -1581,7 +1583,7 @@ export class AdminService {
           },
         },
       ];
-    } catch (err) {
+    } catch (err: any) {
       if (err.status) throw err;
       if (err.response) {
         throw new HttpException(err.response.data.error, err.response.status);

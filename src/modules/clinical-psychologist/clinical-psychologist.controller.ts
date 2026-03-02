@@ -13,6 +13,7 @@ import {
   HttpCode,
   HttpStatus,
   InternalServerErrorException,
+  BadRequestException,
 } from '@nestjs/common';
 import { ClinicalPsychologistService } from './clinical-psychologist.service';
 import { CreateClinicalPsychologistDto } from './dto/create-clinical-psychologist.dto';
@@ -31,6 +32,7 @@ import { UpsertCpsSocialDevelopmentDto } from './dto/upsert-cps-social-developme
 import { UpsertCpsSelfHelpDto } from './dto/upsert-cps-self-help.dto';
 import { UpsertCpsMedicalHistoryDto } from './dto/upsert-cps-medical-history.dto';
 import { UpsertCpsFamilyHistoryDto } from './dto/upsert-cps-family-history.dto';
+import { MapStudentDto } from './dto/map-student.dto';
 
 @Controller('clinical-psychologist')
 export class ClinicalPsychologistController {
@@ -257,6 +259,50 @@ export class ClinicalPsychologistController {
     return this.clinicalPsychologistService.upsertFamilyHistory(
       dto,
       loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('mapping/student')
+  @ApiOperation({ summary: 'Map Student to Clinical Psychologist' })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async mapStudent(@Body() body: MapStudentDto, @Req() req: any) {
+    const { studentId, toIds } = body;
+    if (!studentId || !toIds) {
+      throw new BadRequestException('studentId and toId are required');
+    }
+
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.mapStudentToTherapists(
+      studentId,
+      toIds,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('intervention')
+  @ApiOperation({ summary: 'Get interventions for clinical psychologist' })
+  @ApiResponse({ status: 200, description: 'List of interventions' })
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'status', required: false })
+  async getInterventions(
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+    @Query('search') search?: string,
+    @Query('status') status?: string,
+    @Req() req?: any,
+  ) {
+    const userId = req.user.userId;
+    return this.clinicalPsychologistService.getInterventions(
+      Number(page),
+      Number(limit),
+      search,
+      status,
+      userId,
     );
   }
 }
