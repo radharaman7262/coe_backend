@@ -44,6 +44,7 @@ export class ClinicalPsychologistController {
     );
   }
 
+  //Dashboard Stats
   @UseGuards(JwtAuthGuard)
   @Get('stats')
   async stats(@Req() req: Request) {

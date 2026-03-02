@@ -10,6 +10,7 @@ import {
 import { cache } from 'src/utils/cache';
 import { CaseStudyStudentMapping } from './entities/caseStudyStudentMapping.entity';
 import { CpChildInformation } from './entities/cpChildInformation.entity';
+import { Student } from '../students/entities/student.entity';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { CpChildInformation } from './entities/cpChildInformation.entity';
       CpChildInformation,
       TransferMapping,
       FormMaster,
+      Student,
     ]),
   ],
   controllers: [ClinicalPsychologistController],
