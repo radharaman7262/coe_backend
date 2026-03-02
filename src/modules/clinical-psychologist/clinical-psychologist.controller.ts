@@ -60,6 +60,7 @@ export class ClinicalPsychologistController {
     );
   }
 
+  //Dashboard Stats
   @UseGuards(JwtAuthGuard)
   @Get('stats')
   async stats(@Req() req: Request) {
@@ -329,6 +330,7 @@ export class ClinicalPsychologistController {
       loginUserId,
     );
   }
+  //Diagnosis
   @UseGuards(JwtAuthGuard)
   @Post('diagnosis')
   @ApiOperation({ summary: 'Upsert Diagnosis' })
