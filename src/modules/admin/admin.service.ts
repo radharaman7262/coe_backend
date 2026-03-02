@@ -1415,6 +1415,9 @@ export class AdminService {
       const todayStart = new Date();
       todayStart.setHours(0, 0, 0, 0);
 
+      const tomorrowStart = new Date(todayStart);
+      tomorrowStart.setDate(tomorrowStart.getDate() + 1);
+
       const yesterdayStart = new Date(todayStart);
       yesterdayStart.setDate(yesterdayStart.getDate() - 1);
 
@@ -1466,7 +1469,8 @@ export class AdminService {
           'tm.createdAt as dateTime',
         ])
         .where('tm.createdAt >= :todayStart', { todayStart })
-        .andWhere('um.id=:userId OR um.createdBy=:userId', { userId })
+        .andWhere('tm.createdAt < :tomorrowStart', { tomorrowStart })
+        .andWhere('(um.id = :userId OR um.createdBy = :userId)', { userId })
         .orderBy('tm.createdAt', 'DESC')
         .limit(1)
         .getRawOne();
@@ -1489,7 +1493,7 @@ export class AdminService {
         ])
         .where('tm.createdAt >= :yesterdayStart', { yesterdayStart })
         .andWhere('tm.createdAt < :todayStart', { todayStart })
-        .andWhere('um.id=:userId OR um.createdBy=:userId', { userId })
+        .andWhere('(um.id = :userId OR um.createdBy = :userId)', { userId })
         .orderBy('tm.createdAt', 'DESC')
         .limit(1)
         .getRawOne();
