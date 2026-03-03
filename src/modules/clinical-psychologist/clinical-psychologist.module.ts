@@ -12,16 +12,21 @@ import { CaseStudyStudentMapping } from './entities/caseStudyStudentMapping.enti
 import { CpChildInformation } from './entities/cpChildInformation.entity';
 import { Student } from '../students/entities/student.entity';
 import {
+  CpsDiagnosis,
   CpsFamilyHistory,
   CpsFineMotorCognition,
+  CpsGeneralObservation,
   CpsGrossMotor,
   CpsLanguage,
   CpsMedicalHistory,
   CpsNeonatalHistory,
   CpsPerenatalBirthHistory,
+  CpsPlayHistory,
   CpsPostNatalHistory,
+  CpsScholasticHistory,
   CpsSelfHelp,
   CpsSocialDevelopment,
+  CpsSocialEnvironmentalHistory,
 } from './entities/clinical-psychologist.entity';
 import { UserMaster } from '../users/entities/user.entity';
 import { SpecializationMaster } from '../roles/entities/role.entity';
@@ -47,6 +52,11 @@ import { SpecializationMaster } from '../roles/entities/role.entity';
       CpsSelfHelp,
       CpsMedicalHistory,
       CpsFamilyHistory,
+      CpsSocialEnvironmentalHistory,
+      CpsScholasticHistory,
+      CpsPlayHistory,
+      CpsGeneralObservation,
+      CpsDiagnosis,
     ]),
   ],
   controllers: [ClinicalPsychologistController],
