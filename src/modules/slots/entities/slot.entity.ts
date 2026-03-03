@@ -66,7 +66,7 @@ export class SlotBookingMaster extends Base {
   updatedBy: UserMaster | null;
 }
 
-@Entity({ name: 'transferMapping' })
+@Entity({ name: 'transfermapping' })
 export class TransferMapping extends Base {
   /* -------------------- From (Clinical Psychologist) -------------------- */
 

@@ -10,6 +10,7 @@ import { CreateClinicalPsychologistDto } from './dto/create-clinical-psychologis
 import { UpdateClinicalPsychologistDto } from './dto/update-clinical-psychologist.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { cache } from 'src/utils/cache';
+import { DataSource } from 'typeorm';
 import {
   FormMaster,
   SlotBookingMaster,
@@ -67,6 +68,7 @@ import { UpsertCpsDiagnosisDto } from './dto/upsert-cps-diagnosis.dto';
 @Injectable()
 export class ClinicalPsychologistService {
   constructor(
+    private readonly dataSource: DataSource,
     @InjectRepository(SlotBookingMaster)
     private readonly slotBookingMasterRepository: Repository<SlotBookingMaster>,
 
@@ -927,5 +929,227 @@ export class ClinicalPsychologistService {
     } catch (error) {
       console.log('exception occure');
     }
+  }
+
+  async mapStudentToTherapists(
+    studentId: number,
+    toIds: number[],
+    loginUserId: number,
+  ) {
+    const queryRunner = this.dataSource.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const student = await this.studentRepository.findOne({
+        where: { id: String(studentId) },
+      });
+
+      if (!student) {
+        throw new BadRequestException('Student not found');
+      }
+
+      // Get all users in one query
+      const users = await this.userRepository.find({
+        where: toIds.map((id) => ({ id: String(id) })),
+      });
+
+      if (!users.length) {
+        throw new BadRequestException('No valid therapists found');
+      }
+
+      const mappingsToSave: TransferMapping[] = [];
+      const slotBookingsToSave: SlotBookingMaster[] = [];
+      const results = [];
+
+      for (const toUser of users) {
+        const existingMapping = await this.transferMappingRepository.findOne({
+          where: {
+            student: { id: studentId } as any,
+            fromUser: { id: loginUserId } as any,
+            toUser: { id: Number(toUser.id) } as any,
+          },
+        });
+
+        if (existingMapping) {
+          results.push({
+            toUserId: toUser.id,
+            success: false,
+            message: 'Mapping already exists',
+          });
+          continue;
+        }
+
+        const mapping = this.transferMappingRepository.create({
+          student: student,
+          fromUser: { id: loginUserId } as any,
+          toUser: toUser,
+          createdBy: { id: loginUserId } as any,
+          status: '0',
+        });
+
+        mappingsToSave.push(mapping);
+
+        const slotBooking = this.slotBookingMasterRepository.create({
+          slot: null,
+          user: toUser,
+          student: student,
+          notes: '',
+          goal: '',
+          subGoal: '',
+          status: '0',
+          createdBy: { id: loginUserId } as any,
+        });
+
+        slotBookingsToSave.push(slotBooking);
+
+        results.push({
+          toUserId: toUser.id,
+          success: true,
+        });
+      }
+
+      if (mappingsToSave.length) {
+        await queryRunner.manager.save(TransferMapping, mappingsToSave);
+      }
+
+      if (slotBookingsToSave.length) {
+        await queryRunner.manager.save(SlotBookingMaster, slotBookingsToSave);
+      }
+
+      await queryRunner.commitTransaction();
+
+      return {
+        success: true,
+        message: 'Student mapped to therapists successfully',
+        data: results,
+      };
+    } catch (error: any) {
+      await queryRunner.rollbackTransaction();
+
+      console.error('mapStudentToTherapists Error:', error);
+
+      throw new InternalServerErrorException(
+        error?.message || 'Failed to map student',
+      );
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  async getInterventions(
+    page = 1,
+    limit = 10,
+    search?: string,
+    status?: string,
+    userId?: number,
+  ) {
+    const skip = (page - 1) * limit;
+
+    const query = this.slotBookingMasterRepository
+      .createQueryBuilder('slotBooking')
+      .leftJoinAndSelect('slotBooking.student', 'student')
+      .leftJoinAndSelect('slotBooking.user', 'user')
+      .leftJoin('userspecializationmapping', 'usm', 'usm.userId = user.id')
+      .leftJoin(
+        'specializationmaster',
+        'spec',
+        'spec.id = usm.specializationId',
+      )
+      .leftJoin(
+        'slottimemaster',
+        'slotTime',
+        'slotTime.id = slotBooking.slotId',
+      );
+
+    if (search) {
+      query.andWhere(
+        `(student.name LIKE :search OR student.id LIKE :search 
+      OR student.id LIKE :search
+      OR user.firstName LIKE :search
+      OR user.lastName LIKE :search)`,
+        {
+          search: `%${search}%`,
+        },
+      );
+    }
+
+    if (status) {
+      query.andWhere('slotBooking.status = :status', { status });
+    }
+
+    if (userId) {
+      query.andWhere('slotBooking.createdBy = :userId', { userId });
+    }
+
+    const rawData = await query
+      .select([
+        'slotBooking.id AS bookingId',
+        'student.id AS studentId',
+        'student.name AS studentName',
+        'student.dob AS dob',
+        'student.gender AS gender',
+        'user.id AS userId',
+        'user.firstName AS firstName',
+        'user.lastName AS lastName',
+        'slotBooking.bookingDate AS slotDate',
+        'slotBooking.status AS slotStatus',
+        'slotTime.startTime AS startTime',
+        'slotTime.endTime AS endTime',
+        'spec.name AS specializationName',
+      ])
+      .getRawMany();
+
+    // ----------------- Group specializations -----------------
+    const grouped: Record<number, any> = {};
+    rawData.forEach((item) => {
+      if (!grouped[item.bookingId]) {
+        grouped[item.bookingId] = {
+          studentId: item.studentId,
+          name: item.studentName,
+          age: this.calculateAge(item.dob),
+          gender: item.gender,
+          user: {
+            id: item.userId,
+            name: `${item.firstName} ${item.lastName}`,
+            specializations: item.specializationName
+              ? [item.specializationName]
+              : [],
+          },
+          slotDate: item.slotDate,
+          startTime: item.startTime ?? null,
+          endTime: item.endTime ?? null,
+          slotStatus: item.slotStatus,
+        };
+      } else if (item.specializationName) {
+        grouped[item.bookingId].user.specializations.push(
+          item.specializationName,
+        );
+      }
+    });
+
+    const allGrouped = Object.values(grouped);
+
+    const paginated = allGrouped.slice(skip, skip + limit);
+
+    return {
+      success: true,
+      page,
+      limit,
+      total: allGrouped.length,
+      data: paginated,
+    };
+  }
+
+  calculateAge(dob: string | Date) {
+    const birthDate = new Date(dob);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const m = today.getMonth() - birthDate.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+    return age;
   }
 }

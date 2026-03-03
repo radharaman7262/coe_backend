@@ -13,6 +13,7 @@ import {
   HttpCode,
   HttpStatus,
   InternalServerErrorException,
+  BadRequestException,
 } from '@nestjs/common';
 import { ClinicalPsychologistService } from './clinical-psychologist.service';
 import { CreateClinicalPsychologistDto } from './dto/create-clinical-psychologist.dto';
@@ -31,6 +32,7 @@ import { UpsertCpsSocialDevelopmentDto } from './dto/upsert-cps-social-developme
 import { UpsertCpsSelfHelpDto } from './dto/upsert-cps-self-help.dto';
 import { UpsertCpsMedicalHistoryDto } from './dto/upsert-cps-medical-history.dto';
 import { UpsertCpsFamilyHistoryDto } from './dto/upsert-cps-family-history.dto';
+import { MapStudentDto } from './dto/map-student.dto';
 import { UpsertCpsSocialEnvironmentalHistoryDto } from './dto/upsert-cps-social-environmental-history.dto';
 import { UpsertCpsScholasticHistoryDto } from './dto/upsert-cps-scholastic-history.dto';
 import { UpsertCpsPlayHistoryDto } from './dto/upsert-cps-play-history.dto';
@@ -267,6 +269,21 @@ export class ClinicalPsychologistController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Post('mapping/student')
+  @ApiOperation({ summary: 'Map Student to Clinical Psychologist' })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async mapStudent(@Body() body: MapStudentDto, @Req() req: any) {
+    const { studentId, toIds } = body;
+
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.mapStudentToTherapists(
+      studentId,
+      toIds,
+      loginUserId,
+    );
+  }
+
   @Post('social-environmental-history')
   @ApiOperation({ summary: 'Upsert Social & Environmental History' })
   @ApiBody({ type: UpsertCpsSocialEnvironmentalHistoryDto })
@@ -284,6 +301,29 @@ export class ClinicalPsychologistController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Get('intervention')
+  @ApiOperation({ summary: 'Get interventions for clinical psychologist' })
+  @ApiResponse({ status: 200, description: 'List of interventions' })
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'status', required: false })
+  async getInterventions(
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+    @Query('search') search?: string,
+    @Query('status') status?: string,
+    @Req() req?: any,
+  ) {
+    const userId = req.user.userId;
+    return this.clinicalPsychologistService.getInterventions(
+      Number(page),
+      Number(limit),
+      search,
+      status,
+      userId,
+    );
+  }
   @Post('scholastic-history')
   @ApiOperation({ summary: 'Upsert Scholastic History' })
   @ApiBody({ type: UpsertCpsScholasticHistoryDto })

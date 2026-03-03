@@ -298,6 +298,11 @@ export class AdminService {
     }
   }
 
+  // STATUS VALUES
+  // PENDING: '0'
+  // DONE: '1'
+  // SCHEDULED: '2'
+
   async assignSession(adminId: number, dto: AssignSessionDto) {
     try {
       const slot = await this.slotTimeMasterRepo.findOne({
@@ -364,9 +369,9 @@ export class AdminService {
 
       await this.transferMappingRepo.save(transfer);
 
-      console.log('ADMIN ID:', adminId);
-      console.log('PSYCHOLOGIST ID:', dto.userId);
-      console.log('STUDENT ID:', dto.studentId);
+      // console.log('ADMIN ID:', adminId);
+      // console.log('PSYCHOLOGIST ID:', dto.userId);
+      // console.log('STUDENT ID:', dto.studentId);
 
       return {
         message: 'Session assigned successfully',
@@ -712,7 +717,8 @@ export class AdminService {
         .leftJoin('userMaster', 'staff', 'staff.id = sb.userId')
         .leftJoin('userspecializationmapping', 'usm', 'usm.userId = staff.id')
         .leftJoin('specializationmaster', 'sm', 'sm.id = usm.specializationId')
-        .leftJoin('slotTimeMaster', 'slot', 'slot.id = sb.slotId');
+        .leftJoin('slotTimeMaster', 'slot', 'slot.id = sb.slotId')
+        .andWhere('sb.createdBy = :userId', { userId });
 
       if (status !== undefined) {
         qb.andWhere('sb.status = :status', { status });
@@ -747,7 +753,7 @@ export class AdminService {
         'GROUP_CONCAT(DISTINCT sm.name) AS specializations',
       ])
         .groupBy('sb.id')
-        .orderBy('sb.createdAt', 'DESC')
+        .orderBy('sb.createdAt', 'ASC')
         .limit(limit)
         .offset(skip);
 
@@ -775,7 +781,8 @@ export class AdminService {
         .leftJoin('studentMaster', 'student', 'student.id = sb.studentId')
         .leftJoin('userMaster', 'staff', 'staff.id = sb.userId')
         .leftJoin('userspecializationmapping', 'usm', 'usm.userId = staff.id')
-        .leftJoin('specializationmaster', 'sm', 'sm.id = usm.specializationId');
+        .leftJoin('specializationmaster', 'sm', 'sm.id = usm.specializationId')
+        .andWhere('sb.createdBy = :userId', { userId });
 
       if (status !== undefined) {
         countQb.andWhere('sb.status = :status', { status });
@@ -994,7 +1001,24 @@ export class AdminService {
       existingSession.subGoal = dto.subGoal ?? null;
       existingSession.updatedBy = { id: adminId } as any;
 
+      existingSession.status = '2';
+
       await this.slotBookingRepo.save(existingSession);
+
+      // FOR TRANSFER MAPPING
+      await this.transferMappingRepo
+        .createQueryBuilder()
+        .update()
+        .set({
+          toUser: { id: String(dto.userId) } as any,
+          fromUser: { id: String(adminId) } as any,
+          updatedBy: { id: String(adminId) } as any,
+        })
+        .where('studentId = :studentId', {
+          studentId: dto.studentId,
+          userId: adminId,
+        })
+        .execute();
 
       return {
         message: 'Session updated successfully',
@@ -1320,7 +1344,7 @@ export class AdminService {
         students: result?.TotalStudents,
         sessionConducted: result?.SessionConducted,
       };
-    } catch (err) {
+    } catch (err: any) {
       if (err.status) {
         throw err;
       }
@@ -1401,7 +1425,7 @@ export class AdminService {
         limit,
         data: updatedData,
       };
-    } catch (err) {
+    } catch (err: any) {
       if (err.status) throw err;
       if (err.response) {
         throw new HttpException(err.response.data.error, err.response.status);
@@ -1563,7 +1587,7 @@ export class AdminService {
           },
         },
       ];
-    } catch (err) {
+    } catch (err: any) {
       if (err.status) throw err;
       if (err.response) {
         throw new HttpException(err.response.data.error, err.response.status);
