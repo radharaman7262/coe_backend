@@ -52,7 +52,6 @@
     "cookie-parser": "^1.4.7",
     "crypto": "^1.0.1",
     "dayjs": "^1.11.19",
-    "ioredis": "^5.10.0",
     "jest": "^30.0.4",
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.2",

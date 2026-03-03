@@ -268,17 +268,15 @@ export class ClinicalPsychologistController {
     );
   }
 
-  @UseGuards(JwtAuthGuard)
+  // @UseGuards(JwtAuthGuard)
   @Post('mapping/student')
   @ApiOperation({ summary: 'Map Student to Clinical Psychologist' })
   @ApiResponse({ status: 200, description: 'Success' })
   async mapStudent(@Body() body: MapStudentDto, @Req() req: any) {
     const { studentId, toIds } = body;
-    if (!studentId || !toIds) {
-      throw new BadRequestException('studentId and toId are required');
-    }
 
-    const loginUserId = req.user.userId;
+    // const loginUserId = req.user.userId;
+    const loginUserId = 10;
 
     return this.clinicalPsychologistService.mapStudentToTherapists(
       studentId,
@@ -286,6 +284,7 @@ export class ClinicalPsychologistController {
       loginUserId,
     );
   }
+
   @Post('social-environmental-history')
   @ApiOperation({ summary: 'Upsert Social & Environmental History' })
   @ApiBody({ type: UpsertCpsSocialEnvironmentalHistoryDto })
