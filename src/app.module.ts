@@ -20,6 +20,7 @@ import { SlotsModule } from './modules/slots/slots.module';
 import { ClinicalPsychologistModule } from './modules/clinical-psychologist/clinical-psychologist.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { CacheModule } from '@nestjs/cache-manager';
+import { SpecialEducatorModule } from './modules/special-educator/special-educator.module';
 import * as redisStore from 'cache-manager-redis-store';
 
 @Module({
@@ -71,6 +72,7 @@ import * as redisStore from 'cache-manager-redis-store';
     RoleMenuMappingModule,
     RolesModule,
     SlotsModule,
+    SpecialEducatorModule,
     StudentsModule,
     UserTypeModule,
     UsersModule,
