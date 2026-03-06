@@ -38,6 +38,7 @@ import { UpsertCpsScholasticHistoryDto } from './dto/upsert-cps-scholastic-histo
 import { UpsertCpsPlayHistoryDto } from './dto/upsert-cps-play-history.dto';
 import { UpsertCpsGeneralObservationDto } from './dto/upsert-cps-general-observation.dto';
 import { UpsertCpsDiagnosisDto } from './dto/upsert-cps-diagnosis.dto';
+import { SelectMultipleFormsDto } from './dto/create-multiple-form-selection.dto';
 
 @Controller('clinical-psychologist')
 export class ClinicalPsychologistController {
@@ -54,7 +55,7 @@ export class ClinicalPsychologistController {
     @Query('page') page = 1,
     @Query('limit') limit = 10,
   ) {
-    const userId = (req as any).user?.id;
+    const userId = (req as any).user?.userId;
     return this.clinicalPsychologistService.upcomingSession(
       userId,
       page,
@@ -66,7 +67,7 @@ export class ClinicalPsychologistController {
   @UseGuards(JwtAuthGuard)
   @Get('stats')
   async stats(@Req() req: Request) {
-    const userId = (req as any).user?.id;
+    const userId = (req as any).user?.userId;
     return this.clinicalPsychologistService.stats(userId);
   }
 
@@ -83,7 +84,7 @@ export class ClinicalPsychologistController {
     @Query('search') search: string,
     @Query('status') status: 0,
   ) {
-    const userId = (req as any).user?.id;
+    const userId = (req as any).user?.userId;
     return this.clinicalPsychologistService.assessments(
       userId,
       page,
@@ -96,7 +97,7 @@ export class ClinicalPsychologistController {
   @UseGuards(JwtAuthGuard)
   @Get('form-list/:studentId')
   async formList(@Req() req: any, @Param('studentId') studentId: string) {
-    const userId = (req as any).user?.id;
+    const userId = (req as any).user?.userId;
     return this.clinicalPsychologistService.formList(
       userId,
       studentId,
@@ -400,6 +401,35 @@ export class ClinicalPsychologistController {
       Number(page),
       Number(limit),
       search,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('form-list/therapist/:studentId')
+  async formListTherapist(
+    @Req() req: any,
+    @Param('studentId') studentId: string,
+  ) {
+    const userId = (req as any).user?.userId;
+    return this.clinicalPsychologistService.formLisTherapist(
+      userId,
+      +studentId,
+      req.user.roleId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('form-select/therapist')
+  async selectFormsTherapist(
+    @Req() req: any,
+    @Body() body: SelectMultipleFormsDto,
+  ) {
+    const userId = req.user?.userId;
+
+    return this.clinicalPsychologistService.selectMultipleForms(
+      userId,
+      body.studentId,
+      body.formId,
     );
   }
 }

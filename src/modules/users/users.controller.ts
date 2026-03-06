@@ -37,7 +37,7 @@ export class UsersController {
   @Put('update-password')
   @HttpCode(HttpStatus.OK)
   async updatePassword(@Body() dto: UpdatePasswordDto, @Req() req: any) {
-    const uid = (req as any).user?.id;
+    const uid = (req as any).user?.userId;
     return this.usersService.updatePassword(uid, dto.password, dto.oldPassword);
   }
 }
