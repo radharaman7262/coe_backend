@@ -856,14 +856,12 @@ export class ClinicalPsychologistService {
 
   async recentActivity(userId: number) {
     try {
-      const todayStart = new Date();
-      todayStart.setHours(0, 0, 0, 0);
+      const today = new Date().toISOString().split('T')[0];
 
-      const tomorrowStart = new Date(todayStart);
-      tomorrowStart.setDate(tomorrowStart.getDate() + 1);
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
 
-      const yesterdayStart = new Date(todayStart);
-      yesterdayStart.setDate(yesterdayStart.getDate() - 1);
+      const yesterdayDate = yesterday.toISOString().split('T')[0];
 
       // ================= TODAY NEW USER ADDED DATA =================
       const todayUserData = await this.userRepository
@@ -877,8 +875,8 @@ export class ClinicalPsychologistService {
           "'Delhi' as state",
         ])
         .where('um.createdBy=:userId', { userId })
-        .andWhere('um.createdAt >= :todayStart', { todayStart })
-        .orderBy('um.createdAt', 'DESC')
+        .andWhere('DATE(um.createdAt) = :today', { today })
+        .orderBy('um.id', 'DESC')
         .limit(1)
         .getRawOne();
 
@@ -894,9 +892,8 @@ export class ClinicalPsychologistService {
           "'Delhi' as state",
         ])
         .where('um.createdBy = :userId', { userId })
-        .andWhere('um.createdAt >= :yesterdayStart', { yesterdayStart })
-        .andWhere('um.createdAt < :todayStart', { todayStart })
-        .orderBy('um.createdAt', 'DESC')
+        .andWhere('DATE(um.createdAt) = :yesterdayDate', { yesterdayDate })
+        .orderBy('um.id', 'DESC')
         .limit(1)
         .getRawOne();
 
@@ -913,10 +910,9 @@ export class ClinicalPsychologistService {
           'em.name as userName',
           'tm.createdAt as dateTime',
         ])
-        .where('tm.createdAt >= :todayStart', { todayStart })
-        .andWhere('tm.createdAt < :tomorrowStart', { tomorrowStart })
+        .where('DATE(tm.createdAt) = :today', { today })
         .andWhere('(um.id = :userId OR um.createdBy = :userId)', { userId })
-        .orderBy('tm.createdAt', 'DESC')
+        .orderBy('tm.id', 'DESC')
         .limit(1)
         .getRawOne();
 
@@ -933,10 +929,9 @@ export class ClinicalPsychologistService {
             'em.name as userName',
             'tm.createdAt as dateTime',
           ])
-          .where('tm.createdAt >= :yesterdayStart', { yesterdayStart })
-          .andWhere('tm.createdAt < :todayStart', { todayStart })
+          .where('DATE(tm.createdAt) = :yesterdayDate', { yesterdayDate })
           .andWhere('(um.id = :userId OR um.createdBy = :userId)', { userId })
-          .orderBy('tm.createdAt', 'DESC')
+          .orderBy('tm.id', 'DESC')
           .limit(1)
           .getRawOne();
 
