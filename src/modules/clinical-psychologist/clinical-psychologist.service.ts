@@ -13,6 +13,7 @@ import { cache } from 'src/utils/cache';
 import { DataSource } from 'typeorm';
 import {
   FormMaster,
+  FormStepTracking,
   SlotBookingMaster,
   SlotTimeMaster,
   TransferMapping,
@@ -121,6 +122,8 @@ export class ClinicalPsychologistService {
     private readonly cpsGeneralObservationRepository: Repository<CpsGeneralObservation>,
     @InjectRepository(CpsDiagnosis)
     private readonly cpsDiagnosisRepository: Repository<CpsDiagnosis>,
+    @InjectRepository(FormStepTracking)
+    private readonly formStepTrackingRepository: Repository<FormStepTracking>,
   ) {}
 
   async upcomingSession(userId: number, page: number, limit: number) {
@@ -226,6 +229,7 @@ export class ClinicalPsychologistService {
         //  relations: ['role'],
       });
       const formTransformData = this.groupFormsList(forms);
+
       const result = await this.calculateFormPercentages(
         formTransformData, // your JSON tree
         studentId,
@@ -407,24 +411,30 @@ export class ClinicalPsychologistService {
     }
 
     // TREE CALCULATION
+
     function calculate(node) {
+      // leaf node
       if (node.tableName) {
         node.percentage = percentageMap[node.tableName] ?? 0;
-        return node.percentage;
+        return {
+          sum: node.percentage,
+          count: 1,
+        };
       }
 
-      let total = 0;
+      let sum = 0;
       let count = 0;
 
       node.children?.forEach((child) => {
-        total += calculate(child);
-        count++;
+        const res = calculate(child);
+        sum += res.sum;
+        count += res.count;
       });
 
-      node.percentage = count ? Number((total / count).toFixed(2)) : 0;
-      return node.percentage;
-    }
+      node.percentage = count ? Number((sum / count).toFixed(2)) : 0;
 
+      return { sum, count };
+    }
     tree.forEach(calculate);
 
     // ✅ FLOAT OVERALL %
@@ -439,7 +449,7 @@ export class ClinicalPsychologistService {
 
     return {
       overallPercentage,
-      totalForms,
+      // totalForms,
       tree,
     };
   }
@@ -1295,6 +1305,110 @@ export class ClinicalPsychologistService {
       };
     } catch (error: any) {
       throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  // GET Therapist Form List
+  async formLisTherapist(userId: number, studentId: number, roleId: number) {
+    try {
+      const forms = await this.formMasterRepository
+        .createQueryBuilder('fm')
+        .leftJoin(
+          'formStepTracking',
+          'fst',
+          'fst.formId = fm.id AND fst.studentId = :studentId AND fst.createdBy = :createdBy',
+          {
+            studentId,
+            createdBy: userId,
+          },
+        )
+        .where('fm.roleId = :roleId', { roleId })
+        .andWhere('fm.parentId IS NULL')
+        .select([
+          'fm.id AS id',
+          'fm.name AS name',
+          'fm.tableName AS tableName',
+          'fm.priority AS priority',
+          'fm.parentId AS parentId',
+        ])
+        .addSelect(
+          'CASE WHEN fst.id IS NULL THEN false ELSE true END',
+          'isSelected',
+        )
+        .orderBy('fm.priority', 'ASC')
+        .getRawMany();
+
+      return forms;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async selectMultipleForms(
+    userId: number,
+    studentId: number,
+    formIds: { id: number }[],
+  ) {
+    try {
+      const ids = formIds.map((f) => Number(f.id));
+
+      // Get already saved forms
+      const existingForms = await this.formStepTrackingRepository
+        .createQueryBuilder('fst')
+        .leftJoin('fst.form', 'fm')
+        .select(['fst.id as id', 'fm.id as formId'])
+        .where('fst.studentId = :studentId', { studentId })
+        .andWhere('fst.createdBy = :createdBy', { createdBy: userId })
+        .getRawMany();
+
+      const existingIds = existingForms.map((f: any) => Number(f.formId));
+
+      // Forms to insert
+      const insertIds = ids.filter((id) => !existingIds.includes(id));
+
+      // Forms to delete
+      const deleteIds = existingIds.filter((id) => !ids.includes(id));
+
+      // INSERT new forms
+      if (insertIds.length) {
+        const newForms = insertIds.map((formId) =>
+          this.formStepTrackingRepository.create({
+            form: { id: formId.toString() },
+            student: { id: studentId.toString() },
+            createdBy: { id: userId.toString() },
+          }),
+        );
+
+        await this.formStepTrackingRepository.save(newForms);
+      }
+
+      // DELETE unselected forms
+      if (deleteIds.length) {
+        await this.formStepTrackingRepository
+          .createQueryBuilder()
+          .delete()
+          .from('formStepTracking')
+          .where('studentId = :studentId', { studentId })
+          .andWhere('createdBy = :createdBy', { createdBy: userId })
+          .andWhere('formId IN (:...deleteIds)', { deleteIds })
+          .execute();
+      }
+
+      return {
+        message: 'Forms updated successfully',
+        inserted: insertIds.length,
+        deleted: deleteIds.length,
+      };
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
     }
   }
 }

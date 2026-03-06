@@ -4,6 +4,7 @@ import { ClinicalPsychologistService } from './clinical-psychologist.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import {
   FormMaster,
+  FormStepTracking,
   SlotBookingMaster,
   TransferMapping,
 } from '../slots/entities/slot.entity';
@@ -57,6 +58,7 @@ import { SpecializationMaster } from '../roles/entities/role.entity';
       CpsPlayHistory,
       CpsGeneralObservation,
       CpsDiagnosis,
+      FormStepTracking,
       SlotBookingMaster,
       TransferMapping,
     ]),
