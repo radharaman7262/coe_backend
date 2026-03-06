@@ -86,4 +86,15 @@ export class DashboardService {
       throw new HttpException(err, HttpStatus.BAD_REQUEST);
     }
   }
+
+  async centerUserOverview(userId: number) {
+    try {
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
 }
