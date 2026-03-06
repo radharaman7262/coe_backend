@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -9,12 +10,21 @@ import { UpdateDashboardDto } from './dto/update-dashboard.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserMaster } from '../users/entities/user.entity';
 import { Repository } from 'typeorm';
+import { CenterMaster } from '../center/entities/center.entity';
+import { Student } from '../students/entities/student.entity';
+import { SlotBookingMaster } from '../slots/entities/slot.entity';
 
 @Injectable()
 export class DashboardService {
   constructor(
     @InjectRepository(UserMaster)
     private readonly userMasterRepo: Repository<UserMaster>,
+    @InjectRepository(CenterMaster)
+    private readonly centerMasterRepo: Repository<CenterMaster>,
+    @InjectRepository(Student)
+    private readonly studentMasterRepo: Repository<Student>,
+    @InjectRepository(SlotBookingMaster)
+    private readonly slotBookingMasterRepo: Repository<SlotBookingMaster>,
   ) {}
   async updateStatus(id: string, status: number, uid: any) {
     try {
@@ -46,6 +56,34 @@ export class DashboardService {
         throw error;
       }
       throw new BadRequestException(error);
+    }
+  }
+
+  async dashboardStats() {
+    try {
+      const [totalCenters, totalUsers, totalStudents, sessionResult] =
+        await Promise.all([
+          this.centerMasterRepo.count({ where: { status: 1 } }),
+          this.userMasterRepo.count({ where: { status: 1 } }),
+          this.studentMasterRepo.count({ where: { status: 1 } }),
+          this.slotBookingMasterRepo
+            .createQueryBuilder('sb')
+            .select('COUNT(sb.slotId)', 'sessionConducted')
+            .getRawOne(),
+        ]);
+
+      return {
+        center: String(totalCenters),
+        users: String(totalUsers),
+        activeStudents: String(totalStudents),
+        sessionConducted: String(sessionResult.sessionConducted),
+      };
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
     }
   }
 }
