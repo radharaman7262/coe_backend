@@ -18,6 +18,7 @@ import {
   UserMaster,
   UserSpecializationMapping,
 } from '../users/entities/user.entity';
+import * as nodemailer from 'nodemailer';
 import * as bcrypt from 'bcrypt';
 import { RoleMaster } from '../roles/entities/role.entity';
 import { Role, StatusType } from 'src/utils/enums';
@@ -281,6 +282,31 @@ export class CenterService {
     }
   }
 
+  private async sendStaffEmail(email: string, name: string, password: string) {
+    const transporter = nodemailer.createTransport({
+      host: 'smtp.gmail.com',
+      port: 587,
+      secure: false,
+      auth: {
+        user: process.env.MAIL_USER,
+        pass: process.env.MAIL_PASS,
+      },
+    });
+
+    await transporter.sendMail({
+      from: `"Admin" <${process.env.MAIL_USER}>`,
+      to: email,
+      subject: 'Your Admin Account Credentials',
+      html: `
+        <p>Hello <b>${name}</b>,</p>
+        <p>Your account has been created.</p>
+        <p><b>Username:</b> ${email}</p>
+        <p><b>Password:</b> ${password}</p>
+        <p>Please change your password after login.</p>
+      `,
+    });
+  }
+
   async centerAdmin(uid: any, createCenterAdminDto: CreateCenterAdminDto) {
     const queryRunner = this.connection.createQueryRunner();
 
@@ -372,6 +398,12 @@ export class CenterService {
 
       // Commit transaction
       await queryRunner.commitTransaction();
+
+      await this.sendStaffEmail(
+        createCenterAdminDto.email,
+        `${createCenterAdminDto.firstName} ${createCenterAdminDto.lastName}`,
+        randomPassword,
+      );
 
       return {
         message: 'Center admin created successfully',

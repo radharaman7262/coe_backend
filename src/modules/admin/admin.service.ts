@@ -41,7 +41,7 @@ import {
   SpecializationMaster,
 } from '../roles/entities/role.entity';
 import { UserTypeMaster } from '../user-type/entities/user-type.entity';
-import { EducatorMaster } from '../educator/entities/educator.entity';
+import { EducatorMaster } from '../special-educator/entities/educator.entity';
 import { UpdateStaffDto } from './dto/update-staff.dto';
 import { cache } from 'src/utils/cache';
 import { calculateOffset } from 'src/utils/utils';

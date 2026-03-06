@@ -26,10 +26,13 @@ import { Student } from '../students/entities/student.entity';
 import { calculateOffset } from 'src/utils/utils';
 import { CaseStudyStudentMapping } from './entities/caseStudyStudentMapping.entity';
 import { UpsertCaseStudyDto } from './dto/upsert-case-study.dto';
-import { EducatorMaster } from '../educator/entities/educator.entity';
+import { EducatorMaster } from '../special-educator/entities/educator.entity';
 import { CpChildInformation } from './entities/cpChildInformation.entity';
 import { UpsertCpChildInformationDto } from './dto/upsert-cp-child-information.dto';
-import { SpecializationMaster } from '../roles/entities/role.entity';
+import {
+  RoleMaster,
+  SpecializationMaster,
+} from '../roles/entities/role.entity';
 import {
   CpsDiagnosis,
   CpsFamilyHistory,
@@ -789,7 +792,55 @@ export class ClinicalPsychologistService {
   }
 
   async upsertDiagnosis(dto: UpsertCpsDiagnosisDto, loginUserId: number) {
-    return this.baseUpsert(this.cpsDiagnosisRepository, dto, loginUserId);
+    const queryRunner =
+      this.cpsDiagnosisRepository.manager.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      // 1️⃣ Diagnosis save
+      const diagnosis = await this.baseUpsert(
+        queryRunner.manager.getRepository(CpsDiagnosis),
+        dto,
+        loginUserId,
+      );
+
+      // 2️⃣ Slot Booking update
+      await queryRunner.manager.update(
+        SlotBookingMaster,
+        {
+          student: { id: dto.studentId },
+          user: { id: loginUserId },
+        },
+        {
+          status: '1',
+        },
+      );
+
+      // 3️⃣ Transfer Mapping update
+      await queryRunner.manager.update(
+        TransferMapping,
+        {
+          student: { id: dto.studentId },
+          toUser: { id: loginUserId },
+          finalSubmit: '0',
+        },
+        {
+          status: '1',
+          finalSubmit: '1',
+        },
+      );
+
+      await queryRunner.commitTransaction();
+
+      return diagnosis;
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(error.message);
+    } finally {
+      await queryRunner.release();
+    }
   }
 
   async recentActivity(userId: number) {
@@ -1146,5 +1197,99 @@ export class ClinicalPsychologistService {
       age--;
     }
     return age;
+  }
+
+  async getSpecialistList(
+    loginUserId: number,
+    page: number = 1,
+    limit: number = 10,
+    search?: string,
+  ) {
+    try {
+      const skip = (page - 1) * limit;
+
+      const baseQuery = this.userRepository
+        .createQueryBuilder('user')
+        .where('user.createdBy = :loginUserId', { loginUserId })
+        .andWhere('user.roleId NOT IN (:...excludedRoles)', {
+          excludedRoles: [1, 2, 3],
+        });
+
+      // 🔎 Filter Users FIRST
+      if (search) {
+        baseQuery
+          .leftJoin('userspecializationmapping', 'usm', 'usm.userId = user.id')
+          .leftJoin(
+            'specializationmaster',
+            'spec',
+            'spec.id = usm.specializationId',
+          )
+          .andWhere(
+            `(LOWER(CONCAT(user.firstName, ' ', user.lastName)) LIKE :search
+            OR LOWER(spec.name) LIKE :search)`,
+            { search: `%${search.toLowerCase()}%` },
+          );
+      }
+
+      const filteredUsers = await baseQuery.select('user.id').getRawMany();
+      const userIds = filteredUsers.map((u) => u.user_id);
+
+      if (!userIds.length) {
+        return {
+          success: true,
+          page,
+          limit,
+          total: 0,
+          data: [],
+        };
+      }
+
+      // ✅ Now Fetch Full Data WITHOUT specialization filter
+      const rawData = await this.userRepository
+        .createQueryBuilder('user')
+        .leftJoin('rolemaster', 'role', 'role.id = user.roleId')
+        .leftJoin('userspecializationmapping', 'usm', 'usm.userId = user.id')
+        .leftJoin(
+          'specializationmaster',
+          'spec',
+          'spec.id = usm.specializationId',
+        )
+        .leftJoin('slotbookingmaster', 'sb', 'sb.userId = user.id')
+        .where('user.id IN (:...userIds)', { userIds })
+        .select([
+          'user.id AS userId',
+          'user.firstName AS firstName',
+          'user.lastName AS lastName',
+          'role.name AS roleName',
+          'GROUP_CONCAT(DISTINCT spec.name) AS specializationNames',
+          'COUNT(DISTINCT sb.studentId) AS studentCount',
+        ])
+        .groupBy('user.id')
+        .addGroupBy('role.name')
+        .offset(skip)
+        .limit(limit)
+        .getRawMany();
+
+      const finalData = rawData.map((item) => ({
+        userId: item.userId,
+        name:
+          [item.firstName, item.lastName].filter(Boolean).join(' ') || 'N/A',
+        role: item.roleName,
+        specializations: item.specializationNames
+          ? item.specializationNames.split(',')
+          : [],
+        studentsAssigned: Number(item.studentCount) || 0,
+      }));
+
+      return {
+        success: true,
+        page,
+        limit,
+        total: finalData.length,
+        data: finalData,
+      };
+    } catch (error: any) {
+      throw new InternalServerErrorException(error.message);
+    }
   }
 }

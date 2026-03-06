@@ -18,10 +18,11 @@ import {
   SlotTimeMaster,
   TransferMapping,
 } from '../slots/entities/slot.entity';
-import { EducatorMaster } from '../educator/entities/educator.entity';
+
 import { RoleMaster } from '../roles/entities/role.entity';
 import { cache } from 'src/utils/cache';
 import { SpecializationMaster } from '../roles/entities/role.entity';
+import { EducatorMaster } from '../special-educator/entities/educator.entity';
 
 @Module({
   imports: [
