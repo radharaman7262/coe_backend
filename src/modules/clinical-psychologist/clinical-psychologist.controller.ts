@@ -110,6 +110,21 @@ export class ClinicalPsychologistController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Get('form/:studentId/:formId')
+  async formByStudentId(
+    @Req() req: any,
+    @Param('studentId') studentId: string,
+    @Param('formId') formId: string,
+  ) {
+    const userId = (req as any).user?.id;
+    return this.clinicalPsychologistService.formByStudentId(
+      userId,
+      +studentId,
+      +formId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Post('student-information')
   @HttpCode(HttpStatus.OK)
   async upsert(@Body() dto: UpsertCpChildInformationDto, @Req() req: any) {
