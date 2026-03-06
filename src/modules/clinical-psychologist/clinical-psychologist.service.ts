@@ -228,6 +228,7 @@ export class ClinicalPsychologistService {
         },
         //  relations: ['role'],
       });
+
       const formTransformData = this.groupFormsList(forms);
 
       const result = await this.calculateFormPercentages(
@@ -1403,6 +1404,55 @@ export class ClinicalPsychologistService {
         inserted: insertIds.length,
         deleted: deleteIds.length,
       };
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async selectFormsListTherapist(userId: number, studentId: string) {
+    try {
+      // Get already saved forms
+      const existingForms = await this.formStepTrackingRepository
+        .createQueryBuilder('fst')
+        .leftJoin('fst.form', 'fm')
+        .select(['fst.id as id', 'fm.id as formId'])
+        .where('fst.studentId = :studentId', { studentId })
+        .andWhere('fst.createdBy = :createdBy', { createdBy: userId })
+        .getRawMany();
+
+      const existingIds = existingForms.map((f: any) => Number(f.formId));
+      if (!existingIds.length) {
+        throw new HttpException('No Form Selected', HttpStatus.BAD_REQUEST);
+      }
+      const forms = await this.connection.query(
+        `
+              WITH RECURSIVE form_tree AS (
+                  SELECT id, createdAt, updatedAt, name, tableName, parentId, priority
+                  FROM formmaster
+                  WHERE id IN (?)
+
+                  UNION ALL
+
+                  SELECT fm.id, fm.createdAt, fm.updatedAt, fm.name, fm.tableName, fm.parentId, fm.priority
+                  FROM formmaster fm
+                  INNER JOIN form_tree ft ON fm.parentId = ft.id
+              )
+              SELECT * FROM form_tree WHERE priority > 0
+              ORDER BY priority
+              `,
+        [existingIds],
+      );
+      const formTransformData = this.groupFormsList(forms);
+      const result = await this.calculateFormPercentages(
+        formTransformData, // your JSON tree
+        studentId,
+        userId,
+      );
+      return result;
     } catch (err) {
       if (err.status) throw err;
       if (err.response) {

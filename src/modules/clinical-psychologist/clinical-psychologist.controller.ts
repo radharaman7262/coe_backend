@@ -94,8 +94,12 @@ export class ClinicalPsychologistController {
     );
   }
 
+  // Form List By StudentId Exclude Speech Therapist
   @UseGuards(JwtAuthGuard)
   @Get('form-list/:studentId')
+  @ApiOperation({
+    summary: 'Form List By StudentId Exclude Speech Therapist',
+  })
   async formList(@Req() req: any, @Param('studentId') studentId: string) {
     const userId = (req as any).user?.userId;
     return this.clinicalPsychologistService.formList(
@@ -404,8 +408,12 @@ export class ClinicalPsychologistController {
     );
   }
 
+  // Form List For Speech Therapist Multiple Selection
   @UseGuards(JwtAuthGuard)
   @Get('form-list/therapist/:studentId')
+  @ApiOperation({
+    summary: 'Form List For Speech Therapist Multiple Selection',
+  })
   async formListTherapist(
     @Req() req: any,
     @Param('studentId') studentId: string,
@@ -420,6 +428,9 @@ export class ClinicalPsychologistController {
 
   @UseGuards(JwtAuthGuard)
   @Post('form-select/therapist')
+  @ApiOperation({
+    summary: 'Upsert Speech Therapist Multiple Selection',
+  })
   async selectFormsTherapist(
     @Req() req: any,
     @Body() body: SelectMultipleFormsDto,
@@ -430,6 +441,22 @@ export class ClinicalPsychologistController {
       userId,
       body.studentId,
       body.formId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('selected-form-list/therapist/:studentId')
+  @ApiOperation({
+    summary: 'Selected Form Speech Therapist With Percentage',
+  })
+  async selectFormsListTherapist(
+    @Req() req: any,
+    @Param('studentId') studentId: string,
+  ) {
+    const userId = req.user?.userId;
+    return this.clinicalPsychologistService.selectFormsListTherapist(
+      userId,
+      studentId,
     );
   }
 }
