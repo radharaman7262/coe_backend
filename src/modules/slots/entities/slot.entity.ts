@@ -94,6 +94,9 @@ export class TransferMapping extends Base {
   @ManyToOne(() => UserMaster, { nullable: true })
   @JoinColumn({ name: 'updatedBy' })
   updatedBy: UserMaster | null;
+
+  @Column({ type: 'varchar', length: 50 })
+  finalSubmit: string;
 }
 
 @Entity({ name: 'formMaster' })

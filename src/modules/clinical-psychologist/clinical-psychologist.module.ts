@@ -59,6 +59,8 @@ import { SpecializationMaster } from '../roles/entities/role.entity';
       CpsGeneralObservation,
       CpsDiagnosis,
       FormStepTracking,
+      SlotBookingMaster,
+      TransferMapping,
     ]),
   ],
   controllers: [ClinicalPsychologistController],

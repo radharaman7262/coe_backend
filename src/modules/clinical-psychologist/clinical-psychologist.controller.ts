@@ -382,4 +382,54 @@ export class ClinicalPsychologistController {
 
     return this.clinicalPsychologistService.upsertDiagnosis(dto, loginUserId);
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('assign-list')
+  @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'role', required: false })
+  async getSpecialistList(
+    @Req() req,
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+    @Query('search') search?: string,
+    @Query('role') role?: string,
+  ) {
+    const userId = (req as any).user?.id;
+
+    return this.clinicalPsychologistService.getSpecialistList(
+      userId,
+      Number(page),
+      Number(limit),
+      search,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('form-list/therapist/:studentId')
+  async formListTherapist(
+    @Req() req: any,
+    @Param('studentId') studentId: string,
+  ) {
+    const userId = (req as any).user?.userId;
+    return this.clinicalPsychologistService.formLisTherapist(
+      userId,
+      +studentId,
+      req.user.roleId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('form-select/therapist')
+  async selectFormsTherapist(
+    @Req() req: any,
+    @Body() body: SelectMultipleFormsDto,
+  ) {
+    const userId = req.user?.userId;
+
+    return this.clinicalPsychologistService.selectMultipleForms(
+      userId,
+      body.studentId,
+      body.formId,
+    );
+  }
 }
