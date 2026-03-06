@@ -26,7 +26,7 @@ import { Student } from '../students/entities/student.entity';
 import { calculateOffset } from 'src/utils/utils';
 import { CaseStudyStudentMapping } from './entities/caseStudyStudentMapping.entity';
 import { UpsertCaseStudyDto } from './dto/upsert-case-study.dto';
-import { EducatorMaster } from '../educator/entities/educator.entity';
+import { EducatorMaster } from '../special-educator/entities/educator.entity';
 import { CpChildInformation } from './entities/cpChildInformation.entity';
 import { UpsertCpChildInformationDto } from './dto/upsert-cp-child-information.dto';
 import {
@@ -792,7 +792,55 @@ export class ClinicalPsychologistService {
   }
 
   async upsertDiagnosis(dto: UpsertCpsDiagnosisDto, loginUserId: number) {
-    return this.baseUpsert(this.cpsDiagnosisRepository, dto, loginUserId);
+    const queryRunner =
+      this.cpsDiagnosisRepository.manager.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      // 1️⃣ Diagnosis save
+      const diagnosis = await this.baseUpsert(
+        queryRunner.manager.getRepository(CpsDiagnosis),
+        dto,
+        loginUserId,
+      );
+
+      // 2️⃣ Slot Booking update
+      await queryRunner.manager.update(
+        SlotBookingMaster,
+        {
+          student: { id: dto.studentId },
+          user: { id: loginUserId },
+        },
+        {
+          status: '1',
+        },
+      );
+
+      // 3️⃣ Transfer Mapping update
+      await queryRunner.manager.update(
+        TransferMapping,
+        {
+          student: { id: dto.studentId },
+          toUser: { id: loginUserId },
+          finalSubmit: '0',
+        },
+        {
+          status: '1',
+          finalSubmit: '1',
+        },
+      );
+
+      await queryRunner.commitTransaction();
+
+      return diagnosis;
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(error.message);
+    } finally {
+      await queryRunner.release();
+    }
   }
 
   async recentActivity(userId: number) {

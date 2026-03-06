@@ -15,7 +15,7 @@ import { RoleMenuMappingModule } from './modules/role-menu-mapping/role-menu-map
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { StudentsModule } from './modules/students/students.module';
 import { CenterModule } from './modules/center/center.module';
-import { EducatorModule } from './modules/educator/educator.module';
+
 import { SlotsModule } from './modules/slots/slots.module';
 import { ClinicalPsychologistModule } from './modules/clinical-psychologist/clinical-psychologist.module';
 import { AdminModule } from './modules/admin/admin.module';
@@ -67,9 +67,12 @@ import * as redisStore from 'cache-manager-redis-store';
     CenterModule,
     ClinicalPsychologistModule,
     DashboardModule,
-    EducatorModule,
     MenuModule,
     RoleMenuMappingModule,
+    DashboardModule,
+    StudentsModule,
+    CenterModule,
+
     RolesModule,
     SlotsModule,
     SpecialEducatorModule,
