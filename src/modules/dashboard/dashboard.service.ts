@@ -12,7 +12,10 @@ import { UserMaster } from '../users/entities/user.entity';
 import { Repository } from 'typeorm';
 import { CenterMaster } from '../center/entities/center.entity';
 import { Student } from '../students/entities/student.entity';
-import { SlotBookingMaster } from '../slots/entities/slot.entity';
+import {
+  SlotBookingMaster,
+  TransferMapping,
+} from '../slots/entities/slot.entity';
 import { Goals } from '../clinical-psychologist/entities/goals.entity';
 
 @Injectable()
@@ -114,6 +117,41 @@ export class DashboardService {
         staff: r.staffCount,
         activeStudent: r.studentCount,
         pendingCases: r.noGoalSetCount,
+      }));
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.NOT_FOUND);
+    }
+  }
+
+  async getComplianceTracker() {
+    try {
+      const result = await this.centerMasterRepo
+        .createQueryBuilder('cm')
+        .leftJoin(UserMaster, 'um', 'um.id=cm.userId OR um.createdBy=cm.userId')
+        .leftJoin(Student, 'sm', 'sm.createdBy=um.id')
+        .leftJoin(TransferMapping, 'tm', 'tm.toid=um.id')
+        .leftJoin(UserMaster, 'tum', 'tum.id=tm.createdBy')
+        .select([
+          'cm.id AS centerId',
+          'cm.name AS centerName',
+          'COUNT(DISTINCT sm.id) AS studentCount',
+          `COUNT(DISTINCT CASE 
+        WHEN tum.roleId NOT IN (2,3) THEN tm.studentId 
+    END) AS assignStudentCount`,
+        ])
+        .groupBy('cm.id')
+        .addGroupBy('cm.name')
+        .getRawMany();
+
+      return result.map((r) => ({
+        id: r.centerId,
+        center: r.centerName,
+        numberOfStudentScreened: r.studentCount,
+        numberOfStudentTotalAdded: r.assignStudentCount,
       }));
     } catch (err) {
       if (err.status) throw err;

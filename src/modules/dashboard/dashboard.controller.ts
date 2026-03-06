@@ -31,20 +31,21 @@ export class DashboardController {
 
   @Get('compliance-tracker')
   async complianceTracker() {
-    return [
-      {
-        id: '1',
-        center: `Mother's Grace Delhi`,
-        numberOfStudentScreened: '12',
-        numberOfStudentTotalAdded: '32',
-      },
-      {
-        id: '2',
-        center: `Mother's Grace Noida`,
-        numberOfStudentScreened: '12',
-        numberOfStudentTotalAdded: '32',
-      },
-    ];
+    return this.dashboardService.getComplianceTracker();
+    // return [
+    //   {
+    //     id: '1',
+    //     center: `Mother's Grace Delhi`,
+    //     numberOfStudentScreened: '12',
+    //     numberOfStudentTotalAdded: '32',
+    //   },
+    //   {
+    //     id: '2',
+    //     center: `Mother's Grace Noida`,
+    //     numberOfStudentScreened: '12',
+    //     numberOfStudentTotalAdded: '32',
+    //   },
+    // ];
   }
 
   @Get('center-user-overview')
