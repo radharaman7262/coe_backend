@@ -6,6 +6,7 @@ import { UserMaster } from '../users/entities/user.entity';
 import { CenterMaster } from '../center/entities/center.entity';
 import { Student } from '../students/entities/student.entity';
 import { SlotBookingMaster } from '../slots/entities/slot.entity';
+import { Goals } from '../clinical-psychologist/entities/goals.entity';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { SlotBookingMaster } from '../slots/entities/slot.entity';
       CenterMaster,
       Student,
       SlotBookingMaster,
+      Goals,
     ]),
   ],
   controllers: [DashboardController],

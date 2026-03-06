@@ -49,22 +49,7 @@ export class DashboardController {
 
   @Get('center-user-overview')
   async centerUserOverview() {
-    return [
-      {
-        id: '1',
-        center: `Mother's Grace Delhi`,
-        activeStudent: '12',
-        staff: '32',
-        pendingCases: '32',
-      },
-      {
-        id: '1',
-        center: `Mother's Grace Delhi`,
-        activeStudent: '12',
-        staff: '32',
-        pendingCases: '32',
-      },
-    ];
+    return this.dashboardService.centerUserOverview();
   }
 
   @Get('recent-activity')

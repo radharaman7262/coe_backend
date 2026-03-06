@@ -13,6 +13,7 @@ import { Repository } from 'typeorm';
 import { CenterMaster } from '../center/entities/center.entity';
 import { Student } from '../students/entities/student.entity';
 import { SlotBookingMaster } from '../slots/entities/slot.entity';
+import { Goals } from '../clinical-psychologist/entities/goals.entity';
 
 @Injectable()
 export class DashboardService {
@@ -87,14 +88,39 @@ export class DashboardService {
     }
   }
 
-  async centerUserOverview(userId: number) {
+  async centerUserOverview() {
     try {
+      const result = await this.centerMasterRepo
+        .createQueryBuilder('cm')
+        .leftJoin(UserMaster, 'um', 'um.id=cm.userId OR um.createdBy=cm.userId')
+        .leftJoin(Student, 'sm', 'sm.createdBy=um.id')
+        .leftJoin(Goals, 'gm', 'gm.studentId=sm.id')
+        .select([
+          'cm.id AS centerId',
+          'cm.name AS centerName',
+          'COUNT(DISTINCT um.id) AS staffCount',
+          'COUNT(DISTINCT sm.id) AS studentCount',
+          `COUNT(DISTINCT CASE 
+        WHEN gm.studentId IS NULL THEN sm.id 
+     END) AS noGoalSetCount`,
+        ])
+        .groupBy('cm.id')
+        .addGroupBy('cm.name')
+        .getRawMany();
+
+      return result.map((r) => ({
+        id: r.centerId,
+        center: r.centerName,
+        staff: r.staffCount,
+        activeStudent: r.studentCount,
+        pendingCases: r.noGoalSetCount,
+      }));
     } catch (err) {
       if (err.status) throw err;
       if (err.response) {
         throw new HttpException(err.response.data.error, err.response.status);
       }
-      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+      throw new HttpException(err, HttpStatus.NOT_FOUND);
     }
   }
 }
