@@ -130,7 +130,7 @@ export class AdminController {
     @Query('status') status?: number,
     @Query('assignedToMe') assignedToMe?: string,
   ) {
-    const userId = (req as any).user?.id;
+    const userId = (req as any).user?.userId;
 
     return this.adminService.getSessionList(
       userId,

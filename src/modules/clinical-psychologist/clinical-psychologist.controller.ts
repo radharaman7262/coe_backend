@@ -381,4 +381,25 @@ export class ClinicalPsychologistController {
 
     return this.clinicalPsychologistService.upsertDiagnosis(dto, loginUserId);
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('assign-list')
+  @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'role', required: false })
+  async getSpecialistList(
+    @Req() req,
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+    @Query('search') search?: string,
+    @Query('role') role?: string,
+  ) {
+    const userId = (req as any).user?.id;
+
+    return this.clinicalPsychologistService.getSpecialistList(
+      userId,
+      Number(page),
+      Number(limit),
+      search,
+    );
+  }
 }
