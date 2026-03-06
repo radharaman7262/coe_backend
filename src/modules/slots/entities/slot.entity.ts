@@ -133,13 +133,13 @@ export class FormMaster extends Base {
 
 @Entity({ name: 'formStepTracking' })
 export class FormStepTracking extends Base {
-  @ManyToOne(() => FormMaster, { nullable: true })
+  @ManyToOne(() => FormMaster)
   @JoinColumn({ name: 'formId' })
-  form: FormMaster | null;
+  form: FormMaster;
 
-  @ManyToOne(() => Student, { nullable: true })
+  @ManyToOne(() => Student)
   @JoinColumn({ name: 'studentId' })
-  student: Student | null;
+  student: Student;
 
   /* -------------------- Status -------------------- */
   /**

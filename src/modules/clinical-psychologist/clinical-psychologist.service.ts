@@ -13,6 +13,7 @@ import { cache } from 'src/utils/cache';
 import { DataSource } from 'typeorm';
 import {
   FormMaster,
+  FormStepTracking,
   SlotBookingMaster,
   SlotTimeMaster,
   TransferMapping,
@@ -118,6 +119,8 @@ export class ClinicalPsychologistService {
     private readonly cpsGeneralObservationRepository: Repository<CpsGeneralObservation>,
     @InjectRepository(CpsDiagnosis)
     private readonly cpsDiagnosisRepository: Repository<CpsDiagnosis>,
+    @InjectRepository(FormStepTracking)
+    private readonly formStepTrackingRepository: Repository<FormStepTracking>,
   ) {}
 
   async upcomingSession(userId: number, page: number, limit: number) {
@@ -223,6 +226,7 @@ export class ClinicalPsychologistService {
         //  relations: ['role'],
       });
       const formTransformData = this.groupFormsList(forms);
+
       const result = await this.calculateFormPercentages(
         formTransformData, // your JSON tree
         studentId,
@@ -403,25 +407,48 @@ export class ClinicalPsychologistService {
       });
     }
 
-    // TREE CALCULATION
+    // // TREE CALCULATION
+    // function calculate(node) {
+    //   if (node.tableName) {
+    //     node.percentage = percentageMap[node.tableName] ?? 0;
+    //     return node.percentage;
+    //   }
+
+    //   let total = 0;
+    //   let count = 0;
+
+    //   node.children?.forEach((child) => {
+    //     total += calculate(child);
+    //     count++;
+    //   });
+
+    //   node.percentage = count ? Number((total / count).toFixed(2)) : 0;
+    //   return node.percentage;
+    // }
+
     function calculate(node) {
+      // leaf node
       if (node.tableName) {
         node.percentage = percentageMap[node.tableName] ?? 0;
-        return node.percentage;
+        return {
+          sum: node.percentage,
+          count: 1,
+        };
       }
 
-      let total = 0;
+      let sum = 0;
       let count = 0;
 
       node.children?.forEach((child) => {
-        total += calculate(child);
-        count++;
+        const res = calculate(child);
+        sum += res.sum;
+        count += res.count;
       });
 
-      node.percentage = count ? Number((total / count).toFixed(2)) : 0;
-      return node.percentage;
-    }
+      node.percentage = count ? Number((sum / count).toFixed(2)) : 0;
 
+      return { sum, count };
+    }
     tree.forEach(calculate);
 
     // ✅ FLOAT OVERALL %
@@ -436,7 +463,7 @@ export class ClinicalPsychologistService {
 
     return {
       overallPercentage,
-      totalForms,
+      // totalForms,
       tree,
     };
   }

@@ -44,7 +44,7 @@ export class AdminController {
     @Body() createStudentDto: CreateStudentDto,
     @Req() req: Request,
   ) {
-    const uid = (req as any).user?.id;
+    const uid = (req as any).user?.userId;
 
     return this.adminService.createStudent(uid, createStudentDto, files);
   }
@@ -79,7 +79,7 @@ export class AdminController {
   @Post('assign-session')
   @ApiBody({ type: AssignSessionDto })
   async assignSession(@Body() dto: AssignSessionDto, @Req() req: Request) {
-    const uid = (req as any).user?.id;
+    const uid = (req as any).user?.userId;
     return this.adminService.assignSession(uid, dto);
   }
 
@@ -105,7 +105,7 @@ export class AdminController {
   @Post('staff')
   @ApiBody({ type: CreateStaffDto })
   async createStaff(@Body() dto: CreateStaffDto, @Req() req: Request) {
-    const adminId = (req as any).user?.id;
+    const adminId = (req as any).user?.userId;
     return this.adminService.createStaff(adminId, dto);
   }
 
@@ -130,7 +130,7 @@ export class AdminController {
     @Query('status') status?: number,
     @Query('assignedToMe') assignedToMe?: string,
   ) {
-    const userId = (req as any).user?.id;
+    const userId = (req as any).user?.userId;
 
     return this.adminService.getSessionList(
       userId,
@@ -164,7 +164,7 @@ export class AdminController {
     @Body() dto: AssignSessionDto,
     @Req() req: Request,
   ) {
-    const uid = (req as any).user?.id;
+    const uid = (req as any).user?.userId;
 
     return this.adminService.updateSession(Number(id), uid, dto);
   }
@@ -186,7 +186,7 @@ export class AdminController {
     @Param('id') id: string,
     @Param('status') status: string,
   ) {
-    const uid = Number(request?.user?.id) || null;
+    const uid = Number(request?.user?.userId) || null;
     return await this.adminService.updateStatus(id, +status, uid);
   }
 
@@ -202,7 +202,7 @@ export class AdminController {
     @Body() dto: UpdateStaffDto,
     @Req() req: Request,
   ) {
-    const adminId = (req as any).user?.id;
+    const adminId = (req as any).user?.userId;
     return this.adminService.updateStaff(adminId, dto, id);
   }
 
