@@ -25,11 +25,7 @@ export class UsersController {
   @Post('login')
   @HttpCode(200)
   async login(@Body() loginDto: LoginDto) {
-    return this.usersService.login(
-      loginDto.email,
-      loginDto.password,
-      loginDto.specializationId,
-    );
+    return this.usersService.login(loginDto.email, loginDto.password);
   }
 
   @Post('forgot')

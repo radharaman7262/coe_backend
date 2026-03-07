@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, Matches } from 'class-validator';
+import { IsNotEmpty, IsString, Matches } from 'class-validator';
 
 export class LoginDto {
   @IsNotEmpty()
@@ -15,8 +15,4 @@ export class LoginDto {
     },
   )
   readonly password: string;
-
-  @IsOptional()
-  @IsString()
-  specializationId: string;
 }
