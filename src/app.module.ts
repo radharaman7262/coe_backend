@@ -21,6 +21,7 @@ import { ClinicalPsychologistModule } from './modules/clinical-psychologist/clin
 import { AdminModule } from './modules/admin/admin.module';
 import { CacheModule } from '@nestjs/cache-manager';
 import { SpecialEducatorModule } from './modules/special-educator/special-educator.module';
+import { OtModule } from './modules/ot/ot.module';
 import * as redisStore from 'cache-manager-redis-store';
 
 @Module({
@@ -79,6 +80,7 @@ import * as redisStore from 'cache-manager-redis-store';
     StudentsModule,
     UserTypeModule,
     UsersModule,
+    OtModule,
   ],
   providers: [],
 })

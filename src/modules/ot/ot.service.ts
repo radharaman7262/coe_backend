@@ -1,0 +1,153 @@
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
+import { CreateOtDto } from './dto/create-ot.dto';
+import { UpdateOtDto } from './dto/update-ot.dto';
+import { Repository } from 'typeorm';
+import { OtChiefComplaintsObservations } from './entities/ot-chief-complaints-observations.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { UpsertOtChiefComplaintsObservationsDto } from './dto/upsert-ot-chief-complaints-observations.dto';
+import { OtChiefComplaintDetailAnalysis } from './entities/ot-chief-complaint-detail-analysis.entity';
+import { UpsertOtChiefComplaintDetailAnalysisDto } from './dto/upsert-ot-chief-complaint-detail-analysis.dto';
+import { OtGrossMotorSkills } from './entities/ot-gross-motor-skills.entity';
+import { UpsertOtGrossMotorSkillsDto } from './dto/upsert-ot-gross-motor-skills.dto';
+import { OtMuscleTone } from './entities/ot-muscle-tone.entity';
+import { UpsertOtMuscleToneDto } from './dto/upsert-ot-muscle-tone.dto';
+import { OtMuscleStrength } from './entities/ot-muscle-strength.entity';
+import { UpsertOtMuscleStrengthDto } from './dto/upsert-ot-muscle-strength.dto';
+import { OtRom } from './entities/ot-rom.entity';
+import { UpsertOtRomDto } from './dto/upsert-ot-rom.dto';
+import { UpsertOtBalanceDto } from './dto/upsert-ot-balance.dto';
+import { OtBalance } from './entities/ot-balance.entity';
+import { OtSpeedAgility } from './entities/ot-speed-agility.entity';
+import { UpsertOtSpeedAgilityDto } from './dto/upsert-ot-speed-agility.dto';
+
+@Injectable()
+export class OtService {
+  constructor(
+    @InjectRepository(OtChiefComplaintsObservations)
+    private readonly otChiefComplaintsObservationsRepository: Repository<OtChiefComplaintsObservations>,
+    @InjectRepository(OtChiefComplaintDetailAnalysis)
+    private readonly otChiefComplaintDetailAnalysisRepository: Repository<OtChiefComplaintDetailAnalysis>,
+    @InjectRepository(OtGrossMotorSkills)
+    private readonly otGrossMotorSkillsRepository: Repository<OtGrossMotorSkills>,
+    @InjectRepository(OtMuscleTone)
+    private readonly otMuscleToneRepository: Repository<OtMuscleTone>,
+
+    @InjectRepository(OtMuscleStrength)
+    private readonly otMuscleStrengthRepository: Repository<OtMuscleStrength>,
+    @InjectRepository(OtRom)
+    private readonly otRomRepository: Repository<OtRom>,
+    @InjectRepository(OtBalance)
+    private readonly otBalanceRepository: Repository<OtBalance>,
+    @InjectRepository(OtSpeedAgility)
+    private readonly otSpeedAgilityRepository: Repository<OtSpeedAgility>,
+  ) {}
+
+  protected async baseUpsert(
+    repository: Repository<any>,
+    dto: any,
+    loginUserId: number,
+  ) {
+    try {
+      if (!dto?.studentId) {
+        throw new BadRequestException('studentId is required');
+      }
+
+      let record = await repository.findOne({
+        where: {
+          studentId: dto.studentId,
+          createdBy: loginUserId,
+        },
+      });
+
+      let operation: 'CREATED' | 'UPDATED';
+
+      // UPDATE
+      if (record) {
+        Object.assign(record, dto);
+        record.updatedBy = loginUserId;
+
+        record = await repository.save(record);
+        operation = 'UPDATED';
+      } else {
+        // CREATE
+        record = repository.create({
+          ...dto,
+          createdBy: loginUserId,
+          updatedBy: loginUserId,
+          status: 1,
+        });
+
+        record = await repository.save(record);
+        operation = 'CREATED';
+      }
+
+      return {
+        operation,
+        data: record,
+      };
+    } catch (error) {
+      console.error('BaseUpsert Error:', error);
+      throw new InternalServerErrorException(
+        error?.message || 'Internal Server Error',
+      );
+    }
+  }
+
+  async upsertOtChiefComplaintsObservations(
+    dto: UpsertOtChiefComplaintsObservationsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otChiefComplaintsObservationsRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertOtChiefComplaintDetailAnalysis(
+    dto: UpsertOtChiefComplaintDetailAnalysisDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otChiefComplaintDetailAnalysisRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertOtGrossMotorSkills(
+    dto: UpsertOtGrossMotorSkillsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otGrossMotorSkillsRepository, dto, loginUserId);
+  }
+
+  async upsertOtMuscleTone(dto: UpsertOtMuscleToneDto, loginUserId: number) {
+    return this.baseUpsert(this.otMuscleToneRepository, dto, loginUserId);
+  }
+
+  async upsertOtMuscleStrength(
+    dto: UpsertOtMuscleStrengthDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otMuscleStrengthRepository, dto, loginUserId);
+  }
+
+  async upsertOtRom(dto: UpsertOtRomDto, loginUserId: number) {
+    return this.baseUpsert(this.otRomRepository, dto, loginUserId);
+  }
+  async upsertOtBalance(dto: UpsertOtBalanceDto, loginUserId: number) {
+    return this.baseUpsert(this.otBalanceRepository, dto, loginUserId);
+  }
+
+  async upsertOtSpeedAgility(
+    dto: UpsertOtSpeedAgilityDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otSpeedAgilityRepository, dto, loginUserId);
+  }
+}

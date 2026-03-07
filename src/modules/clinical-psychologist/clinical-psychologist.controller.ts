@@ -105,7 +105,7 @@ export class ClinicalPsychologistController {
     return this.clinicalPsychologistService.formList(
       userId,
       studentId,
-      req.user.roleId,
+      req.user?.specializationId,
     );
   }
 
@@ -434,10 +434,10 @@ export class ClinicalPsychologistController {
     @Param('studentId') studentId: string,
   ) {
     const userId = (req as any).user?.userId;
-    return this.clinicalPsychologistService.formLisTherapist(
+    return this.clinicalPsychologistService.formListTherapist(
       userId,
       +studentId,
-      req.user.roleId,
+      req.user?.specializationId,
     );
   }
 
