@@ -31,20 +31,13 @@ export class UsersService {
     private readonly centerMasterRepository: Repository<CenterMaster>,
   ) {}
 
-  async login(email: string, password: string, specializationId = null) {
+  async login(email: string, password: string) {
     try {
       const user: any = await this.userRepository
         .createQueryBuilder('user')
         .innerJoinAndSelect('user.userType', 'utm')
         .innerJoinAndSelect('user.role', 'rm')
-        .leftJoinAndSelect('user.specialization', 'sp')
         .where('user.email = :email', { email })
-        .andWhere(
-          specializationId
-            ? 'user.specializationId = :specializationId'
-            : 'user.specializationId IS NULL',
-          { specializationId },
-        )
         .getOne();
       if (!user) {
         throw new HttpException('User Not Found', HttpStatus.NOT_FOUND);
@@ -77,13 +70,11 @@ export class UsersService {
         });
         user.adminData = adminData;
       }
-
       const token = this.jwtService.sign({
         userId: user.id,
         email: user.email,
         roleId: user.role.id,
         userTypeId: user.userType.id,
-        specializationId: user?.specialization?.id ?? null,
       });
 
       return {

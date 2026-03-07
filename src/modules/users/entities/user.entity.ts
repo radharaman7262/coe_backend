@@ -54,10 +54,6 @@ export class UserMaster extends Base {
   @ManyToOne(() => UserMaster, { nullable: true })
   @JoinColumn({ name: 'updatedBy' })
   updatedBy: UserMaster | null;
-
-  @ManyToOne(() => SpecializationMaster, { nullable: true })
-  @JoinColumn({ name: 'specializationId' })
-  specialization: SpecializationMaster | null;
 }
 
 @Entity({ name: 'userLanguageMapping' })
