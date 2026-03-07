@@ -11,7 +11,7 @@ import { Connection, Repository } from 'typeorm';
 import { UpsertSecLanguageReceptiveDto } from './dto/upsert-sec-language-receptive.dto';
 import { SecLanguageExpressive } from './entities/sec-language-expressive.entity';
 import { UpsertSecLanguageExpressiveDto } from './dto/upsert-sec-language-expressive.dto';
-import { SecVisualPerception } from './entities/sec-visual-perception.entity';
+
 import { UpsertSecVisualPerceptionDto } from './dto/upsert-sec-visual-perception.dto';
 import { SecWriting } from './entities/sec-writing.entity';
 import { UpsertSecWritingDto } from './dto/upsert-sec-writing.dto';
@@ -25,6 +25,7 @@ import {
   SlotBookingMaster,
   TransferMapping,
 } from '../slots/entities/slot.entity';
+import { SecVisualPerception } from './entities/sec-visual-perception.entity';
 
 @Injectable()
 export class SpecialEducatorService {
