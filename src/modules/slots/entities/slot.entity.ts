@@ -1,5 +1,8 @@
 import { Base } from 'src/modules/base';
-import { RoleMaster } from 'src/modules/roles/entities/role.entity';
+import {
+  RoleMaster,
+  SpecializationMaster,
+} from 'src/modules/roles/entities/role.entity';
 import { Student } from 'src/modules/students/entities/student.entity';
 import { UserMaster } from 'src/modules/users/entities/user.entity';
 import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
@@ -109,9 +112,9 @@ export class FormMaster extends Base {
   @Column({ type: 'varchar', length: 255, nullable: true })
   tableName: string;
 
-  @ManyToOne(() => RoleMaster, { nullable: true })
-  @JoinColumn({ name: 'roleId' })
-  role: RoleMaster | null;
+  @ManyToOne(() => SpecializationMaster, { nullable: true })
+  @JoinColumn({ name: 'specializationId' })
+  specialization: SpecializationMaster | null;
 
   /* -------------------- Parent Form (Self Reference) -------------------- */
 

@@ -31,13 +31,20 @@ export class UsersService {
     private readonly centerMasterRepository: Repository<CenterMaster>,
   ) {}
 
-  async login(email: string, password: string) {
+  async login(email: string, password: string, specializationId = null) {
     try {
       const user: any = await this.userRepository
         .createQueryBuilder('user')
         .innerJoinAndSelect('user.userType', 'utm')
         .innerJoinAndSelect('user.role', 'rm')
+        .leftJoinAndSelect('user.specialization', 'sp')
         .where('user.email = :email', { email })
+        .andWhere(
+          specializationId
+            ? 'user.specializationId = :specializationId'
+            : 'user.specializationId IS NULL',
+          { specializationId },
+        )
         .getOne();
       if (!user) {
         throw new HttpException('User Not Found', HttpStatus.NOT_FOUND);
@@ -70,11 +77,13 @@ export class UsersService {
         });
         user.adminData = adminData;
       }
+
       const token = this.jwtService.sign({
         userId: user.id,
         email: user.email,
         roleId: user.role.id,
         userTypeId: user.userType.id,
+        specializationId: user?.specialization?.id ?? null,
       });
 
       return {
@@ -82,6 +91,36 @@ export class UsersService {
         Message: 'Login Successfully',
         data: user,
       };
+    } catch (err) {
+      if (err.status) {
+        throw err;
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async validate(email: string) {
+    try {
+      const users = await this.userRepository
+        .createQueryBuilder('u')
+        .leftJoin('u.specialization', 's')
+        .leftJoin('educatorMaster', 'e', 'e.userId = u.id')
+        .select([
+          'u.id as id',
+          'u.email as email',
+          's.id as specializationId',
+          's.name as specializationName',
+        ])
+        .addSelect(
+          "COALESCE(e.name, CONCAT(u.firstName,' ',u.lastName))",
+          'name',
+        )
+        .where('u.email = :email', { email })
+        .getRawMany();
+      if (!users.length) {
+        throw new HttpException('Email not found', HttpStatus.NOT_FOUND);
+      }
+      return users;
     } catch (err) {
       if (err.status) {
         throw err;
