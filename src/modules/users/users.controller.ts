@@ -16,6 +16,7 @@ import { LoginDto } from './dto/login.dto';
 import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 import { UpdatePasswordDto } from './dto/update-password.dto';
 import { ForgotPasswordDto } from './dto/create-user.dto';
+import { ValidateEmailDto } from './dto/validate.dto';
 
 @Controller('')
 export class UsersController {
@@ -37,7 +38,13 @@ export class UsersController {
   @Put('update-password')
   @HttpCode(HttpStatus.OK)
   async updatePassword(@Body() dto: UpdatePasswordDto, @Req() req: any) {
-    const uid = (req as any).user?.id;
+    const uid = (req as any).user?.userId;
     return this.usersService.updatePassword(uid, dto.password, dto.oldPassword);
+  }
+
+  @Post('validate')
+  @HttpCode(200)
+  async validate(@Body() body: ValidateEmailDto) {
+    return this.usersService.validate(body.email);
   }
 }

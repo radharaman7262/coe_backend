@@ -119,6 +119,7 @@ export class OtController {
 
     return this.otService.upsertOtBalance(dto, loginUserId);
   }
+  // New endpoint for OT Speed & Agility
   @UseGuards(JwtAuthGuard)
   @Post('ot-speed-agility')
   @ApiOperation({ summary: 'Upsert OT Speed & Agility' })

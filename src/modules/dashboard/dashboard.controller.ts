@@ -31,40 +31,26 @@ export class DashboardController {
 
   @Get('compliance-tracker')
   async complianceTracker() {
-    return [
-      {
-        id: '1',
-        center: `Mother's Grace Delhi`,
-        numberOfStudentScreened: '12',
-        numberOfStudentTotalAdded: '32',
-      },
-      {
-        id: '2',
-        center: `Mother's Grace Noida`,
-        numberOfStudentScreened: '12',
-        numberOfStudentTotalAdded: '32',
-      },
-    ];
+    return this.dashboardService.getComplianceTracker();
+    // return [
+    //   {
+    //     id: '1',
+    //     center: `Mother's Grace Delhi`,
+    //     numberOfStudentScreened: '12',
+    //     numberOfStudentTotalAdded: '32',
+    //   },
+    //   {
+    //     id: '2',
+    //     center: `Mother's Grace Noida`,
+    //     numberOfStudentScreened: '12',
+    //     numberOfStudentTotalAdded: '32',
+    //   },
+    // ];
   }
 
   @Get('center-user-overview')
   async centerUserOverview() {
-    return [
-      {
-        id: '1',
-        center: `Mother's Grace Delhi`,
-        activeStudent: '12',
-        staff: '32',
-        pendingCases: '32',
-      },
-      {
-        id: '1',
-        center: `Mother's Grace Delhi`,
-        activeStudent: '12',
-        staff: '32',
-        pendingCases: '32',
-      },
-    ];
+    return this.dashboardService.centerUserOverview();
   }
 
   @Get('recent-activity')

@@ -13,6 +13,7 @@ import { cache } from 'src/utils/cache';
 import { DataSource } from 'typeorm';
 import {
   FormMaster,
+  FormStepTracking,
   SlotBookingMaster,
   SlotTimeMaster,
   TransferMapping,
@@ -121,6 +122,8 @@ export class ClinicalPsychologistService {
     private readonly cpsGeneralObservationRepository: Repository<CpsGeneralObservation>,
     @InjectRepository(CpsDiagnosis)
     private readonly cpsDiagnosisRepository: Repository<CpsDiagnosis>,
+    @InjectRepository(FormStepTracking)
+    private readonly formStepTrackingRepository: Repository<FormStepTracking>,
   ) {}
 
   async upcomingSession(userId: number, page: number, limit: number) {
@@ -216,16 +219,18 @@ export class ClinicalPsychologistService {
     }
   }
 
-  async formList(userId: number, studentId: string, roleId: number) {
+  async formList(userId: number, studentId: string, specializationId: number) {
     try {
       const forms = await this.formMasterRepository.find({
         where: {
-          role: { id: roleId.toString() },
+          specialization: { id: specializationId.toString() },
           priority: MoreThan(0),
         },
         //  relations: ['role'],
       });
+
       const formTransformData = this.groupFormsList(forms);
+
       const result = await this.calculateFormPercentages(
         formTransformData, // your JSON tree
         studentId,
@@ -407,24 +412,30 @@ export class ClinicalPsychologistService {
     }
 
     // TREE CALCULATION
+
     function calculate(node) {
+      // leaf node
       if (node.tableName) {
         node.percentage = percentageMap[node.tableName] ?? 0;
-        return node.percentage;
+        return {
+          sum: node.percentage,
+          count: 1,
+        };
       }
 
-      let total = 0;
+      let sum = 0;
       let count = 0;
 
       node.children?.forEach((child) => {
-        total += calculate(child);
-        count++;
+        const res = calculate(child);
+        sum += res.sum;
+        count += res.count;
       });
 
-      node.percentage = count ? Number((total / count).toFixed(2)) : 0;
-      return node.percentage;
-    }
+      node.percentage = count ? Number((sum / count).toFixed(2)) : 0;
 
+      return { sum, count };
+    }
     tree.forEach(calculate);
 
     // ✅ FLOAT OVERALL %
@@ -439,7 +450,7 @@ export class ClinicalPsychologistService {
 
     return {
       overallPercentage,
-      totalForms,
+      // totalForms,
       tree,
     };
   }
@@ -845,14 +856,12 @@ export class ClinicalPsychologistService {
 
   async recentActivity(userId: number) {
     try {
-      const todayStart = new Date();
-      todayStart.setHours(0, 0, 0, 0);
+      const today = new Date().toISOString().split('T')[0];
 
-      const tomorrowStart = new Date(todayStart);
-      tomorrowStart.setDate(tomorrowStart.getDate() + 1);
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
 
-      const yesterdayStart = new Date(todayStart);
-      yesterdayStart.setDate(yesterdayStart.getDate() - 1);
+      const yesterdayDate = yesterday.toISOString().split('T')[0];
 
       // ================= TODAY NEW USER ADDED DATA =================
       const todayUserData = await this.userRepository
@@ -866,8 +875,8 @@ export class ClinicalPsychologistService {
           "'Delhi' as state",
         ])
         .where('um.createdBy=:userId', { userId })
-        .andWhere('um.createdAt >= :todayStart', { todayStart })
-        .orderBy('um.createdAt', 'DESC')
+        .andWhere('DATE(um.createdAt) = :today', { today })
+        .orderBy('um.id', 'DESC')
         .limit(1)
         .getRawOne();
 
@@ -883,9 +892,8 @@ export class ClinicalPsychologistService {
           "'Delhi' as state",
         ])
         .where('um.createdBy = :userId', { userId })
-        .andWhere('um.createdAt >= :yesterdayStart', { yesterdayStart })
-        .andWhere('um.createdAt < :todayStart', { todayStart })
-        .orderBy('um.createdAt', 'DESC')
+        .andWhere('DATE(um.createdAt) = :yesterdayDate', { yesterdayDate })
+        .orderBy('um.id', 'DESC')
         .limit(1)
         .getRawOne();
 
@@ -902,10 +910,9 @@ export class ClinicalPsychologistService {
           'em.name as userName',
           'tm.createdAt as dateTime',
         ])
-        .where('tm.createdAt >= :todayStart', { todayStart })
-        .andWhere('tm.createdAt < :tomorrowStart', { tomorrowStart })
+        .where('DATE(tm.createdAt) = :today', { today })
         .andWhere('(um.id = :userId OR um.createdBy = :userId)', { userId })
-        .orderBy('tm.createdAt', 'DESC')
+        .orderBy('tm.id', 'DESC')
         .limit(1)
         .getRawOne();
 
@@ -922,10 +929,9 @@ export class ClinicalPsychologistService {
             'em.name as userName',
             'tm.createdAt as dateTime',
           ])
-          .where('tm.createdAt >= :yesterdayStart', { yesterdayStart })
-          .andWhere('tm.createdAt < :todayStart', { todayStart })
+          .where('DATE(tm.createdAt) = :yesterdayDate', { yesterdayDate })
           .andWhere('(um.id = :userId OR um.createdBy = :userId)', { userId })
-          .orderBy('tm.createdAt', 'DESC')
+          .orderBy('tm.id', 'DESC')
           .limit(1)
           .getRawOne();
 
@@ -1295,6 +1301,163 @@ export class ClinicalPsychologistService {
       };
     } catch (error: any) {
       throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  // GET Therapist Form List
+  async formListTherapist(
+    userId: number,
+    studentId: number,
+    specializationId: number,
+  ) {
+    try {
+      const forms = await this.formMasterRepository
+        .createQueryBuilder('fm')
+        .leftJoin(
+          'formStepTracking',
+          'fst',
+          'fst.formId = fm.id AND fst.studentId = :studentId AND fst.createdBy = :createdBy',
+          {
+            studentId,
+            createdBy: userId,
+          },
+        )
+        .where('fm.specializationId = :specializationId', { specializationId })
+        .andWhere('fm.parentId IS NULL')
+        .select([
+          'fm.id AS id',
+          'fm.name AS name',
+          'fm.tableName AS tableName',
+          'fm.priority AS priority',
+          'fm.parentId AS parentId',
+        ])
+        .addSelect(
+          'CASE WHEN fst.id IS NULL THEN false ELSE true END',
+          'isSelected',
+        )
+        .orderBy('fm.priority', 'ASC')
+        .getRawMany();
+
+      return forms;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async selectMultipleForms(
+    userId: number,
+    studentId: number,
+    formIds: { id: number }[],
+  ) {
+    try {
+      const ids = formIds.map((f) => Number(f.id));
+
+      // Get already saved forms
+      const existingForms = await this.formStepTrackingRepository
+        .createQueryBuilder('fst')
+        .leftJoin('fst.form', 'fm')
+        .select(['fst.id as id', 'fm.id as formId'])
+        .where('fst.studentId = :studentId', { studentId })
+        .andWhere('fst.createdBy = :createdBy', { createdBy: userId })
+        .getRawMany();
+
+      const existingIds = existingForms.map((f: any) => Number(f.formId));
+
+      // Forms to insert
+      const insertIds = ids.filter((id) => !existingIds.includes(id));
+
+      // Forms to delete
+      const deleteIds = existingIds.filter((id) => !ids.includes(id));
+
+      // INSERT new forms
+      if (insertIds.length) {
+        const newForms = insertIds.map((formId) =>
+          this.formStepTrackingRepository.create({
+            form: { id: formId.toString() },
+            student: { id: studentId.toString() },
+            createdBy: { id: userId.toString() },
+          }),
+        );
+
+        await this.formStepTrackingRepository.save(newForms);
+      }
+
+      // DELETE unselected forms
+      if (deleteIds.length) {
+        await this.formStepTrackingRepository
+          .createQueryBuilder()
+          .delete()
+          .from('formStepTracking')
+          .where('studentId = :studentId', { studentId })
+          .andWhere('createdBy = :createdBy', { createdBy: userId })
+          .andWhere('formId IN (:...deleteIds)', { deleteIds })
+          .execute();
+      }
+
+      return {
+        message: 'Forms updated successfully',
+        inserted: insertIds.length,
+        deleted: deleteIds.length,
+      };
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async selectFormsListTherapist(userId: number, studentId: string) {
+    try {
+      // Get already saved forms
+      const existingForms = await this.formStepTrackingRepository
+        .createQueryBuilder('fst')
+        .leftJoin('fst.form', 'fm')
+        .select(['fst.id as id', 'fm.id as formId'])
+        .where('fst.studentId = :studentId', { studentId })
+        .andWhere('fst.createdBy = :createdBy', { createdBy: userId })
+        .getRawMany();
+
+      const existingIds = existingForms.map((f: any) => Number(f.formId));
+      if (!existingIds.length) {
+        throw new HttpException('No Form Selected', HttpStatus.BAD_REQUEST);
+      }
+      const forms = await this.connection.query(
+        `
+              WITH RECURSIVE form_tree AS (
+                  SELECT id, createdAt, updatedAt, name, tableName, parentId, priority
+                  FROM formmaster
+                  WHERE id IN (?)
+
+                  UNION ALL
+
+                  SELECT fm.id, fm.createdAt, fm.updatedAt, fm.name, fm.tableName, fm.parentId, fm.priority
+                  FROM formmaster fm
+                  INNER JOIN form_tree ft ON fm.parentId = ft.id
+              )
+              SELECT * FROM form_tree WHERE priority > 0
+              ORDER BY priority
+              `,
+        [existingIds],
+      );
+      const formTransformData = this.groupFormsList(forms);
+      const result = await this.calculateFormPercentages(
+        formTransformData, // your JSON tree
+        studentId,
+        userId,
+      );
+      return result;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
     }
   }
 }
