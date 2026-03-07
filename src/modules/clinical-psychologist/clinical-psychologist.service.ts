@@ -219,11 +219,11 @@ export class ClinicalPsychologistService {
     }
   }
 
-  async formList(userId: number, studentId: string, roleId: number) {
+  async formList(userId: number, studentId: string, specializationId: number) {
     try {
       const forms = await this.formMasterRepository.find({
         where: {
-          role: { id: roleId.toString() },
+          specialization: { id: specializationId.toString() },
           priority: MoreThan(0),
         },
         //  relations: ['role'],
@@ -1305,7 +1305,11 @@ export class ClinicalPsychologistService {
   }
 
   // GET Therapist Form List
-  async formLisTherapist(userId: number, studentId: number, roleId: number) {
+  async formListTherapist(
+    userId: number,
+    studentId: number,
+    specializationId: number,
+  ) {
     try {
       const forms = await this.formMasterRepository
         .createQueryBuilder('fm')
@@ -1318,7 +1322,7 @@ export class ClinicalPsychologistService {
             createdBy: userId,
           },
         )
-        .where('fm.roleId = :roleId', { roleId })
+        .where('fm.specializationId = :specializationId', { specializationId })
         .andWhere('fm.parentId IS NULL')
         .select([
           'fm.id AS id',
