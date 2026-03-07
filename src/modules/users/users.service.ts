@@ -7,7 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { UserMaster } from './entities/user.entity';
+import { UserMaster, UserSpecializationMapping } from './entities/user.entity';
 import { DataSource, Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
@@ -37,6 +37,8 @@ export class UsersService {
         .createQueryBuilder('user')
         .innerJoinAndSelect('user.userType', 'utm')
         .innerJoinAndSelect('user.role', 'rm')
+        .leftJoinAndSelect('user.userSpecializations', 'usm')
+        .leftJoinAndSelect('usm.specialization', 's')
         .where('user.email = :email', { email })
         .getOne();
       if (!user) {
@@ -76,7 +78,7 @@ export class UsersService {
         roleId: user.role.id,
         userTypeId: user.userType.id,
       });
-
+      console.log(user);
       return {
         token: token,
         Message: 'Login Successfully',
