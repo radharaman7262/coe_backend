@@ -135,4 +135,15 @@ export class OtController {
   }
 
   constructor(private readonly otService: OtService) {}
+
+  @UseGuards(JwtAuthGuard)
+  @Get('stats')
+  async dashboardStats(@Req() request: any) {
+    const userId = +request?.user?.userId;
+    return {
+      assignedStudents: '23',
+      goalNotSet: '7',
+      assessmentPending: '2',
+    };
+  }
 }

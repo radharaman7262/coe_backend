@@ -1,5 +1,7 @@
 import {
   BadRequestException,
+  HttpException,
+  HttpStatus,
   Injectable,
   InternalServerErrorException,
 } from '@nestjs/common';
@@ -23,6 +25,9 @@ import { UpsertOtBalanceDto } from './dto/upsert-ot-balance.dto';
 import { OtBalance } from './entities/ot-balance.entity';
 import { OtSpeedAgility } from './entities/ot-speed-agility.entity';
 import { UpsertOtSpeedAgilityDto } from './dto/upsert-ot-speed-agility.dto';
+import { TransferMapping } from '../slots/entities/slot.entity';
+import { Student } from '../students/entities/student.entity';
+import { Goals } from '../clinical-psychologist/entities/goals.entity';
 
 @Injectable()
 export class OtService {
@@ -44,6 +49,8 @@ export class OtService {
     private readonly otBalanceRepository: Repository<OtBalance>,
     @InjectRepository(OtSpeedAgility)
     private readonly otSpeedAgilityRepository: Repository<OtSpeedAgility>,
+    @InjectRepository(TransferMapping)
+    private readonly transferMappingRepository: Repository<TransferMapping>,
   ) {}
 
   protected async baseUpsert(
@@ -149,5 +156,37 @@ export class OtService {
     loginUserId: number,
   ) {
     return this.baseUpsert(this.otSpeedAgilityRepository, dto, loginUserId);
+  }
+
+  async dashboardStats(userId: number) {
+    try {
+      const result = await this.transferMappingRepository
+        .createQueryBuilder('tm')
+        .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
+        .leftJoin(Goals, 'gm', 'gm.studentId = sm.id')
+        .select([
+          'COUNT(DISTINCT tm.studentId) AS assignedStudentCount',
+          `COUNT(DISTINCT CASE 
+            WHEN gm.studentId IS NULL THEN sm.id 
+        END) AS noGoalSetCount`,
+          `COUNT(DISTINCT CASE 
+            WHEN tm.finalSubmit = '0' THEN tm.studentId 
+        END) AS assessmentPendingCount`,
+        ])
+        .where('tm.toId = :userId', { userId })
+        .getRawOne();
+
+      return {
+        assignedStudents: result?.assignedStudentCount || 0,
+        goalNotSet: result?.noGoalSetCount || 0,
+        assessmentPending: result?.assessmentPendingCount || 0,
+      };
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.NOT_FOUND);
+    }
   }
 }
