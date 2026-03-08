@@ -5,7 +5,7 @@ import {
 } from 'src/modules/roles/entities/role.entity';
 import { LanguageMaster } from 'src/modules/students/entities/student.entity';
 import { UserTypeMaster } from 'src/modules/user-type/entities/user-type.entity';
-import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
 
 @Entity({ name: 'userMaster' })
 export class UserMaster extends Base {
@@ -54,6 +54,9 @@ export class UserMaster extends Base {
   @ManyToOne(() => UserMaster, { nullable: true })
   @JoinColumn({ name: 'updatedBy' })
   updatedBy: UserMaster | null;
+
+  @OneToMany(() => UserSpecializationMapping, (usm) => usm.user)
+  userSpecializations: UserSpecializationMapping[];
 }
 
 @Entity({ name: 'userLanguageMapping' })

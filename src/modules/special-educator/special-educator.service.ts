@@ -11,7 +11,7 @@ import { Connection, Repository } from 'typeorm';
 import { UpsertSecLanguageReceptiveDto } from './dto/upsert-sec-language-receptive.dto';
 import { SecLanguageExpressive } from './entities/sec-language-expressive.entity';
 import { UpsertSecLanguageExpressiveDto } from './dto/upsert-sec-language-expressive.dto';
-import { SecVisualPerception } from './entities/sec-visual-perception.entity';
+
 import { UpsertSecVisualPerceptionDto } from './dto/upsert-sec-visual-perception.dto';
 import { SecWriting } from './entities/sec-writing.entity';
 import { UpsertSecWritingDto } from './dto/upsert-sec-writing.dto';
@@ -33,6 +33,7 @@ import { UpsertOtChildInformationDto } from './dto/upsert-ot-child-information.d
 import { UpsertSpeechChildInformationDto } from './dto/upsert-speech-child-information.dto';
 import { Student } from '../students/entities/student.entity';
 import { CpsDiagnosis } from '../clinical-psychologist/entities/clinical-psychologist.entity';
+import { SecVisualPerception } from './entities/sec-visual-perception.entity';
 
 @Injectable()
 export class SpecialEducatorService {
@@ -111,7 +112,7 @@ export class SpecialEducatorService {
         operation,
         data: record,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('BaseUpsert Error:', error);
       throw new InternalServerErrorException(
         error?.message || 'Internal Server Error',
@@ -221,7 +222,7 @@ export class SpecialEducatorService {
       await queryRunner.commitTransaction();
 
       return result;
-    } catch (error) {
+    } catch (error: any) {
       await queryRunner.rollbackTransaction();
       throw new InternalServerErrorException(error.message);
     } finally {
