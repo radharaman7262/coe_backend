@@ -8,6 +8,8 @@ import {
   Delete,
   Req,
   UseGuards,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { SpecialEducatorService } from './special-educator.service';
 import { CreateSpecialEducatorDto } from './dto/create-special-educator.dto';
@@ -21,6 +23,9 @@ import { UpsertSecWritingDto } from './dto/upsert-sec-writing.dto';
 import { UpsertSecFunctionalReadingDto } from './dto/upsert-sec-functional-reading.dto';
 import { UpsertSecReadingSkillsDto } from './dto/upsert-sec-reading-skills.dto';
 import { UpsertSecMathematicalSkillsDto } from './dto/upsert-sec-mathematical-skills.dto';
+import { UpsertSecChildInformationDto } from './dto/upsert-sec-child-information.dto';
+import { UpsertOtChildInformationDto } from './dto/upsert-ot-child-information.dto';
+import { UpsertSpeechChildInformationDto } from './dto/upsert-speech-child-information.dto';
 
 @Controller('special-educator')
 export class SpecialEducatorController {
@@ -136,5 +141,59 @@ export class SpecialEducatorController {
       dto,
       loginUserId,
     );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('sec-student-information')
+  @HttpCode(HttpStatus.OK)
+  async upsertSecChildInfo(
+    @Body() dto: UpsertSecChildInformationDto,
+    @Req() req: any,
+  ) {
+    const userId = req.user.userId;
+
+    return this.specialEducatorService.upsertSecChildInfo(dto, userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('ot-student-information')
+  @HttpCode(HttpStatus.OK)
+  async upsertOtChildInfo(
+    @Body() dto: UpsertOtChildInformationDto,
+    @Req() req: any,
+  ) {
+    const userId = req.user.userId;
+
+    return this.specialEducatorService.upsertOtChildInfo(dto, userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('speech-student-information')
+  @HttpCode(HttpStatus.OK)
+  async upsertSpeechChildInfo(
+    @Body() dto: UpsertSpeechChildInformationDto,
+    @Req() req: any,
+  ) {
+    const userId = req.user.userId;
+
+    return this.specialEducatorService.upsertSpeechChildInfo(dto, userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('sec-student/:studentId')
+  async findByStudentIdSec(@Param('studentId') studentId: number) {
+    return this.specialEducatorService.findByStudentIdSec(studentId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('ot-student/:studentId')
+  async findByStudentIdOt(@Param('studentId') studentId: number) {
+    return this.specialEducatorService.findByStudentIdOt(studentId);
+  }
+
+  // @UseGuards(JwtAuthGuard)
+  @Get('speech-student/:studentId')
+  async findByStudentIdSpeech(@Param('studentId') studentId: number) {
+    return this.specialEducatorService.findByStudentIdSpeech(studentId);
   }
 }
