@@ -28,6 +28,7 @@ import { UpsertOtSpeedAgilityDto } from './dto/upsert-ot-speed-agility.dto';
 import { TransferMapping } from '../slots/entities/slot.entity';
 import { Student } from '../students/entities/student.entity';
 import { Goals } from '../clinical-psychologist/entities/goals.entity';
+import { UserMaster } from '../users/entities/user.entity';
 
 @Injectable()
 export class OtService {
@@ -162,6 +163,7 @@ export class OtService {
     try {
       const result = await this.transferMappingRepository
         .createQueryBuilder('tm')
+        .innerJoin(UserMaster, 'um', 'um.id=tm.toId AND um.roleId=4') //4 role id for therapist
         .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
         .leftJoin(Goals, 'gm', 'gm.studentId = sm.id')
         .select([

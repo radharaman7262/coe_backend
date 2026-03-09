@@ -140,10 +140,6 @@ export class OtController {
   @Get('stats')
   async dashboardStats(@Req() request: any) {
     const userId = +request?.user?.userId;
-    return {
-      assignedStudents: '23',
-      goalNotSet: '7',
-      assessmentPending: '2',
-    };
+    return this.otService.dashboardStats(userId);
   }
 }
