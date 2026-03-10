@@ -15,6 +15,11 @@ import {
   SlotBookingMaster,
   TransferMapping,
 } from '../slots/entities/slot.entity';
+import { SecChildInformation } from './entities/sec-child-information.entity';
+import { OtChildInformation } from './entities/ot-child-information.entity';
+import { SpeechChildInformation } from './entities/speech-child-information.entity';
+import { Student } from '../students/entities/student.entity';
+import { CpsDiagnosis } from '../clinical-psychologist/entities/clinical-psychologist.entity';
 import { SecVisualPerception } from './entities/sec-visual-perception.entity';
 
 @Module({
@@ -29,6 +34,11 @@ import { SecVisualPerception } from './entities/sec-visual-perception.entity';
       SecMathematicalSkills,
       SlotBookingMaster,
       TransferMapping,
+      SecChildInformation,
+      OtChildInformation,
+      SpeechChildInformation,
+      Student,
+      CpsDiagnosis
     ]),
   ],
   controllers: [SpecialEducatorController],
