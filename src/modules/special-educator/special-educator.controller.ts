@@ -191,7 +191,7 @@ export class SpecialEducatorController {
     return this.specialEducatorService.findByStudentIdOt(studentId);
   }
 
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('speech-student/:studentId')
   async findByStudentIdSpeech(@Param('studentId') studentId: number) {
     return this.specialEducatorService.findByStudentIdSpeech(studentId);
