@@ -5,8 +5,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserMaster } from '../users/entities/user.entity';
 import { CenterMaster } from '../center/entities/center.entity';
 import { Student } from '../students/entities/student.entity';
-import { SlotBookingMaster } from '../slots/entities/slot.entity';
+import {
+  SlotBookingMaster,
+  TransferMapping,
+} from '../slots/entities/slot.entity';
 import { Goals } from '../clinical-psychologist/entities/goals.entity';
+import { SpecializationMaster } from '../roles/entities/role.entity';
 
 @Module({
   imports: [
@@ -16,6 +20,8 @@ import { Goals } from '../clinical-psychologist/entities/goals.entity';
       Student,
       SlotBookingMaster,
       Goals,
+      SpecializationMaster,
+      TransferMapping,
     ]),
   ],
   controllers: [DashboardController],
