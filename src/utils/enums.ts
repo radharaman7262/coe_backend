@@ -1,6 +1,28 @@
-export enum StatusType {
-  Active = 1,
-  Inactive = 0,
-  //Deleted = 'Deleted',
+export enum ActionsSuperSet {
+  CREATE = 'create',
+  READ = 'read',
+  UPDATE = 'update',
+  DELETE = 'delete',
 }
 
+export enum Gender {
+  Male = 'Male',
+  Female = 'Female',
+  Other = 'Other',
+}
+
+export enum StatusType {
+  Active = '1',
+  Inactive = '0',
+  Deleted = '2',
+}
+
+export enum Role {
+  CenterAdmin = 'Center Admin',
+}
+
+export enum CommunicationType {
+  OTHER = '0',
+  EMAIL = '1',
+  WHATSAPP = '2',
+}

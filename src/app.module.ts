@@ -7,7 +7,22 @@ import { envList } from './constants/constants';
 import { toBool } from './utils/utils';
 import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
 import { RolesModule } from './modules/roles/roles.module';
+import { UserTypeModule } from './modules/user-type/user-type.module';
+import { UsersModule } from './modules/users/users.module';
+import { MenuModule } from './modules/menu/menu.module';
+import { RoleMenuMapping } from './modules/role-menu-mapping/entities/role-menu-mapping.entity';
+import { RoleMenuMappingModule } from './modules/role-menu-mapping/role-menu-mapping.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { StudentsModule } from './modules/students/students.module';
+import { CenterModule } from './modules/center/center.module';
 
+import { SlotsModule } from './modules/slots/slots.module';
+import { ClinicalPsychologistModule } from './modules/clinical-psychologist/clinical-psychologist.module';
+import { AdminModule } from './modules/admin/admin.module';
+import { CacheModule } from '@nestjs/cache-manager';
+import { SpecialEducatorModule } from './modules/special-educator/special-educator.module';
+import { OtModule } from './modules/ot/ot.module';
+import * as redisStore from 'cache-manager-redis-store';
 
 @Module({
   imports: [
@@ -18,13 +33,21 @@ import { RolesModule } from './modules/roles/roles.module';
       isGlobal: true,
       envFilePath: envList,
     }),
+    CacheModule.register({
+      isGlobal: true,
+      store: redisStore,
+      host: process.env.REDIS_HOST,
+      port: process.env.REDIS_PORT,
+      ttl: parseInt(process.env.REDIS_TTL, 10),
+    }),
     JwtModule.registerAsync({
       global: true, // 👈 Makes it available everywhere without re-import
       inject: [ConfigService],
       useFactory: (config: ConfigService): JwtModuleOptions => ({
         secret: config.get<string>('JWT_SECRETKEY'),
         signOptions: {
-          expiresIn: config.get('JWT_EXPIRESIN'),
+          // expiresIn: config.get('JWT_EXPIRESIN'),
+          expiresIn: Number(config.get('JWT_EXPIRESIN')),
         },
       }),
     }),
@@ -41,8 +64,23 @@ import { RolesModule } from './modules/roles/roles.module';
       logging: true,
       autoLoadEntities: true,
     }),
-    RolesModule,
+    AdminModule,
+    CenterModule,
+    ClinicalPsychologistModule,
+    DashboardModule,
+    MenuModule,
+    RoleMenuMappingModule,
+    DashboardModule,
+    StudentsModule,
+    CenterModule,
 
+    RolesModule,
+    SlotsModule,
+    SpecialEducatorModule,
+    StudentsModule,
+    UserTypeModule,
+    UsersModule,
+    OtModule,
   ],
   providers: [],
 })

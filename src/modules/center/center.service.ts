@@ -1,0 +1,724 @@
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { CreateCenterDto } from './dto/create-center.dto';
+import { UpdateCenterDto } from './dto/update-center.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Connection, Not, Repository } from 'typeorm';
+import { CenterMaster } from './entities/center.entity';
+import {
+  CreateCenterAdminDto,
+  UpdateCenterAdminDto,
+} from './dto/create-center-admin.dto';
+import {
+  UserMaster,
+  UserSpecializationMapping,
+} from '../users/entities/user.entity';
+import * as nodemailer from 'nodemailer';
+import * as bcrypt from 'bcrypt';
+import { RoleMaster } from '../roles/entities/role.entity';
+import { Role, StatusType } from 'src/utils/enums';
+import { calculateOffset } from 'src/utils/utils';
+import {
+  centerAdminListCountQuery,
+  centerAdminListQuery,
+} from 'src/utils/rawQueries';
+
+@Injectable()
+export class CenterService {
+  constructor(
+    @InjectRepository(CenterMaster)
+    private readonly centerMasterRepository: Repository<CenterMaster>,
+    @InjectRepository(UserMaster)
+    private readonly userMasterRepository: Repository<UserMaster>,
+    @InjectRepository(UserSpecializationMapping)
+    private readonly userSpecializationMappingRepository: Repository<UserSpecializationMapping>,
+    @InjectRepository(RoleMaster)
+    private readonly roleMasterRepository: Repository<RoleMaster>,
+    private connection: Connection,
+  ) {}
+
+  async centerList(page: number, limit: number, search?: string) {
+    try {
+      const offset = calculateOffset(page, limit);
+
+      const query = this.centerMasterRepository
+        .createQueryBuilder('cm')
+        .leftJoin('usermaster', 'um', 'um.id = cm.userId')
+        .select([
+          'cm.id AS centerId',
+          'cm.name AS name',
+          'cm.address AS address',
+          'cm.phone AS phone',
+          'cm.status AS status',
+          'cm.userId AS adminId',
+          "CONCAT(um.firstName, ' ', COALESCE(um.lastName, '')) AS centerAdmin",
+          'um.email AS email',
+        ])
+        .limit(limit)
+        .offset(offset);
+
+      // Search by center name OR center id
+      if (search) {
+        query.andWhere('(cm.name LIKE :search OR cm.id = :idSearch)', {
+          search: `%${search}%`,
+          idSearch: Number(search) || 0,
+        });
+      }
+      const center = await query.getRawMany();
+      const total = await query.getCount();
+
+      return {
+        results: center,
+        page: page,
+        limit: limit,
+        totalCount: total,
+      };
+    } catch (err) {
+      if (err.status) throw err;
+      throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  //For Create Admin Center Dropdown List
+  async centerListDropdown(search?: string) {
+    try {
+      const query = this.centerMasterRepository
+        .createQueryBuilder('cm')
+        .select(['cm.id AS centerId', 'cm.name AS name']);
+
+      // Search by center name
+      if (search) {
+        query.andWhere('cm.name LIKE :search', {
+          search: `%${search}%`,
+        });
+      }
+      return await query.getRawMany();
+    } catch (err) {
+      if (err.status) throw err;
+      throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async centerAdminList(search?: string) {
+    try {
+      const query = this.userMasterRepository
+        .createQueryBuilder('um')
+        .innerJoin('rolemaster', 'rm', 'rm.id = um.roleId')
+        .select([
+          'um.id AS userId',
+          "CONCAT(um.firstName, ' ', COALESCE(um.lastName, '')) AS fullName",
+        ])
+        .where('rm.name = :roleName', { roleName: Role.CenterAdmin })
+        .andWhere('um.status = :status', { status: StatusType.Active });
+
+      if (search) {
+        query.andWhere("CONCAT(um.firstName, ' ', um.lastName) LIKE :search", {
+          search: `%${search}%`,
+        });
+      }
+
+      const admin = await query.getRawMany();
+      return admin;
+    } catch (err) {
+      if (err.status) throw err;
+      throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  // For Center Admin Table View
+
+  async centerAdminListWithPagination(
+    page: number,
+    limit: number,
+    search?: string,
+  ) {
+    try {
+      const startRow = (page - 1) * limit + 1;
+      const endRow = page * limit;
+
+      let listQuery = centerAdminListQuery;
+      let countQuery = centerAdminListCountQuery;
+
+      const listParams: any[] = [];
+      const countParams: any[] = [];
+
+      if (search) {
+        const searchCondition = `
+        AND (
+          CONCAT(um.firstName, ' ', COALESCE(um.lastName, '')) LIKE ?
+          OR um.id = ?
+        )
+      `;
+
+        listQuery = listQuery.replace(
+          '/**SEARCH_CONDITION**/',
+          searchCondition,
+        );
+        countQuery = countQuery.replace(
+          '/**SEARCH_CONDITION**/',
+          searchCondition,
+        );
+
+        listParams.push(`%${search}%`, Number(search) || 0);
+        countParams.push(`%${search}%`, Number(search) || 0);
+      } else {
+        listQuery = listQuery.replace('/**SEARCH_CONDITION**/', '');
+        countQuery = countQuery.replace('/**SEARCH_CONDITION**/', '');
+      }
+
+      // row range params
+      listParams.push(startRow, endRow);
+
+      const results = await this.connection.query(listQuery, listParams);
+      const countResult = await this.connection.query(countQuery, countParams);
+
+      const totalCount = Number(countResult[0]?.count || 0);
+
+      const resultMap = {};
+
+      for (const item of results) {
+        if (!resultMap[item.id]) {
+          resultMap[item.id] = {
+            id: item.id,
+            firstName: item.firstName,
+            lastName: item.lastName,
+            phone: item.phone,
+            email: item.email,
+            roleId: item.roleId,
+            roleName: item.roleName,
+            specialization: [],
+            centerId: item.centerId,
+            centerName: item.centerName,
+            status: item.status,
+          };
+        }
+
+        // Add specialization (avoid duplicates)
+        if (item.specializationId && item.specializationName) {
+          const exists = resultMap[item.id].specialization.some(
+            (s) => s.specializationId === item.specializationId,
+          );
+
+          if (!exists) {
+            resultMap[item.id].specialization.push({
+              specializationId: item.specializationId,
+              specializationName: item.specializationName,
+            });
+          }
+        }
+      }
+      return {
+        results: Object.values(resultMap),
+        page: page,
+        limit: limit,
+        totalCount: totalCount,
+      };
+    } catch (err) {
+      if (err.status) throw err;
+      throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async centerById(id: string) {
+    try {
+      const center = await this.centerMasterRepository
+        .createQueryBuilder('cm')
+        .leftJoin('usermaster', 'um', 'um.id = cm.userId')
+        .select([
+          'cm.id AS centerId',
+          'cm.name AS name',
+          'cm.address AS address',
+          'cm.phone AS phone',
+          'cm.userId AS adminId',
+          "CONCAT(um.firstName, ' ', COALESCE(um.lastName, '')) AS centerAdmin",
+        ])
+        .where('cm.id = :centerId', { centerId: id })
+        .andWhere('cm.status = :status', { status: StatusType.Active })
+        .getRawOne();
+      return center;
+    } catch (err) {
+      if (err.status) throw err;
+      throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async create(uid: any, createCenterDto: CreateCenterDto) {
+    try {
+      const existingCenter = await this.centerMasterRepository.findOne({
+        where: { name: createCenterDto.name },
+      });
+
+      if (existingCenter) {
+        throw new HttpException(
+          `${createCenterDto.name} already exists !`,
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+
+      const centerInstance =
+        this.centerMasterRepository.create(createCenterDto);
+      centerInstance.name = createCenterDto.name;
+      centerInstance.address = createCenterDto.address;
+      centerInstance.phone = createCenterDto.phone;
+      centerInstance.user = {
+        id:
+          createCenterDto.adminId && createCenterDto.adminId.trim() !== ''
+            ? createCenterDto.adminId
+            : null,
+      } as any;
+      centerInstance.createdBy = uid;
+      await this.centerMasterRepository.save(centerInstance);
+      return 'Center created successfully';
+    } catch (err) {
+      if (err.status) {
+        throw err;
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  private async sendStaffEmail(email: string, name: string, password: string) {
+    const transporter = nodemailer.createTransport({
+      host: 'smtp.gmail.com',
+      port: 587,
+      secure: false,
+      auth: {
+        user: process.env.MAIL_USER,
+        pass: process.env.MAIL_PASS,
+      },
+    });
+
+    await transporter.sendMail({
+      from: `"Admin" <${process.env.MAIL_USER}>`,
+      to: email,
+      subject: 'Your Admin Account Credentials',
+      html: `
+        <p>Hello <b>${name}</b>,</p>
+        <p>Your account has been created.</p>
+        <p><b>Username:</b> ${email}</p>
+        <p><b>Password:</b> ${password}</p>
+        <p>Please change your password after login.</p>
+      `,
+    });
+  }
+
+  async centerAdmin(uid: any, createCenterAdminDto: CreateCenterAdminDto) {
+    const queryRunner = this.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      //  Check existing user by email
+      const existingCenterAdmin = await queryRunner.manager.findOne(
+        UserMaster,
+        {
+          where: { email: createCenterAdminDto.email },
+        },
+      );
+
+      if (existingCenterAdmin) {
+        throw new HttpException(
+          `${createCenterAdminDto.email} already exists!`,
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      // Get UserTypeId
+      const role = await queryRunner.manager.findOne(RoleMaster, {
+        where: { id: createCenterAdminDto.roleId },
+        relations: ['userType'],
+      });
+
+      //  Generate random 8-character password
+      const randomPassword = this.generatePassword();
+
+      //  Hash password
+      const hashedPassword = await bcrypt.hash(randomPassword, 10);
+
+      //  Save user in usermaster
+      const user = queryRunner.manager.create(UserMaster, {
+        firstName: createCenterAdminDto.firstName,
+        lastName: createCenterAdminDto.lastName,
+        phone: createCenterAdminDto.phone,
+        email: createCenterAdminDto.email,
+        role: { id: createCenterAdminDto.roleId } as any,
+        userType: { id: role.userType.id } as any,
+        password: hashedPassword,
+        createdBy: uid,
+      });
+
+      const savedUser = await queryRunner.manager.save(UserMaster, user);
+
+      // Save specialization mapping
+      if (createCenterAdminDto.specialization?.length) {
+        const specializationEntities = createCenterAdminDto.specialization.map(
+          (item) =>
+            queryRunner.manager.create(UserSpecializationMapping, {
+              user: { id: savedUser.id } as any,
+              specialization: { id: item.id } as any,
+              createdBy: uid,
+            }),
+        );
+
+        await queryRunner.manager.save(
+          UserSpecializationMapping,
+          specializationEntities,
+        );
+      }
+
+      //  Center mapping validation & update
+      if (createCenterAdminDto.centerId) {
+        const center: any = await queryRunner.manager.findOne(CenterMaster, {
+          where: { id: createCenterAdminDto.centerId },
+          relations: ['user'],
+        });
+
+        if (!center) {
+          throw new HttpException('Center not found', HttpStatus.BAD_REQUEST);
+        }
+        if (center.user) {
+          throw new HttpException(
+            'Center already mapped with another admin',
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+
+        center.user = { id: savedUser.id } as any;
+        center.updatedBy = uid;
+
+        await queryRunner.manager.save(CenterMaster, center);
+      }
+
+      //------------------- Send Email Will be implement is Pending for development----------------------------------
+
+      // Commit transaction
+      await queryRunner.commitTransaction();
+
+      await this.sendStaffEmail(
+        createCenterAdminDto.email,
+        `${createCenterAdminDto.firstName} ${createCenterAdminDto.lastName}`,
+        randomPassword,
+      );
+
+      return {
+        message: 'Center admin created successfully',
+        tempPassword: randomPassword, // send via email/SMS
+      };
+    } catch (err) {
+      // Rollback on error
+      await queryRunner.rollbackTransaction();
+
+      if (err.status) {
+        throw err;
+      }
+
+      throw new HttpException(
+        err.message || 'Something went wrong',
+        HttpStatus.BAD_REQUEST,
+      );
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  async updateStatus(id: string, status: number, uid: any) {
+    try {
+      if (![0, 1].includes(status)) {
+        throw new BadRequestException('Invalid status value.');
+      }
+
+      const center = await this.centerMasterRepository.findOneBy({ id });
+
+      if (!center) {
+        throw new NotFoundException('Center not found.');
+      }
+
+      if (center.status === status) {
+        throw new BadRequestException(
+          status === 1 ? 'Center already enabled.' : 'Center already disabled.',
+        );
+      }
+
+      center.status = status;
+      center.updatedBy = uid;
+
+      await this.centerMasterRepository.save(center);
+      return 'Successfully status updated';
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new BadRequestException(error);
+    }
+  }
+
+  async updateCenter(
+    id: string,
+    updateCenterDto: UpdateCenterDto,
+    tokenDetails: any,
+  ) {
+    try {
+      const center = await this.centerMasterRepository.findOne({
+        where: { id: id },
+      });
+      if (!center) {
+        throw new HttpException('No Center Found', HttpStatus.NOT_FOUND);
+      }
+
+      const centerDetails = await this.centerMasterRepository.findOne({
+        where: {
+          id: Not(id),
+          name: updateCenterDto.name,
+        },
+      });
+
+      if (centerDetails) {
+        throw new HttpException(
+          'A Center with same details already exists.',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+
+      center.name = updateCenterDto.name ?? center.name;
+      center.address = updateCenterDto.address ?? center.address;
+      center.phone = updateCenterDto.phone ?? center.phone;
+      center.user = updateCenterDto.adminId
+        ? ({ id: updateCenterDto.adminId } as any)
+        : null;
+      center.updatedBy = tokenDetails.userId ?? null;
+
+      await this.centerMasterRepository.save(center);
+      return 'Update successfully';
+    } catch (err) {
+      if (err.status) {
+        throw err;
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async centerAdminDetailsById(id: string) {
+    try {
+      const centerAdmin = await this.userMasterRepository
+        .createQueryBuilder('um')
+        .innerJoin('rolemaster', 'rm', 'rm.id = um.roleId')
+        .innerJoin('userspecializationmapping', 'usm', 'usm.userId = um.id')
+        .innerJoin(
+          'specializationmaster',
+          'usma',
+          'usma.id = usm.specializationId',
+        )
+        .leftJoin('centermaster', 'cm', 'cm.userId = um.id')
+        .select([
+          'um.id AS id',
+          'um.firstName AS firstName',
+          'um.lastName AS lastName',
+          'um.phone AS phone',
+          'um.email AS email',
+          'um.roleId AS roleId',
+          'rm.name AS roleName',
+          'usm.specializationId AS specializationId',
+          'usma.name AS specializationName',
+          'cm.id AS centerId',
+          'cm.name AS centerName',
+        ])
+        .where('rm.name = :roleName', { roleName: Role.CenterAdmin })
+        .andWhere('um.id = :id', { id })
+        .getRawMany();
+      const resultMap = {};
+
+      for (const item of centerAdmin) {
+        if (!resultMap[item.id]) {
+          resultMap[item.id] = {
+            id: item.id,
+            firstName: item.firstName,
+            lastName: item.lastName,
+            phone: item.phone,
+            email: item.email,
+            roleId: item.roleId,
+            roleName: item.roleName,
+            specialization: [],
+            centerId: item.centerId,
+            centerName: item.centerName,
+          };
+        }
+
+        // Add specialization (avoid duplicates)
+        if (item.specializationId && item.specializationName) {
+          const exists = resultMap[item.id].specialization.some(
+            (s) => s.specializationId === item.specializationId,
+          );
+
+          if (!exists) {
+            resultMap[item.id].specialization.push({
+              specializationId: item.specializationId,
+              specializationName: item.specializationName,
+            });
+          }
+        }
+      }
+
+      return Object.values(resultMap);
+    } catch (err) {
+      if (err.status) throw err;
+      throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async updateCenterAdmin(
+    userId: string,
+    uid: string,
+    updateCenterAdminDto: UpdateCenterAdminDto,
+  ) {
+    const queryRunner = this.connection.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      // 1. Find existing user
+      const existingUser = await queryRunner.manager.findOne(UserMaster, {
+        where: { id: userId },
+        relations: ['role', 'userType'],
+      });
+
+      if (!existingUser) {
+        throw new HttpException('Center Admin not found', HttpStatus.NOT_FOUND);
+      }
+
+      // 2. Email uniqueness check (exclude current user)
+      if (updateCenterAdminDto.email) {
+        const emailExists = await queryRunner.manager.findOne(UserMaster, {
+          where: {
+            email: updateCenterAdminDto.email,
+            id: Not(userId),
+          },
+        });
+
+        if (emailExists) {
+          throw new HttpException(
+            `${updateCenterAdminDto.email} already exists!`,
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+      }
+
+      // 3. Update role & userType if roleId changed
+      if (updateCenterAdminDto.roleId) {
+        const role = await queryRunner.manager.findOne(RoleMaster, {
+          where: { id: updateCenterAdminDto.roleId },
+          relations: ['userType'],
+        });
+
+        existingUser.role = { id: role.id } as any;
+        existingUser.userType = { id: role.userType.id } as any;
+      }
+
+      // 4. Update basic user fields
+      Object.assign(existingUser, {
+        firstName: updateCenterAdminDto.firstName,
+        lastName: updateCenterAdminDto.lastName,
+        phone: updateCenterAdminDto.phone,
+        email: updateCenterAdminDto.email,
+        updatedBy: uid,
+      });
+
+      await queryRunner.manager.save(UserMaster, existingUser);
+
+      // 5. Update specialization mapping (DELETE + INSERT)
+      await queryRunner.manager.delete(UserSpecializationMapping, {
+        user: { id: userId },
+      });
+
+      if (updateCenterAdminDto.specialization?.length) {
+        const specializationEntities = updateCenterAdminDto.specialization.map(
+          (item) =>
+            queryRunner.manager.create(UserSpecializationMapping, {
+              user: { id: userId } as any,
+              specialization: { id: item.id } as any,
+              createdBy: { id: uid } as any,
+              updatedBy: { id: uid } as any,
+            }),
+        );
+
+        await queryRunner.manager.save(
+          UserSpecializationMapping,
+          specializationEntities,
+        );
+      }
+
+      // 6. Update center mapping
+      if (updateCenterAdminDto.centerId) {
+        const center = await queryRunner.manager.findOne(CenterMaster, {
+          where: { id: updateCenterAdminDto.centerId },
+          relations: ['user'],
+        });
+
+        if (!center) {
+          throw new HttpException('Center not found', HttpStatus.BAD_REQUEST);
+        }
+
+        // Prevent mapping to another admin
+        if (center.user && center.user.id !== userId) {
+          throw new HttpException(
+            'Center already mapped with another admin',
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+
+        center.user = { id: userId } as any;
+        center.updatedBy = { id: userId } as any;
+
+        await queryRunner.manager.save(CenterMaster, center);
+      }
+
+      await queryRunner.commitTransaction();
+
+      return {
+        message: 'Center admin updated successfully',
+      };
+    } catch (err) {
+      await queryRunner.rollbackTransaction();
+
+      if (err.status) throw err;
+
+      throw new HttpException(
+        err.message || 'Something went wrong',
+        HttpStatus.BAD_REQUEST,
+      );
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  private generatePassword(): string {
+    const lowercase = 'abcdefghijklmnopqrstuvwxyz';
+    const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const digits = '0123456789';
+    const special = '!@#$%^&*';
+
+    const allChars = lowercase + uppercase + digits + special;
+
+    // Ensure at least one from each required type
+    let password =
+      lowercase[Math.floor(Math.random() * lowercase.length)] +
+      uppercase[Math.floor(Math.random() * uppercase.length)] +
+      digits[Math.floor(Math.random() * digits.length)] +
+      special[Math.floor(Math.random() * special.length)];
+
+    // Remaining 6 characters (to make total 10)
+    for (let i = 0; i < 6; i++) {
+      password += allChars[Math.floor(Math.random() * allChars.length)];
+    }
+
+    // Shuffle password so pattern is not predictable
+    return password
+      .split('')
+      .sort(() => Math.random() - 0.5)
+      .join('');
+  }
+}
