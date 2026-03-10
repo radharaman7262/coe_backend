@@ -983,8 +983,12 @@ export class ClinicalPsychologistService {
           },
         },
       ];
-    } catch (error) {
-      console.log('exception occure');
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.NOT_FOUND);
     }
   }
 
