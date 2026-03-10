@@ -10,6 +10,7 @@ import { OtMuscleStrength } from './entities/ot-muscle-strength.entity';
 import { OtRom } from './entities/ot-rom.entity';
 import { OtBalance } from './entities/ot-balance.entity';
 import { OtSpeedAgility } from './entities/ot-speed-agility.entity';
+import { TransferMapping } from '../slots/entities/slot.entity';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { OtSpeedAgility } from './entities/ot-speed-agility.entity';
       OtRom,
       OtBalance,
       OtSpeedAgility,
+      TransferMapping,
     ]),
   ],
   controllers: [OtController],
