@@ -24,7 +24,7 @@ export class RoleMaster extends Base {
   updatedBy: UserMaster;
 }
 
-@Entity({ name: 'specializationMaster' })
+@Entity({ name: 'specializationmaster' })
 export class SpecializationMaster extends Base {
   @Column({ type: 'varchar', length: 255, nullable: true, default: null })
   name: string | null;
