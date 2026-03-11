@@ -39,6 +39,8 @@ import { OtGraspDevelopment } from './entities/ot-grasp-development.entity';
 import { UpsertOtGraspDevelopmentDto } from './dto/upsert-ot-grasp-development.dto';
 import { OtInHandManipulation } from './entities/ot-in-hand-manipulation.entity';
 import { UpsertOtInHandManipulationDto } from './dto/upsert-ot-in-hand-manipulation.dto';
+import { UpsertOtCoordinationDto } from './dto/upsert-ot-coordination.dto';
+import { OtCoordination } from './entities/ot-coordination.entity';
 
 @Injectable()
 export class OtService {
@@ -72,6 +74,8 @@ export class OtService {
     private readonly otGraspDevelopmentRepository: Repository<OtGraspDevelopment>,
     @InjectRepository(OtInHandManipulation)
     private readonly otInHandManipulationRepository: Repository<OtInHandManipulation>,
+    @InjectRepository(OtCoordination)
+    private readonly otCoordinationRepository: Repository<OtCoordination>,
   ) {}
 
   protected async baseUpsert(
@@ -210,6 +214,13 @@ export class OtService {
       dto,
       loginUserId,
     );
+  }
+
+  async upsertOtCoordination(
+    dto: UpsertOtCoordinationDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otCoordinationRepository, dto, loginUserId);
   }
 
   async dashboardStats(userId: number) {

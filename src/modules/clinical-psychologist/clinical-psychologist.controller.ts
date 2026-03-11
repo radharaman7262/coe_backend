@@ -105,7 +105,8 @@ export class ClinicalPsychologistController {
     return this.clinicalPsychologistService.formList(
       userId,
       studentId,
-      req.user?.specializationId,
+      2,
+      //req.user?.specializationId,
     );
   }
 

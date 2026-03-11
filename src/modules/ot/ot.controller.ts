@@ -27,6 +27,7 @@ import { UpsertOtReflexesDto } from './dto/upsert-ot-reflexes.dto';
 import { UpsertOtFineMotorSkillsDto } from './dto/upsert-ot-fine-motor-skills.dto';
 import { UpsertOtGraspDevelopmentDto } from './dto/upsert-ot-grasp-development.dto';
 import { UpsertOtInHandManipulationDto } from './dto/upsert-ot-in-hand-manipulation.dto';
+import { UpsertOtCoordinationDto } from './dto/upsert-ot-coordination.dto';
 
 @Controller('ot')
 export class OtController {
@@ -201,6 +202,20 @@ export class OtController {
     const loginUserId = req.user.userId;
 
     return this.otService.upsertOtInHandManipulation(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('coordination')
+  @ApiOperation({ summary: 'Upsert OT Coordination' })
+  @ApiBody({ type: UpsertOtCoordinationDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtCoordination(
+    @Body() dto: UpsertOtCoordinationDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtCoordination(dto, loginUserId);
   }
 
   constructor(private readonly otService: OtService) {}

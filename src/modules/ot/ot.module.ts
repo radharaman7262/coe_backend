@@ -16,6 +16,7 @@ import { OtReflexes } from './entities/ot-reflexes.entity';
 import { OtFineMotorSkills } from './entities/ot-fine-motor-skills.entity';
 import { OtGraspDevelopment } from './entities/ot-grasp-development.entity';
 import { OtInHandManipulation } from './entities/ot-in-hand-manipulation.entity';
+import { OtCoordination } from './entities/ot-coordination.entity';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { OtInHandManipulation } from './entities/ot-in-hand-manipulation.entity'
       OtFineMotorSkills,
       OtGraspDevelopment,
       OtInHandManipulation,
+      OtCoordination,
     ]),
   ],
   controllers: [OtController],
