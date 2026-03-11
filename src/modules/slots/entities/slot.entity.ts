@@ -67,6 +67,13 @@ export class SlotBookingMaster extends Base {
   @ManyToOne(() => UserMaster, { nullable: true })
   @JoinColumn({ name: 'updatedBy' })
   updatedBy: UserMaster | null;
+
+  //fromSpecializationId
+  @Column({ type: 'int' })
+  fromSpecializationId: number;
+
+  @Column({ type: 'int' })
+  toSpecializationId: number;
 }
 
 @Entity({ name: 'transfermapping' })
@@ -100,6 +107,12 @@ export class TransferMapping extends Base {
 
   @Column({ type: 'varchar', length: 50 })
   finalSubmit: string;
+
+  @Column({ type: 'int' })
+  fromSpecializationId: number;
+
+  @Column({ type: 'int' })
+  toSpecializationId: number;
 }
 
 @Entity({ name: 'formMaster' })
