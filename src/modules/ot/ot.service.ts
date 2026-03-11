@@ -29,6 +29,16 @@ import { TransferMapping } from '../slots/entities/slot.entity';
 import { Student } from '../students/entities/student.entity';
 import { Goals } from '../clinical-psychologist/entities/goals.entity';
 import { UserMaster } from '../users/entities/user.entity';
+import { OtEndurance } from './entities/ot-endurance.entity';
+import { UpsertOtEnduranceDto } from './dto/upsert-ot-endurance.dto';
+import { OtReflexes } from './entities/ot-reflexes.entity';
+import { UpsertOtReflexesDto } from './dto/upsert-ot-reflexes.dto';
+import { OtFineMotorSkills } from './entities/ot-fine-motor-skills.entity';
+import { UpsertOtFineMotorSkillsDto } from './dto/upsert-ot-fine-motor-skills.dto';
+import { OtGraspDevelopment } from './entities/ot-grasp-development.entity';
+import { UpsertOtGraspDevelopmentDto } from './dto/upsert-ot-grasp-development.dto';
+import { OtInHandManipulation } from './entities/ot-in-hand-manipulation.entity';
+import { UpsertOtInHandManipulationDto } from './dto/upsert-ot-in-hand-manipulation.dto';
 
 @Injectable()
 export class OtService {
@@ -52,6 +62,16 @@ export class OtService {
     private readonly otSpeedAgilityRepository: Repository<OtSpeedAgility>,
     @InjectRepository(TransferMapping)
     private readonly transferMappingRepository: Repository<TransferMapping>,
+    @InjectRepository(OtEndurance)
+    private readonly otEnduranceRepository: Repository<OtEndurance>,
+    @InjectRepository(OtReflexes)
+    private readonly otReflexesRepository: Repository<OtReflexes>,
+    @InjectRepository(OtFineMotorSkills)
+    private readonly otFineMotorSkillsRepository: Repository<OtFineMotorSkills>,
+    @InjectRepository(OtGraspDevelopment)
+    private readonly otGraspDevelopmentRepository: Repository<OtGraspDevelopment>,
+    @InjectRepository(OtInHandManipulation)
+    private readonly otInHandManipulationRepository: Repository<OtInHandManipulation>,
   ) {}
 
   protected async baseUpsert(
@@ -157,6 +177,39 @@ export class OtService {
     loginUserId: number,
   ) {
     return this.baseUpsert(this.otSpeedAgilityRepository, dto, loginUserId);
+  }
+
+  async upsertOtEndurance(dto: UpsertOtEnduranceDto, loginUserId: number) {
+    return this.baseUpsert(this.otEnduranceRepository, dto, loginUserId);
+  }
+
+  async upsertOtReflexes(dto: UpsertOtReflexesDto, loginUserId: number) {
+    return this.baseUpsert(this.otReflexesRepository, dto, loginUserId);
+  }
+
+  async upsertOtFineMotorSkills(
+    dto: UpsertOtFineMotorSkillsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otFineMotorSkillsRepository, dto, loginUserId);
+  }
+
+  async upsertOtGraspDevelopment(
+    dto: UpsertOtGraspDevelopmentDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otGraspDevelopmentRepository, dto, loginUserId);
+  }
+
+  async upsertOtInHandManipulation(
+    dto: UpsertOtInHandManipulationDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otInHandManipulationRepository,
+      dto,
+      loginUserId,
+    );
   }
 
   async dashboardStats(userId: number) {
