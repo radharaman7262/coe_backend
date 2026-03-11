@@ -1,6 +1,9 @@
 import { Base } from 'src/modules/base';
 import { MenuMaster } from 'src/modules/menu/entities/menu.entity';
-import { RoleMaster } from 'src/modules/roles/entities/role.entity';
+import {
+  RoleMaster,
+  SpecializationMaster,
+} from 'src/modules/roles/entities/role.entity';
 import { UserMaster } from 'src/modules/users/entities/user.entity';
 import {
   Entity,
@@ -17,6 +20,9 @@ export class RoleMenuMapping extends Base {
   @Column({ name: 'roleId', type: 'int' })
   roleId: number;
 
+  @Column({ name: 'specializationId', type: 'int' })
+  specializationId: number;
+
   @Column({ name: 'menuId', type: 'int' })
   menuId: number;
 
@@ -26,7 +32,11 @@ export class RoleMenuMapping extends Base {
   // 🔗 Relation with RoleMaster
   @ManyToOne(() => RoleMaster)
   @JoinColumn({ name: 'roleId' })
-  role: RoleMaster;
+  role: RoleMaster | null;
+
+  @ManyToOne(() => SpecializationMaster, { nullable: true })
+  @JoinColumn({ name: 'specializationId' })
+  specialization: SpecializationMaster;
 
   // 🔗 Relation with MenuMaster
   @ManyToOne(() => MenuMaster)

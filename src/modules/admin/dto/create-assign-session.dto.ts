@@ -1,5 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString, IsNumber } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsNumber,
+  ValidateNested,
+} from 'class-validator';
 
 export class AssignSessionDto {
   @ApiProperty()
@@ -24,15 +31,18 @@ export class AssignSessionDto {
   @IsString()
   notes?: string;
 
-  // @ApiProperty({ required: false })
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
   goal?: string | null;
 
-  // @ApiProperty({ required: false })
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
   subGoal?: string | null;
+
+  @ApiProperty()
+  @IsNumber()
+  @IsNotEmpty()
+  toSpecializationId: number;
 }

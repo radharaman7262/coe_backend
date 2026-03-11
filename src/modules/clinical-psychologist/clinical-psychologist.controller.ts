@@ -290,17 +290,19 @@ export class ClinicalPsychologistController {
 
   @UseGuards(JwtAuthGuard)
   @Post('mapping/student')
-  @ApiOperation({ summary: 'Map Student to Clinical Psychologist' })
+  @ApiOperation({ summary: 'Map Student to Therapist' })
   @ApiResponse({ status: 200, description: 'Success' })
   async mapStudent(@Body() body: MapStudentDto, @Req() req: any) {
-    const { studentId, toIds } = body;
+    const { studentId, assignments } = body;
 
     const loginUserId = req.user.userId;
+    const loginUserSpecializationId = req.user.specializationId;
 
     return this.clinicalPsychologistService.mapStudentToTherapists(
       studentId,
-      toIds,
+      assignments,
       loginUserId,
+      loginUserSpecializationId,
     );
   }
 

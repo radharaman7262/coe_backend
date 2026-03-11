@@ -28,9 +28,11 @@ export class RoleMenuMappingController {
     @Body() cachesreateRoleMenuMappingDto: CreateRoleMenuMappingDto,
     @Req() request: any,
   ) {
+    const specializationId = cachesreateRoleMenuMappingDto.roleId;
     return this.roleMenuMappingService.create(
       cachesreateRoleMenuMappingDto,
       request.user,
+      specializationId,
     );
   }
 
