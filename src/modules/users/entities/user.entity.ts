@@ -62,6 +62,9 @@ export class UserMaster extends Base {
 
   @OneToMany(() => UserSpecializationMapping, (usm) => usm.user)
   userSpecializations: UserSpecializationMapping[];
+
+  @Column({ type: 'tinyint', default: 0 })
+  isAdmin: number;
 }
 
 @Entity({ name: 'userLanguageMapping' })

@@ -354,6 +354,7 @@ export class CenterService {
         password: hashedPassword,
         createdBy: uid,
         centerId: { id: createCenterAdminDto.centerId } as any,
+        isAdmin: 1,
       });
 
       const savedUser = await queryRunner.manager.save(UserMaster, user);

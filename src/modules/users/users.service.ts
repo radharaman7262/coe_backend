@@ -8,11 +8,14 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserMaster, UserSpecializationMapping } from './entities/user.entity';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, In, Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UserTypeMaster } from '../user-type/entities/user-type.entity';
-import { RoleMaster } from '../roles/entities/role.entity';
+import {
+  RoleMaster,
+  SpecializationMaster,
+} from '../roles/entities/role.entity';
 import { CommunicationType } from 'src/utils/enums';
 import * as nodemailer from 'nodemailer';
 import { CenterMaster } from '../center/entities/center.entity';
@@ -29,9 +32,11 @@ export class UsersService {
     private readonly roleMasterRepository: Repository<RoleMaster>,
     @InjectRepository(CenterMaster)
     private readonly centerMasterRepository: Repository<CenterMaster>,
+    @InjectRepository(SpecializationMaster)
+    private readonly specializationMasterRepository: Repository<SpecializationMaster>,
   ) {}
 
-  async login(email: string, password: string) {
+  async loginB(email: string, password: string) {
     try {
       const user: any = await this.userRepository
         .createQueryBuilder('user')
@@ -76,6 +81,118 @@ export class UsersService {
         userId: user.id,
         email: user.email,
         roleId: user.role.id,
+        userTypeId: user.userType.id,
+      });
+      console.log(user);
+      return {
+        token: token,
+        Message: 'Login Successfully',
+        data: user,
+      };
+    } catch (err) {
+      if (err.status) {
+        throw err;
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async login(email: string, password: string, specializationId: string = '0') {
+    try {
+      const user: any = await this.userRepository
+        .createQueryBuilder('user')
+        .innerJoinAndSelect('user.userType', 'utm')
+        .innerJoinAndSelect('user.role', 'rm')
+        .leftJoinAndSelect('user.userSpecializations', 'usm')
+        .leftJoinAndSelect('usm.specialization', 's')
+        .where('user.email = :email', { email })
+        .getOne();
+      if (!user) {
+        throw new HttpException('User Not Found', HttpStatus.NOT_FOUND);
+      }
+
+      if (user.status !== 1 && user.status !== 3) {
+        throw new HttpException('Inactive user', HttpStatus.UNAUTHORIZED);
+      }
+      if (!user.password) {
+        throw new HttpException('Password not set', HttpStatus.UNAUTHORIZED);
+      }
+
+      const passwordStatus = await bcrypt.compare(password, user.password);
+      if (!passwordStatus) {
+        throw new HttpException('Invalid Credentials', HttpStatus.UNAUTHORIZED);
+      }
+
+      let userSpecializationId: number;
+
+      if (user.userSpecializations.length > 0) {
+        userSpecializationId = +user.userSpecializations[0].specialization.id;
+        user.userSpecializations = user.userSpecializations[0].specialization;
+      }
+
+      let askSpecialization = 0;
+
+      if (user.isAdmin == 1) {
+        askSpecialization = 1;
+
+        if (+specializationId > 0) {
+          askSpecialization = 0;
+
+          userSpecializationId = +specializationId;
+
+          const specializationData =
+            await this.specializationMasterRepository.findOne({
+              where: { id: userSpecializationId.toString() },
+            });
+
+          user.userSpecializations = specializationData;
+
+          if (userSpecializationId == 7) {
+            const roleData = await this.roleMasterRepository.findOne({
+              where: { id: '2' },
+            });
+
+            user.role = roleData;
+          }
+        } else {
+          let specializationIdData: any = [];
+
+          specializationIdData.push(7);
+          specializationIdData.push(userSpecializationId);
+
+          const specializationData =
+            await this.specializationMasterRepository.find({
+              where: { id: In(specializationIdData) },
+            });
+
+          user.userSpecializations = specializationData;
+        }
+      }
+
+      user.askSpecialization = askSpecialization;
+
+      const assignedMenus = await this.userRepository.query(
+        `SELECT rmm.roleId, rmm.menuId, mm.name menuName, mm.parentId,
+          mm.menuLink,mm.priority FROM rolemenumapping rmm
+          INNER JOIN menumaster mm ON mm.id = rmm.menuId
+          WHERE rmm.specializationId = ? ORDER BY mm.priority, rmm.menuId ASC ; `,
+        [userSpecializationId],
+      );
+      delete user.password;
+      user.assignedMenus = assignedMenus ?? [];
+      let adminData;
+      if (user?.role.id == '2') {
+        adminData = await this.centerMasterRepository.find({
+          where: { user: { id: user?.id } },
+        });
+        user.adminData = adminData;
+      }
+      const token = this.jwtService.sign({
+        userId: user.id,
+        email: user.email,
+        roleId: user.role.id,
+        specializationId:
+          user.userSpecializations.id ?? user.userSpecializations[0].id,
         userTypeId: user.userType.id,
       });
       console.log(user);
