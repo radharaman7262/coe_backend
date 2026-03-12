@@ -132,7 +132,7 @@ export class UsersService {
 
       let askSpecialization = 0;
 
-      if (user.isAdmin == 1) {
+      if (user.isAdmin == 1 || +user.role.id == 2) {
         askSpecialization = 1;
 
         if (+specializationId > 0) {
@@ -150,6 +150,12 @@ export class UsersService {
           if (userSpecializationId == 7) {
             const roleData = await this.roleMasterRepository.findOne({
               where: { id: '2' },
+            });
+
+            user.role = roleData;
+          } else {
+            const roleData = await this.roleMasterRepository.findOne({
+              where: { id: '3' },
             });
 
             user.role = roleData;
