@@ -18,7 +18,7 @@ import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 import { CreateCenterAdminDto } from './dto/create-center-admin.dto';
 import { ApiQuery } from '@nestjs/swagger';
 
-// @UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard)
 @Controller('center')
 export class CenterController {
   constructor(private readonly centerService: CenterService) {}
