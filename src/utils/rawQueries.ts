@@ -24,8 +24,8 @@ SELECT
 FROM ranked_users ru
 INNER JOIN usermaster um ON um.id = ru.id
 INNER JOIN rolemaster rm ON rm.id = um.roleId
-INNER JOIN userspecializationmapping usm ON usm.userId = um.id
-INNER JOIN specializationmaster spm ON spm.id = usm.specializationId
+LEFT JOIN userspecializationmapping usm ON usm.userId = um.id
+LEFT JOIN specializationmaster spm ON spm.id = usm.specializationId
 LEFT JOIN centermaster cm ON cm.userId = um.id
 WHERE ru.rn BETWEEN ? AND ?
 ORDER BY um.id ASC
