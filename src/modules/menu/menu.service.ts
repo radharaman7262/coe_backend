@@ -12,12 +12,15 @@ import { calculateOffset } from 'src/utils/utils';
 import { CreateMenuDto } from './dto/create-menu.dto';
 import { UpdateMenuDto } from './dto/update-menu.dto';
 import { StatusDto } from '../user-type/dto/create-user-type.dto';
+import { RoleMenuMapping } from '../role-menu-mapping/entities/role-menu-mapping.entity';
 
 @Injectable()
 export class MenuService {
   constructor(
     @InjectRepository(MenuMaster)
     private readonly menuMasterRepository: Repository<MenuMaster>,
+    @InjectRepository(RoleMenuMapping)
+    private readonly roleMenuMappingRepository: Repository<RoleMenuMapping>,
   ) {}
 
   async findAll(page: number, limit: number, search: string) {
@@ -206,6 +209,22 @@ export class MenuService {
 
       if (!menu) {
         throw new NotFoundException('Menu not found.');
+      }
+
+      if (menu.status === 1) {
+        if (status === 0 || status === 2) {
+          const mappingExists = await this.roleMenuMappingRepository.findOne({
+            where: {
+              menu: { id: Number(id) } as any,
+            },
+          });
+
+          if (mappingExists) {
+            throw new BadRequestException(
+              'Menu cannot be disabled because it is assigned to a role.',
+            );
+          }
+        }
       }
 
       if (menu.status === status) {

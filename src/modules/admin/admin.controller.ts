@@ -80,7 +80,8 @@ export class AdminController {
   @ApiBody({ type: AssignSessionDto })
   async assignSession(@Body() dto: AssignSessionDto, @Req() req: Request) {
     const uid = (req as any).user?.userId;
-    return this.adminService.assignSession(uid, dto);
+    const specializationId = (req as any).user?.specializationId;
+    return this.adminService.assignSession(uid, specializationId, dto);
   }
 
   @Get('students')

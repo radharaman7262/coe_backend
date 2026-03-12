@@ -183,7 +183,7 @@ export class AdminService {
           'u.lastName AS lastName',
           'u.email AS email',
           'u.phone AS phone',
-          'GROUP_CONCAT(DISTINCT s.name) AS specializations',
+          "GROUP_CONCAT(DISTINCT CONCAT(s.id, ':', s.name)) AS specializations",
           'COUNT(DISTINCT sb.studentId) AS assignedStudentsCount',
         ])
         .groupBy('u.id')
@@ -195,7 +195,13 @@ export class AdminService {
         email: row.email,
         phone: row.phone,
         specializations: row.specializations
-          ? row.specializations.split(',')
+          ? row.specializations.split(',').map((sp: string) => {
+              const [id, name] = sp.split(':');
+              return {
+                id: Number(id),
+                name: name,
+              };
+            })
           : [],
         assignedStudentsCount: Number(row.assignedStudentsCount),
         status: 1,
@@ -303,7 +309,16 @@ export class AdminService {
   // DONE: '1'
   // SCHEDULED: '2'
 
-  async assignSession(adminId: number, dto: AssignSessionDto) {
+  async assignSession(
+    adminId: number,
+    fromSpecializationId: number,
+    dto: AssignSessionDto,
+  ) {
+    const queryRunner = this.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
     try {
       const slot = await this.slotTimeMasterRepo.findOne({
         where: { id: String(dto.slotId) },
@@ -344,7 +359,8 @@ export class AdminService {
         );
       }
 
-      const booking = this.slotBookingRepo.create({
+      // SLOT BOOKING INSERT
+      const booking = queryRunner.manager.create(SlotBookingMaster, {
         slot: { id: dto.slotId } as any,
         user: { id: dto.userId } as any,
         student: { id: dto.studentId } as any,
@@ -354,37 +370,45 @@ export class AdminService {
         subGoal: dto.subGoal ?? null,
         status: '2',
         createdBy: { id: adminId } as any,
+        fromSpecializationId: fromSpecializationId,
+        toSpecializationId: dto.toSpecializationId,
       });
 
-      await this.slotBookingRepo.save(booking);
+      const savedBooking = await queryRunner.manager.save(booking);
 
-      // ADDING IN TRANSFER MAPPING
-      const transfer = this.transferMappingRepo.create({
-        fromUser: { id: adminId } as any, // Admin ID
-        toUser: { id: dto.userId } as any, // Psychologist ID
+      // TRANSFER MAPPING INSERT
+      const transfer = queryRunner.manager.create(TransferMapping, {
+        fromUser: { id: adminId } as any,
+        toUser: { id: dto.userId } as any,
         student: { id: dto.studentId } as any,
         createdBy: { id: adminId } as any,
-        updatedBy: { id: adminId } as any,
+        fromSpecializationId: fromSpecializationId,
+        toSpecializationId: dto.toSpecializationId,
       });
 
-      await this.transferMappingRepo.save(transfer);
+      await queryRunner.manager.save(transfer);
 
-      // console.log('ADMIN ID:', adminId);
-      // console.log('PSYCHOLOGIST ID:', dto.userId);
-      // console.log('STUDENT ID:', dto.studentId);
+      // COMMIT
+      await queryRunner.commitTransaction();
 
       return {
         message: 'Session assigned successfully',
-        bookingId: booking.id,
+        bookingId: savedBooking.id,
       };
     } catch (error: any) {
+      // ROLLBACK
+      await queryRunner.rollbackTransaction();
+
       if (error.status) throw error;
 
       console.error('Assign Session Error:', error);
+
       throw new HttpException(
         'Failed to assign session',
         HttpStatus.BAD_REQUEST,
       );
+    } finally {
+      await queryRunner.release();
     }
   }
 

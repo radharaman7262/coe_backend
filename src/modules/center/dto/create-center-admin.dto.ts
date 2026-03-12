@@ -39,10 +39,8 @@ export class CreateCenterAdminDto {
   roleId: string;
 
   @IsNotEmpty()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => SpecializationItemDto)
-  specialization: SpecializationItemDto[];
+  @IsString()
+  specializationId: string;
 
   @Transform(({ value }) => (value === '' ? undefined : value))
   @IsOptional()
@@ -77,10 +75,8 @@ export class UpdateCenterAdminDto {
   roleId: string;
 
   @IsNotEmpty()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => SpecializationItemDto)
-  specialization: SpecializationItemDto[];
+  @IsString()
+  specializationId: string;
 
   @Transform(({ value }) => (value === '' ? undefined : value))
   @IsOptional()
