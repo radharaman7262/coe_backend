@@ -279,6 +279,7 @@ export class OtController {
     return this.otService.upsertOtCognitivePerceptualSkills(dto, loginUserId);
   }
 
+  // New endpoint for OT Cognitive Skills Assessment Checklist
   @UseGuards(JwtAuthGuard)
   @Post('cognitive-skills-assessment-checklist')
   @ApiOperation({ summary: 'Upsert OT Cognitive Skills Assessment Checklist' })

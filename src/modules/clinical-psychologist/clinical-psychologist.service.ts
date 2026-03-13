@@ -994,9 +994,17 @@ export class ClinicalPsychologistService {
 
   async mapStudentToTherapists(
     studentId: number,
-    toIds: number[],
+    assignments: { toId: number; toSpecializationId: number }[],
     loginUserId: number,
+    loginUserSpecializationId: number,
   ) {
+    const specializations = assignments.map((a) => a.toSpecializationId);
+
+    if (new Set(specializations).size !== specializations.length) {
+      throw new BadRequestException(
+        'Only one therapist per specialization can be assigned',
+      );
+    }
     const queryRunner = this.dataSource.createQueryRunner();
 
     await queryRunner.connect();
@@ -1011,36 +1019,42 @@ export class ClinicalPsychologistService {
         throw new BadRequestException('Student not found');
       }
 
-      // Get all users in one query
-      const users = await this.userRepository.find({
-        where: toIds.map((id) => ({ id: String(id) })),
-      });
-
-      if (!users.length) {
-        throw new BadRequestException('No valid therapists found');
-      }
-
+      const results = [];
       const mappingsToSave: TransferMapping[] = [];
       const slotBookingsToSave: SlotBookingMaster[] = [];
-      const results = [];
 
-      for (const toUser of users) {
+      for (const assignment of assignments) {
+        const toUser = await this.userRepository.findOne({
+          where: { id: String(assignment.toId) },
+        });
+
+        if (!toUser) {
+          results.push({
+            toUserId: assignment.toId,
+            success: false,
+            message: 'Therapist not found',
+          });
+          continue;
+        }
+
         const existingMapping = await this.transferMappingRepository.findOne({
           where: {
             student: { id: studentId } as any,
             fromUser: { id: loginUserId } as any,
-            toUser: { id: Number(toUser.id) } as any,
+            toUser: { id: assignment.toId } as any,
           },
         });
 
         if (existingMapping) {
           results.push({
-            toUserId: toUser.id,
+            toUserId: assignment.toId,
             success: false,
             message: 'Mapping already exists',
           });
           continue;
         }
+
+        /* ---------------- Transfer Mapping ---------------- */
 
         const mapping = this.transferMappingRepository.create({
           student: student,
@@ -1048,9 +1062,13 @@ export class ClinicalPsychologistService {
           toUser: toUser,
           createdBy: { id: loginUserId } as any,
           status: '0',
+          fromSpecializationId: loginUserSpecializationId,
+          toSpecializationId: assignment.toSpecializationId,
         });
 
         mappingsToSave.push(mapping);
+
+        /* ---------------- Slot Booking ---------------- */
 
         const slotBooking = this.slotBookingMasterRepository.create({
           slot: null,
@@ -1061,12 +1079,14 @@ export class ClinicalPsychologistService {
           subGoal: '',
           status: '0',
           createdBy: { id: loginUserId } as any,
+          fromSpecializationId: loginUserSpecializationId,
+          toSpecializationId: assignment.toSpecializationId,
         });
 
         slotBookingsToSave.push(slotBooking);
 
         results.push({
-          toUserId: toUser.id,
+          toUserId: assignment.toId,
           success: true,
         });
       }
@@ -1083,13 +1103,13 @@ export class ClinicalPsychologistService {
 
       return {
         success: true,
-        message: 'Student mapped to therapists successfully',
+        message: 'Student mapped successfully',
         data: results,
       };
     } catch (error: any) {
       await queryRunner.rollbackTransaction();
 
-      console.error('mapStudentToTherapists Error:', error);
+      console.error('Mapping Error:', error);
 
       throw new InternalServerErrorException(
         error?.message || 'Failed to map student',
