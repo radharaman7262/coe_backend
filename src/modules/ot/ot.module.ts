@@ -17,6 +17,7 @@ import { OtFineMotorSkills } from './entities/ot-fine-motor-skills.entity';
 import { OtGraspDevelopment } from './entities/ot-grasp-development.entity';
 import { OtInHandManipulation } from './entities/ot-in-hand-manipulation.entity';
 import { OtCoordination } from './entities/ot-coordination.entity';
+import { UserSpecializationMapping } from '../users/entities/user.entity';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { OtCoordination } from './entities/ot-coordination.entity';
       OtGraspDevelopment,
       OtInHandManipulation,
       OtCoordination,
+      UserSpecializationMapping,
     ]),
   ],
   controllers: [OtController],

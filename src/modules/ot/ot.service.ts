@@ -25,10 +25,17 @@ import { UpsertOtBalanceDto } from './dto/upsert-ot-balance.dto';
 import { OtBalance } from './entities/ot-balance.entity';
 import { OtSpeedAgility } from './entities/ot-speed-agility.entity';
 import { UpsertOtSpeedAgilityDto } from './dto/upsert-ot-speed-agility.dto';
-import { TransferMapping } from '../slots/entities/slot.entity';
+import {
+  SlotBookingMaster,
+  SlotTimeMaster,
+  TransferMapping,
+} from '../slots/entities/slot.entity';
 import { Student } from '../students/entities/student.entity';
 import { Goals } from '../clinical-psychologist/entities/goals.entity';
-import { UserMaster } from '../users/entities/user.entity';
+import {
+  UserMaster,
+  UserSpecializationMapping,
+} from '../users/entities/user.entity';
 import { OtEndurance } from './entities/ot-endurance.entity';
 import { UpsertOtEnduranceDto } from './dto/upsert-ot-endurance.dto';
 import { OtReflexes } from './entities/ot-reflexes.entity';
@@ -76,6 +83,8 @@ export class OtService {
     private readonly otInHandManipulationRepository: Repository<OtInHandManipulation>,
     @InjectRepository(OtCoordination)
     private readonly otCoordinationRepository: Repository<OtCoordination>,
+    @InjectRepository(UserSpecializationMapping)
+    private readonly userSpecializationMappingRepository: Repository<UserSpecializationMapping>,
   ) {}
 
   protected async baseUpsert(
@@ -246,6 +255,109 @@ export class OtService {
         assignedStudents: result?.assignedStudentCount || 0,
         goalNotSet: result?.noGoalSetCount || 0,
         assessmentPending: result?.assessmentPendingCount || 0,
+      };
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.NOT_FOUND);
+    }
+  }
+
+  async getOtStudents(userId: number) {
+    try {
+      const getStudents = await this.transferMappingRepository
+        .createQueryBuilder('tm')
+        .innerJoin(
+          UserSpecializationMapping,
+          'usm',
+          'usm.specializationId = tm.toSpecializationId AND usm.userId = tm.toId',
+        )
+        .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
+        .leftJoin(
+          OtChiefComplaintsObservations,
+          'ot',
+          'tm.toId = ot.updatedBy AND tm.studentId = ot.studentId',
+        )
+        .select(
+          'sm.id, sm.name, sm.gender, sm.gradeId, (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus',
+        )
+        .where('usm.specializationId = 2 AND usm.userId = ' + userId)
+        .getRawMany();
+
+      return getStudents;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.NOT_FOUND);
+    }
+  }
+
+  async getOtStudentsList(
+    userId: number,
+    page: number,
+    limit: number,
+    search: any,
+    status: string,
+  ) {
+    try {
+      const offset = (page - 1) * limit;
+
+      let query = this.transferMappingRepository
+        .createQueryBuilder('tm')
+        .innerJoin(
+          UserSpecializationMapping,
+          'usm',
+          'usm.specializationId = tm.toSpecializationId AND usm.userId = tm.toId',
+        )
+        .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
+        .leftJoin(
+          OtChiefComplaintsObservations,
+          'ot',
+          'tm.toId = ot.updatedBy AND tm.studentId = ot.studentId',
+        )
+        .leftJoin(
+          UserMaster,
+          'um',
+          'tm.fromId = um.id AND tm.fromSpecializationId = 1',
+        )
+        .leftJoin(
+          SlotBookingMaster,
+          'sbm',
+          'sbm.userId = usm.userId AND sbm.studentId = sm.id AND sbm.toSpecializationId = tm.toSpecializationId',
+        )
+        .leftJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
+        .select(
+          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, concat(um.firstName," ",um.lastName) AS psychologist , (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus, ifnull(sbm.bookingDate,"-") bookingDate, (case when sbm.id IS NULL then "Pending" ELSE "Scheduled" end) sessionStatus, stm.startTime, stm.endTime',
+        )
+        .where('usm.specializationId = 2 AND usm.userId = 84');
+
+      if (search) {
+        query.andWhere(
+          '(sm.id like "%' + search + '%" or sm.name like "%' + search + '%")',
+        );
+      }
+
+      if (status) {
+        if (status == 'Pending') {
+          query.andWhere('sbm.id IS NULL');
+        } else {
+          query.andWhere('sbm.id IS not NULL');
+        }
+      }
+
+      const total = await query.getCount();
+
+      const getStudents = await query.offset(offset).limit(limit).getRawMany();
+
+      return {
+        page,
+        limit,
+        total,
+        data: getStudents,
       };
     } catch (err) {
       if (err.status) throw err;
