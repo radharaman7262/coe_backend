@@ -28,6 +28,11 @@ import { UpsertOtFineMotorSkillsDto } from './dto/upsert-ot-fine-motor-skills.dt
 import { UpsertOtGraspDevelopmentDto } from './dto/upsert-ot-grasp-development.dto';
 import { UpsertOtInHandManipulationDto } from './dto/upsert-ot-in-hand-manipulation.dto';
 import { UpsertOtCoordinationDto } from './dto/upsert-ot-coordination.dto';
+import { UpsertOtNonEquilibriumTestsDto } from './dto/upsert-ot-non-equilibrium-tests.dto';
+import { UpsertOtEquilibriumTestsDto } from './dto/upsert-ot-equilibrium-tests.dto';
+import { UpsertOtSensoryProcessingDto } from './dto/upsert-ot-sensory-processing.dto';
+import { UpsertOtCognitivePerceptualSkillsDto } from './dto/upsert-ot-cognitive-perceptual-skills.dto';
+import { UpsertOtCognitiveSkillsAssessmentChecklistDto } from './dto/upsert-ot-cognitive-skills-assessment-checklist.dto';
 
 @Controller('ot')
 export class OtController {
@@ -216,6 +221,80 @@ export class OtController {
     const loginUserId = req.user.userId;
 
     return this.otService.upsertOtCoordination(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post(' non-equilibrium-tests')
+  @ApiOperation({ summary: 'Upsert OT Non Equilibrium Tests' })
+  @ApiBody({ type: UpsertOtNonEquilibriumTestsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtNonEquilibriumTests(
+    @Body() dto: UpsertOtNonEquilibriumTestsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtNonEquilibriumTests(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('equilibrium-tests')
+  @ApiOperation({ summary: 'Upsert OT Equilibrium Tests' })
+  @ApiBody({ type: UpsertOtEquilibriumTestsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtEquilibriumTests(
+    @Body() dto: UpsertOtEquilibriumTestsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtEquilibriumTests(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('sensory-processing')
+  @ApiOperation({ summary: 'Upsert OT Sensory Processing' })
+  @ApiBody({ type: UpsertOtSensoryProcessingDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtSensoryProcessing(
+    @Body() dto: UpsertOtSensoryProcessingDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtSensoryProcessing(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('ot-cognitive-perceptual-skills')
+  @ApiOperation({ summary: 'Upsert OT Cognitive & Perceptual Skills' })
+  @ApiBody({ type: UpsertOtCognitivePerceptualSkillsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtCognitivePerceptualSkills(
+    @Body() dto: UpsertOtCognitivePerceptualSkillsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtCognitivePerceptualSkills(dto, loginUserId);
+  }
+
+  // New endpoint for OT Cognitive Skills Assessment Checklist
+  @UseGuards(JwtAuthGuard)
+  @Post('cognitive-skills-assessment-checklist')
+  @ApiOperation({ summary: 'Upsert OT Cognitive Skills Assessment Checklist' })
+  @ApiBody({ type: UpsertOtCognitiveSkillsAssessmentChecklistDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtCognitiveSkillsAssessmentChecklist(
+    @Body() dto: UpsertOtCognitiveSkillsAssessmentChecklistDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtCognitiveSkillsAssessmentChecklist(
+      dto,
+      loginUserId,
+    );
   }
 
   constructor(private readonly otService: OtService) {}
