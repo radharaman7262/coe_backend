@@ -113,8 +113,13 @@ export class AdminController {
   @Get('dashboard/admin/staff')
   @ApiQuery({ name: 'page', required: false })
   @ApiQuery({ name: 'limit', required: false })
-  async getStaffList(@Query('page') page = 1, @Query('limit') limit = 10) {
-    return this.adminService.getStaffList(Number(page), Number(limit));
+  async getStaffList(
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+    @Req() req: Request,
+  ) {
+    const adminId = (req as any).user?.userId;
+    return this.adminService.getStaffList(Number(page), Number(limit), adminId);
   }
 
   @Get('dashboard/admin/session')
