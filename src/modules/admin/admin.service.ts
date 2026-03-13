@@ -531,13 +531,13 @@ export class AdminService {
       port: 587,
       secure: false,
       auth: {
-        user: process.env.MAIL_USER,
-        pass: process.env.MAIL_PASS,
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASSWORD,
       },
     });
 
     await transporter.sendMail({
-      from: `"Admin" <${process.env.MAIL_USER}>`,
+      from: `"Admin" <${process.env.EMAIL_USER}>`,
       to: email,
       subject: 'Your Staff Account Credentials',
       html: `
@@ -641,7 +641,7 @@ export class AdminService {
     }
   }
 
-  async getStaffList(page: number, limit: number) {
+  async getStaffList(page: number, limit: number, adminId) {
     try {
       const skip = (page - 1) * limit;
 
@@ -654,21 +654,28 @@ export class AdminService {
           'spec',
           'spec.id = usm.specializationId',
         )
+        .leftJoin('educatormaster', 'edu', 'edu.userId = u.id')
+        .leftJoin('userlanguagemapping', 'ulm', 'ulm.userId = u.id')
+        .leftJoin('languagemaster', 'lm', 'lm.id = ulm.languageId')
         .leftJoin('slotbookingmaster', 'sb', 'sb.userId = u.id')
         .where('u.roleId NOT IN (:...excludedRoles)', {
-          excludedRoles: [1],
+          excludedRoles: [1, 2],
         })
-        .andWhere('u.status IN (0,1)');
+        .andWhere('u.status IN (0,1)')
+        .andWhere('edu.createdBy = :adminId', { adminId });
 
       qb.select([
         'u.id AS id',
-        'u.firstName AS firstName',
-        'u.lastName AS lastName',
+        'edu.name AS name',
+        'edu.gender AS gender',
+        'edu.totalYearExperience AS totalYearExperience',
+        "GROUP_CONCAT(DISTINCT CONCAT(lm.id, ':', lm.name)) AS languages",
         'u.email AS email',
         'u.phone AS phone',
         'u.status AS status',
         'r.name AS roleName',
-        'GROUP_CONCAT(DISTINCT spec.name) AS specializations',
+        'spec.id AS specializationId',
+        'spec.name AS specializationName',
         'COUNT(DISTINCT sb.studentId) AS assignedStudents',
       ])
         .groupBy('u.id')
@@ -681,7 +688,7 @@ export class AdminService {
       const total = await this.userRepository
         .createQueryBuilder('u')
         .where('u.roleId NOT IN (:...excludedRoles)', {
-          excludedRoles: [1],
+          excludedRoles: [1, 2],
         })
         .andWhere('u.status IN (0,1)')
         .getCount();
@@ -692,10 +699,29 @@ export class AdminService {
         limit,
         data: data.map((row) => ({
           id: row.id,
-          name: `${row.firstName} ${row.lastName}`,
+          name: `${row.name}`,
           email: row.email,
           role: row.roleName,
-          specialist: row.specializations ? row.specializations.split(',') : [],
+          gender: row.gender,
+          totalYearOfExperience: row.totalYearExperience,
+          specialist: row.specializationId
+            ? [
+                {
+                  specializationId: Number(row.specializationId),
+                  specialization: row.specializationName,
+                },
+              ]
+            : [],
+
+          languages: row.languages
+            ? row.languages.split(',').map((lg: string) => {
+                const [id, name] = lg.split(':');
+                return {
+                  languageId: Number(id),
+                  language: name,
+                };
+              })
+            : [],
           phone: row.phone,
           assignedStudents: Number(row.assignedStudents),
           status: row.status,

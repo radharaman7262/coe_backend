@@ -291,13 +291,13 @@ export class CenterService {
       port: 587,
       secure: false,
       auth: {
-        user: process.env.MAIL_USER,
-        pass: process.env.MAIL_PASS,
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASSWORD,
       },
     });
 
     await transporter.sendMail({
-      from: `"Admin" <${process.env.MAIL_USER}>`,
+      from: `"Admin" <${process.env.EMAIL_USER}>`,
       to: email,
       subject: 'Your Admin Account Credentials',
       html: `

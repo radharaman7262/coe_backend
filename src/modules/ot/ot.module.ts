@@ -18,6 +18,11 @@ import { OtGraspDevelopment } from './entities/ot-grasp-development.entity';
 import { OtInHandManipulation } from './entities/ot-in-hand-manipulation.entity';
 import { OtCoordination } from './entities/ot-coordination.entity';
 import { UserSpecializationMapping } from '../users/entities/user.entity';
+import { OtNonEquilibriumTests } from './entities/ot-non-equilibrium-tests.entity';
+import { OtEquilibriumTests } from './entities/ot-equilibrium-tests.entity';
+import { OtSensoryProcessing } from './entities/ot-sensory-processing.entity';
+import { OtCognitivePerceptualSkills } from './entities/ot-cognitive-perceptual-skills.entity';
+import { OtCognitiveSkillsAssessmentChecklist } from './entities/ot-cognitive-skills-assessment-checklist.entity';
 
 @Module({
   imports: [
@@ -38,6 +43,11 @@ import { UserSpecializationMapping } from '../users/entities/user.entity';
       OtInHandManipulation,
       OtCoordination,
       UserSpecializationMapping,
+      OtNonEquilibriumTests,
+      OtEquilibriumTests,
+      OtSensoryProcessing,
+      OtCognitivePerceptualSkills,
+      OtCognitiveSkillsAssessmentChecklist,
     ]),
   ],
   controllers: [OtController],
