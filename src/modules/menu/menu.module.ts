@@ -7,10 +7,11 @@ import { AccessControlModule } from '../auth/access-control/access-control.modul
 import { AuthService } from '../auth/access-control/AuthServiceAuthGuard';
 import { JwtDatabaseAuthGuard } from '../auth/access-control/JwtDatabaseAuthGuard';
 import { UserMaster } from '../users/entities/user.entity';
+import { RoleMenuMapping } from '../role-menu-mapping/entities/role-menu-mapping.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([MenuMaster, UserMaster]),
+    TypeOrmModule.forFeature([MenuMaster, UserMaster, RoleMenuMapping]),
     AccessControlModule,
   ],
   controllers: [MenuController],

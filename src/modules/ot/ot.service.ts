@@ -1,0 +1,329 @@
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
+import { CreateOtDto } from './dto/create-ot.dto';
+import { UpdateOtDto } from './dto/update-ot.dto';
+import { Repository } from 'typeorm';
+import { OtChiefComplaintsObservations } from './entities/ot-chief-complaints-observations.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { UpsertOtChiefComplaintsObservationsDto } from './dto/upsert-ot-chief-complaints-observations.dto';
+import { OtChiefComplaintDetailAnalysis } from './entities/ot-chief-complaint-detail-analysis.entity';
+import { UpsertOtChiefComplaintDetailAnalysisDto } from './dto/upsert-ot-chief-complaint-detail-analysis.dto';
+import { OtGrossMotorSkills } from './entities/ot-gross-motor-skills.entity';
+import { UpsertOtGrossMotorSkillsDto } from './dto/upsert-ot-gross-motor-skills.dto';
+import { OtMuscleTone } from './entities/ot-muscle-tone.entity';
+import { UpsertOtMuscleToneDto } from './dto/upsert-ot-muscle-tone.dto';
+import { OtMuscleStrength } from './entities/ot-muscle-strength.entity';
+import { UpsertOtMuscleStrengthDto } from './dto/upsert-ot-muscle-strength.dto';
+import { OtRom } from './entities/ot-rom.entity';
+import { UpsertOtRomDto } from './dto/upsert-ot-rom.dto';
+import { UpsertOtBalanceDto } from './dto/upsert-ot-balance.dto';
+import { OtBalance } from './entities/ot-balance.entity';
+import { OtSpeedAgility } from './entities/ot-speed-agility.entity';
+import { UpsertOtSpeedAgilityDto } from './dto/upsert-ot-speed-agility.dto';
+import { TransferMapping } from '../slots/entities/slot.entity';
+import { Student } from '../students/entities/student.entity';
+import { Goals } from '../clinical-psychologist/entities/goals.entity';
+import { UserMaster } from '../users/entities/user.entity';
+import { OtEndurance } from './entities/ot-endurance.entity';
+import { UpsertOtEnduranceDto } from './dto/upsert-ot-endurance.dto';
+import { OtReflexes } from './entities/ot-reflexes.entity';
+import { UpsertOtReflexesDto } from './dto/upsert-ot-reflexes.dto';
+import { OtFineMotorSkills } from './entities/ot-fine-motor-skills.entity';
+import { UpsertOtFineMotorSkillsDto } from './dto/upsert-ot-fine-motor-skills.dto';
+import { OtGraspDevelopment } from './entities/ot-grasp-development.entity';
+import { UpsertOtGraspDevelopmentDto } from './dto/upsert-ot-grasp-development.dto';
+import { OtInHandManipulation } from './entities/ot-in-hand-manipulation.entity';
+import { UpsertOtInHandManipulationDto } from './dto/upsert-ot-in-hand-manipulation.dto';
+import { UpsertOtCoordinationDto } from './dto/upsert-ot-coordination.dto';
+import { OtCoordination } from './entities/ot-coordination.entity';
+import { OtNonEquilibriumTests } from './entities/ot-non-equilibrium-tests.entity';
+import { UpsertOtNonEquilibriumTestsDto } from './dto/upsert-ot-non-equilibrium-tests.dto';
+import { OtEquilibriumTests } from './entities/ot-equilibrium-tests.entity';
+import { UpsertOtEquilibriumTestsDto } from './dto/upsert-ot-equilibrium-tests.dto';
+import { UpsertOtSensoryProcessingDto } from './dto/upsert-ot-sensory-processing.dto';
+import { OtSensoryProcessing } from './entities/ot-sensory-processing.entity';
+import { OtCognitivePerceptualSkills } from './entities/ot-cognitive-perceptual-skills.entity';
+import { UpsertOtCognitivePerceptualSkillsDto } from './dto/upsert-ot-cognitive-perceptual-skills.dto';
+import { OtCognitiveSkillsAssessmentChecklist } from './entities/ot-cognitive-skills-assessment-checklist.entity';
+import { UpsertOtCognitiveSkillsAssessmentChecklistDto } from './dto/upsert-ot-cognitive-skills-assessment-checklist.dto';
+
+@Injectable()
+export class OtService {
+  constructor(
+    @InjectRepository(OtChiefComplaintsObservations)
+    private readonly otChiefComplaintsObservationsRepository: Repository<OtChiefComplaintsObservations>,
+    @InjectRepository(OtChiefComplaintDetailAnalysis)
+    private readonly otChiefComplaintDetailAnalysisRepository: Repository<OtChiefComplaintDetailAnalysis>,
+    @InjectRepository(OtGrossMotorSkills)
+    private readonly otGrossMotorSkillsRepository: Repository<OtGrossMotorSkills>,
+    @InjectRepository(OtMuscleTone)
+    private readonly otMuscleToneRepository: Repository<OtMuscleTone>,
+
+    @InjectRepository(OtMuscleStrength)
+    private readonly otMuscleStrengthRepository: Repository<OtMuscleStrength>,
+    @InjectRepository(OtRom)
+    private readonly otRomRepository: Repository<OtRom>,
+    @InjectRepository(OtBalance)
+    private readonly otBalanceRepository: Repository<OtBalance>,
+    @InjectRepository(OtSpeedAgility)
+    private readonly otSpeedAgilityRepository: Repository<OtSpeedAgility>,
+    @InjectRepository(TransferMapping)
+    private readonly transferMappingRepository: Repository<TransferMapping>,
+    @InjectRepository(OtEndurance)
+    private readonly otEnduranceRepository: Repository<OtEndurance>,
+    @InjectRepository(OtReflexes)
+    private readonly otReflexesRepository: Repository<OtReflexes>,
+    @InjectRepository(OtFineMotorSkills)
+    private readonly otFineMotorSkillsRepository: Repository<OtFineMotorSkills>,
+    @InjectRepository(OtGraspDevelopment)
+    private readonly otGraspDevelopmentRepository: Repository<OtGraspDevelopment>,
+    @InjectRepository(OtInHandManipulation)
+    private readonly otInHandManipulationRepository: Repository<OtInHandManipulation>,
+    @InjectRepository(OtCoordination)
+    private readonly otCoordinationRepository: Repository<OtCoordination>,
+    @InjectRepository(OtNonEquilibriumTests)
+    private readonly otNonEquilibriumTestsRepository: Repository<OtNonEquilibriumTests>,
+    @InjectRepository(OtEquilibriumTests)
+    private readonly otEquilibriumTestsRepository: Repository<OtEquilibriumTests>,
+    @InjectRepository(OtSensoryProcessing)
+    private readonly otSensoryProcessingRepository: Repository<OtSensoryProcessing>,
+    @InjectRepository(OtCognitivePerceptualSkills)
+    private readonly otCognitivePerceptualSkillsRepository: Repository<OtCognitivePerceptualSkills>,
+    @InjectRepository(OtCognitiveSkillsAssessmentChecklist)
+    private otCognitiveSkillsAssessmentChecklistRepository: Repository<OtCognitiveSkillsAssessmentChecklist>,
+  ) {}
+
+  protected async baseUpsert(
+    repository: Repository<any>,
+    dto: any,
+    loginUserId: number,
+  ) {
+    try {
+      if (!dto?.studentId) {
+        throw new BadRequestException('studentId is required');
+      }
+
+      let record = await repository.findOne({
+        where: {
+          studentId: dto.studentId,
+          createdBy: loginUserId,
+        },
+      });
+
+      let operation: 'CREATED' | 'UPDATED';
+
+      // UPDATE
+      if (record) {
+        Object.assign(record, dto);
+        record.updatedBy = loginUserId;
+
+        record = await repository.save(record);
+        operation = 'UPDATED';
+      } else {
+        // CREATE
+        record = repository.create({
+          ...dto,
+          createdBy: loginUserId,
+          updatedBy: loginUserId,
+          status: 1,
+        });
+
+        record = await repository.save(record);
+        operation = 'CREATED';
+      }
+
+      return {
+        operation,
+        data: record,
+      };
+    } catch (error) {
+      console.error('BaseUpsert Error:', error);
+      throw new InternalServerErrorException(
+        error?.message || 'Internal Server Error',
+      );
+    }
+  }
+
+  async upsertOtChiefComplaintsObservations(
+    dto: UpsertOtChiefComplaintsObservationsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otChiefComplaintsObservationsRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertOtChiefComplaintDetailAnalysis(
+    dto: UpsertOtChiefComplaintDetailAnalysisDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otChiefComplaintDetailAnalysisRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertOtGrossMotorSkills(
+    dto: UpsertOtGrossMotorSkillsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otGrossMotorSkillsRepository, dto, loginUserId);
+  }
+
+  async upsertOtMuscleTone(dto: UpsertOtMuscleToneDto, loginUserId: number) {
+    return this.baseUpsert(this.otMuscleToneRepository, dto, loginUserId);
+  }
+
+  async upsertOtMuscleStrength(
+    dto: UpsertOtMuscleStrengthDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otMuscleStrengthRepository, dto, loginUserId);
+  }
+
+  async upsertOtRom(dto: UpsertOtRomDto, loginUserId: number) {
+    return this.baseUpsert(this.otRomRepository, dto, loginUserId);
+  }
+  async upsertOtBalance(dto: UpsertOtBalanceDto, loginUserId: number) {
+    return this.baseUpsert(this.otBalanceRepository, dto, loginUserId);
+  }
+
+  async upsertOtSpeedAgility(
+    dto: UpsertOtSpeedAgilityDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otSpeedAgilityRepository, dto, loginUserId);
+  }
+
+  async upsertOtEndurance(dto: UpsertOtEnduranceDto, loginUserId: number) {
+    return this.baseUpsert(this.otEnduranceRepository, dto, loginUserId);
+  }
+
+  async upsertOtReflexes(dto: UpsertOtReflexesDto, loginUserId: number) {
+    return this.baseUpsert(this.otReflexesRepository, dto, loginUserId);
+  }
+
+  async upsertOtFineMotorSkills(
+    dto: UpsertOtFineMotorSkillsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otFineMotorSkillsRepository, dto, loginUserId);
+  }
+
+  async upsertOtGraspDevelopment(
+    dto: UpsertOtGraspDevelopmentDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otGraspDevelopmentRepository, dto, loginUserId);
+  }
+
+  async upsertOtInHandManipulation(
+    dto: UpsertOtInHandManipulationDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otInHandManipulationRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertOtCoordination(
+    dto: UpsertOtCoordinationDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otCoordinationRepository, dto, loginUserId);
+  }
+
+  async upsertOtNonEquilibriumTests(
+    dto: UpsertOtNonEquilibriumTestsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otNonEquilibriumTestsRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertOtEquilibriumTests(
+    dto: UpsertOtEquilibriumTestsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otEquilibriumTestsRepository, dto, loginUserId);
+  }
+
+  async upsertOtSensoryProcessing(
+    dto: UpsertOtSensoryProcessingDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otSensoryProcessingRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertOtCognitivePerceptualSkills(
+    dto: UpsertOtCognitivePerceptualSkillsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otCognitivePerceptualSkillsRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertOtCognitiveSkillsAssessmentChecklist(
+    dto: UpsertOtCognitiveSkillsAssessmentChecklistDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otCognitiveSkillsAssessmentChecklistRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async dashboardStats(userId: number) {
+    try {
+      const result = await this.transferMappingRepository
+        .createQueryBuilder('tm')
+        .innerJoin(UserMaster, 'um', 'um.id=tm.toId AND um.roleId=4') //4 role id for therapist
+        .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
+        .leftJoin(Goals, 'gm', 'gm.studentId = sm.id')
+        .select([
+          'COUNT(DISTINCT tm.studentId) AS assignedStudentCount',
+          `COUNT(DISTINCT CASE 
+            WHEN gm.studentId IS NULL THEN sm.id 
+        END) AS noGoalSetCount`,
+          `COUNT(DISTINCT CASE 
+            WHEN tm.finalSubmit = '0' THEN tm.studentId 
+        END) AS assessmentPendingCount`,
+        ])
+        .where('tm.toId = :userId', { userId })
+        .getRawOne();
+
+      return {
+        assignedStudents: result?.assignedStudentCount || 0,
+        goalNotSet: result?.noGoalSetCount || 0,
+        assessmentPending: result?.assessmentPendingCount || 0,
+      };
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.NOT_FOUND);
+    }
+  }
+}

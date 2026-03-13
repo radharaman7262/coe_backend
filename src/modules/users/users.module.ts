@@ -9,7 +9,10 @@ import { JwtModule } from '@nestjs/jwt';
 import { AccessControlModule } from '../auth/access-control/access-control.module';
 import { JwtStrategy } from '../auth/access-control/jwt.strategy';
 import { UserTypeMaster } from '../user-type/entities/user-type.entity';
-import { RoleMaster } from '../roles/entities/role.entity';
+import {
+  RoleMaster,
+  SpecializationMaster,
+} from '../roles/entities/role.entity';
 
 import { AuthService } from '../auth/access-control/AuthServiceAuthGuard';
 import { JwtDatabaseAuthGuard } from '../auth/access-control/JwtDatabaseAuthGuard';
@@ -23,6 +26,7 @@ import { CenterMaster } from '../center/entities/center.entity';
       UserTypeMaster,
       RoleMaster,
       CenterMaster,
+      SpecializationMaster,
     ]),
     PassportModule,
     ConfigModule.forRoot(),

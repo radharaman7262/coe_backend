@@ -1,7 +1,10 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { CreateRoleMenuMappingDto } from './dto/create-role-menu-mapping.dto';
 import { UpdateRoleMenuMappingDto } from './dto/update-role-menu-mapping.dto';
-import { RoleMaster } from '../roles/entities/role.entity';
+import {
+  RoleMaster,
+  SpecializationMaster,
+} from '../roles/entities/role.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Not, Repository } from 'typeorm';
 import { MenuMaster } from '../menu/entities/menu.entity';
@@ -18,23 +21,34 @@ export class RoleMenuMappingService {
 
     @InjectRepository(RoleMenuMapping)
     private readonly roleMenuMappingRepository: Repository<RoleMenuMapping>,
+
+    @InjectRepository(SpecializationMaster)
+    private readonly specializationMasterRepository: Repository<SpecializationMaster>,
   ) {}
 
-  async create(createRoleMenuMappingDto: CreateRoleMenuMappingDto, user: any) {
+  async create(
+    createRoleMenuMappingDto: CreateRoleMenuMappingDto,
+    user: any,
+    specializationId,
+  ) {
     try {
-      const { roleId, menuId } = createRoleMenuMappingDto;
+      const { menuId } = createRoleMenuMappingDto;
 
       // Validate role
-      const existingRole = await this.roleMasterRepository.findOne({
-        where: { id: roleId },
-      });
-      if (!existingRole) {
-        throw new HttpException('No Role Found', HttpStatus.NOT_FOUND);
+      const existingSpecialization =
+        await this.specializationMasterRepository.findOne({
+          where: { id: specializationId, status: 1 },
+        });
+      if (!existingSpecialization) {
+        throw new HttpException(
+          'No Specialization Found',
+          HttpStatus.NOT_FOUND,
+        );
       }
 
       // Validate menu
       const menu = await this.menuMasterRepository.findOne({
-        where: { id: menuId },
+        where: { id: menuId, status: 1 },
       });
       if (!menu) {
         throw new HttpException('Menu not found', HttpStatus.NOT_FOUND);
@@ -42,7 +56,10 @@ export class RoleMenuMappingService {
 
       // Check for duplicate mapping
       const existingMapping = await this.roleMenuMappingRepository.findOne({
-        where: { roleId: Number(roleId), menuId: Number(menuId) },
+        where: {
+          specializationId: Number(specializationId),
+          menuId: Number(menuId),
+        },
       });
       console.log(existingMapping);
       if (existingMapping) {
@@ -52,14 +69,14 @@ export class RoleMenuMappingService {
 
       // Create new mapping
       const newMapping = this.roleMenuMappingRepository.create({
-        role: { id: roleId } as RoleMaster,
+        specialization: { id: specializationId } as SpecializationMaster,
         menu: { id: menuId } as MenuMaster,
         createdBy: user.id,
       });
 
       await this.roleMenuMappingRepository.save(newMapping);
       return 'Mapped Successfully';
-    } catch (err) {
+    } catch (err: any) {
       if (err.status) throw err;
       throw new HttpException(
         err.message || 'Something went wrong',
@@ -69,7 +86,7 @@ export class RoleMenuMappingService {
   }
 
   async findAll(page: number = 1, limit: number = 10) {
-    const allRoles = await this.roleMasterRepository.find();
+    const allSpecialization = await this.specializationMasterRepository.find();
     const allMenus = await this.menuMasterRepository
       .createQueryBuilder('menu')
       .leftJoinAndSelect('menu.parent', 'parent')
@@ -81,24 +98,24 @@ export class RoleMenuMappingService {
     // Group mappings by roleId
     const mappingMap = new Map<number, Set<number>>();
     mappings.forEach((m) => {
-      if (!mappingMap.has(m.roleId)) {
-        mappingMap.set(m.roleId, new Set());
+      if (!mappingMap.has(m.specializationId)) {
+        mappingMap.set(m.specializationId, new Set());
       }
-      mappingMap.get(m.roleId).add(m.menuId);
+      mappingMap.get(m.specializationId).add(m.menuId);
     });
 
     // Build the role list
-    const roleList = allRoles.map((role: any) => {
+    const roleList = allSpecialization.map((specialization: any) => {
       const mappedMenus = allMenus
-        .filter((menu: any) => mappingMap.get(role.id)?.has(menu.id))
+        .filter((menu: any) => mappingMap.get(specialization.id)?.has(menu.id))
         .map((menu) => ({
           menuId: menu.id.toString(),
           menuName: menu.name,
         }));
 
       return {
-        roleId: role.id.toString(),
-        roleName: role.name,
+        roleId: specialization.id.toString(),
+        roleName: specialization.name,
         permissions: mappedMenus.length ? mappedMenus : [],
       };
     });

@@ -3,7 +3,7 @@ import { UserMaster } from 'src/modules/users/entities/user.entity';
 import { Base } from 'src/modules/base';
 import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
 
-@Entity({ name: 'userTypeMaster' })
+@Entity({ name: 'usertypemaster' })
 export class UserTypeMaster extends Base {
   @Column({ type: 'varchar' })
   name: string;

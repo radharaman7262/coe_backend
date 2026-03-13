@@ -219,15 +219,16 @@ export class ClinicalPsychologistService {
     }
   }
 
-  async formList(userId: number, studentId: string, roleId: number) {
+  async formList(userId: number, studentId: string, specializationId: number) {
     try {
       const forms = await this.formMasterRepository.find({
         where: {
-          role: { id: roleId.toString() },
+          specialization: { id: specializationId.toString() },
           priority: MoreThan(0),
         },
         //  relations: ['role'],
       });
+
       const formTransformData = this.groupFormsList(forms);
 
       const result = await this.calculateFormPercentages(
@@ -982,16 +983,28 @@ export class ClinicalPsychologistService {
           },
         },
       ];
-    } catch (error) {
-      console.log('exception occure');
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.NOT_FOUND);
     }
   }
 
   async mapStudentToTherapists(
     studentId: number,
-    toIds: number[],
+    assignments: { toId: number; toSpecializationId: number }[],
     loginUserId: number,
+    loginUserSpecializationId: number,
   ) {
+    const specializations = assignments.map((a) => a.toSpecializationId);
+
+    if (new Set(specializations).size !== specializations.length) {
+      throw new BadRequestException(
+        'Only one therapist per specialization can be assigned',
+      );
+    }
     const queryRunner = this.dataSource.createQueryRunner();
 
     await queryRunner.connect();
@@ -1006,36 +1019,42 @@ export class ClinicalPsychologistService {
         throw new BadRequestException('Student not found');
       }
 
-      // Get all users in one query
-      const users = await this.userRepository.find({
-        where: toIds.map((id) => ({ id: String(id) })),
-      });
-
-      if (!users.length) {
-        throw new BadRequestException('No valid therapists found');
-      }
-
+      const results = [];
       const mappingsToSave: TransferMapping[] = [];
       const slotBookingsToSave: SlotBookingMaster[] = [];
-      const results = [];
 
-      for (const toUser of users) {
+      for (const assignment of assignments) {
+        const toUser = await this.userRepository.findOne({
+          where: { id: String(assignment.toId) },
+        });
+
+        if (!toUser) {
+          results.push({
+            toUserId: assignment.toId,
+            success: false,
+            message: 'Therapist not found',
+          });
+          continue;
+        }
+
         const existingMapping = await this.transferMappingRepository.findOne({
           where: {
             student: { id: studentId } as any,
             fromUser: { id: loginUserId } as any,
-            toUser: { id: Number(toUser.id) } as any,
+            toUser: { id: assignment.toId } as any,
           },
         });
 
         if (existingMapping) {
           results.push({
-            toUserId: toUser.id,
+            toUserId: assignment.toId,
             success: false,
             message: 'Mapping already exists',
           });
           continue;
         }
+
+        /* ---------------- Transfer Mapping ---------------- */
 
         const mapping = this.transferMappingRepository.create({
           student: student,
@@ -1043,9 +1062,13 @@ export class ClinicalPsychologistService {
           toUser: toUser,
           createdBy: { id: loginUserId } as any,
           status: '0',
+          fromSpecializationId: loginUserSpecializationId,
+          toSpecializationId: assignment.toSpecializationId,
         });
 
         mappingsToSave.push(mapping);
+
+        /* ---------------- Slot Booking ---------------- */
 
         const slotBooking = this.slotBookingMasterRepository.create({
           slot: null,
@@ -1056,12 +1079,14 @@ export class ClinicalPsychologistService {
           subGoal: '',
           status: '0',
           createdBy: { id: loginUserId } as any,
+          fromSpecializationId: loginUserSpecializationId,
+          toSpecializationId: assignment.toSpecializationId,
         });
 
         slotBookingsToSave.push(slotBooking);
 
         results.push({
-          toUserId: toUser.id,
+          toUserId: assignment.toId,
           success: true,
         });
       }
@@ -1078,13 +1103,13 @@ export class ClinicalPsychologistService {
 
       return {
         success: true,
-        message: 'Student mapped to therapists successfully',
+        message: 'Student mapped successfully',
         data: results,
       };
     } catch (error: any) {
       await queryRunner.rollbackTransaction();
 
-      console.error('mapStudentToTherapists Error:', error);
+      console.error('Mapping Error:', error);
 
       throw new InternalServerErrorException(
         error?.message || 'Failed to map student',
@@ -1304,7 +1329,11 @@ export class ClinicalPsychologistService {
   }
 
   // GET Therapist Form List
-  async formLisTherapist(userId: number, studentId: number, roleId: number) {
+  async formListTherapist(
+    userId: number,
+    studentId: number,
+    specializationId: number,
+  ) {
     try {
       const forms = await this.formMasterRepository
         .createQueryBuilder('fm')
@@ -1317,7 +1346,7 @@ export class ClinicalPsychologistService {
             createdBy: userId,
           },
         )
-        .where('fm.roleId = :roleId', { roleId })
+        .where('fm.specializationId = :specializationId', { specializationId })
         .andWhere('fm.parentId IS NULL')
         .select([
           'fm.id AS id',
@@ -1398,6 +1427,55 @@ export class ClinicalPsychologistService {
         inserted: insertIds.length,
         deleted: deleteIds.length,
       };
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async selectFormsListTherapist(userId: number, studentId: string) {
+    try {
+      // Get already saved forms
+      const existingForms = await this.formStepTrackingRepository
+        .createQueryBuilder('fst')
+        .leftJoin('fst.form', 'fm')
+        .select(['fst.id as id', 'fm.id as formId'])
+        .where('fst.studentId = :studentId', { studentId })
+        .andWhere('fst.createdBy = :createdBy', { createdBy: userId })
+        .getRawMany();
+
+      const existingIds = existingForms.map((f: any) => Number(f.formId));
+      if (!existingIds.length) {
+        throw new HttpException('No Form Selected', HttpStatus.BAD_REQUEST);
+      }
+      const forms = await this.connection.query(
+        `
+              WITH RECURSIVE form_tree AS (
+                  SELECT id, createdAt, updatedAt, name, tableName, parentId, priority
+                  FROM formmaster
+                  WHERE id IN (?)
+
+                  UNION ALL
+
+                  SELECT fm.id, fm.createdAt, fm.updatedAt, fm.name, fm.tableName, fm.parentId, fm.priority
+                  FROM formmaster fm
+                  INNER JOIN form_tree ft ON fm.parentId = ft.id
+              )
+              SELECT * FROM form_tree WHERE priority > 0
+              ORDER BY priority
+              `,
+        [existingIds],
+      );
+      const formTransformData = this.groupFormsList(forms);
+      const result = await this.calculateFormPercentages(
+        formTransformData, // your JSON tree
+        studentId,
+        userId,
+      );
+      return result;
     } catch (err) {
       if (err.status) throw err;
       if (err.response) {

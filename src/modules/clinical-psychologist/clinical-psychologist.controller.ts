@@ -94,14 +94,34 @@ export class ClinicalPsychologistController {
     );
   }
 
+  // Form List By StudentId Exclude Speech Therapist
   @UseGuards(JwtAuthGuard)
   @Get('form-list/:studentId')
+  @ApiOperation({
+    summary: 'Form List By StudentId Exclude Speech Therapist',
+  })
   async formList(@Req() req: any, @Param('studentId') studentId: string) {
     const userId = (req as any).user?.userId;
     return this.clinicalPsychologistService.formList(
       userId,
       studentId,
-      req.user.roleId,
+      1,
+      //req.user?.specializationId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('form/:studentId/:formId')
+  async formByStudentId(
+    @Req() req: any,
+    @Param('studentId') studentId: string,
+    @Param('formId') formId: string,
+  ) {
+    const userId = (req as any).user?.id;
+    return this.clinicalPsychologistService.formByStudentId(
+      userId,
+      +studentId,
+      +formId,
     );
   }
 
@@ -271,17 +291,19 @@ export class ClinicalPsychologistController {
 
   @UseGuards(JwtAuthGuard)
   @Post('mapping/student')
-  @ApiOperation({ summary: 'Map Student to Clinical Psychologist' })
+  @ApiOperation({ summary: 'Map Student to Therapist' })
   @ApiResponse({ status: 200, description: 'Success' })
   async mapStudent(@Body() body: MapStudentDto, @Req() req: any) {
-    const { studentId, toIds } = body;
+    const { studentId, assignments } = body;
 
     const loginUserId = req.user.userId;
+    const loginUserSpecializationId = req.user.specializationId;
 
     return this.clinicalPsychologistService.mapStudentToTherapists(
       studentId,
-      toIds,
+      assignments,
       loginUserId,
+      loginUserSpecializationId,
     );
   }
 
@@ -404,22 +426,29 @@ export class ClinicalPsychologistController {
     );
   }
 
+  // Form List For Speech Therapist Multiple Selection
   @UseGuards(JwtAuthGuard)
   @Get('form-list/therapist/:studentId')
+  @ApiOperation({
+    summary: 'Form List For Speech Therapist Multiple Selection',
+  })
   async formListTherapist(
     @Req() req: any,
     @Param('studentId') studentId: string,
   ) {
     const userId = (req as any).user?.userId;
-    return this.clinicalPsychologistService.formLisTherapist(
+    return this.clinicalPsychologistService.formListTherapist(
       userId,
       +studentId,
-      req.user.roleId,
+      req.user?.specializationId,
     );
   }
 
   @UseGuards(JwtAuthGuard)
   @Post('form-select/therapist')
+  @ApiOperation({
+    summary: 'Upsert Speech Therapist Multiple Selection',
+  })
   async selectFormsTherapist(
     @Req() req: any,
     @Body() body: SelectMultipleFormsDto,
@@ -430,6 +459,22 @@ export class ClinicalPsychologistController {
       userId,
       body.studentId,
       body.formId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('selected-form-list/therapist/:studentId')
+  @ApiOperation({
+    summary: 'Selected Form Speech Therapist With Percentage',
+  })
+  async selectFormsListTherapist(
+    @Req() req: any,
+    @Param('studentId') studentId: string,
+  ) {
+    const userId = req.user?.userId;
+    return this.clinicalPsychologistService.selectFormsListTherapist(
+      userId,
+      studentId,
     );
   }
 }

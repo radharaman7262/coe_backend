@@ -34,6 +34,7 @@ export class RolesService {
           'r.createdAt AS createdAt',
           'r.status AS status',
         ])
+        .where('r.status = 1')
         .getRawMany();
 
       return result;

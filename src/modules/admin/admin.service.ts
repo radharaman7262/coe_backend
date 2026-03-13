@@ -183,7 +183,7 @@ export class AdminService {
           'u.lastName AS lastName',
           'u.email AS email',
           'u.phone AS phone',
-          'GROUP_CONCAT(DISTINCT s.name) AS specializations',
+          "GROUP_CONCAT(DISTINCT CONCAT(s.id, ':', s.name)) AS specializations",
           'COUNT(DISTINCT sb.studentId) AS assignedStudentsCount',
         ])
         .groupBy('u.id')
@@ -195,7 +195,13 @@ export class AdminService {
         email: row.email,
         phone: row.phone,
         specializations: row.specializations
-          ? row.specializations.split(',')
+          ? row.specializations.split(',').map((sp: string) => {
+              const [id, name] = sp.split(':');
+              return {
+                id: Number(id),
+                name: name,
+              };
+            })
           : [],
         assignedStudentsCount: Number(row.assignedStudentsCount),
         status: 1,
@@ -303,7 +309,16 @@ export class AdminService {
   // DONE: '1'
   // SCHEDULED: '2'
 
-  async assignSession(adminId: number, dto: AssignSessionDto) {
+  async assignSession(
+    adminId: number,
+    fromSpecializationId: number,
+    dto: AssignSessionDto,
+  ) {
+    const queryRunner = this.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
     try {
       const slot = await this.slotTimeMasterRepo.findOne({
         where: { id: String(dto.slotId) },
@@ -344,7 +359,8 @@ export class AdminService {
         );
       }
 
-      const booking = this.slotBookingRepo.create({
+      // SLOT BOOKING INSERT
+      const booking = queryRunner.manager.create(SlotBookingMaster, {
         slot: { id: dto.slotId } as any,
         user: { id: dto.userId } as any,
         student: { id: dto.studentId } as any,
@@ -354,37 +370,45 @@ export class AdminService {
         subGoal: dto.subGoal ?? null,
         status: '2',
         createdBy: { id: adminId } as any,
+        fromSpecializationId: fromSpecializationId,
+        toSpecializationId: dto.toSpecializationId,
       });
 
-      await this.slotBookingRepo.save(booking);
+      const savedBooking = await queryRunner.manager.save(booking);
 
-      // ADDING IN TRANSFER MAPPING
-      const transfer = this.transferMappingRepo.create({
-        fromUser: { id: adminId } as any, // Admin ID
-        toUser: { id: dto.userId } as any, // Psychologist ID
+      // TRANSFER MAPPING INSERT
+      const transfer = queryRunner.manager.create(TransferMapping, {
+        fromUser: { id: adminId } as any,
+        toUser: { id: dto.userId } as any,
         student: { id: dto.studentId } as any,
         createdBy: { id: adminId } as any,
-        updatedBy: { id: adminId } as any,
+        fromSpecializationId: fromSpecializationId,
+        toSpecializationId: dto.toSpecializationId,
       });
 
-      await this.transferMappingRepo.save(transfer);
+      await queryRunner.manager.save(transfer);
 
-      // console.log('ADMIN ID:', adminId);
-      // console.log('PSYCHOLOGIST ID:', dto.userId);
-      // console.log('STUDENT ID:', dto.studentId);
+      // COMMIT
+      await queryRunner.commitTransaction();
 
       return {
         message: 'Session assigned successfully',
-        bookingId: booking.id,
+        bookingId: savedBooking.id,
       };
     } catch (error: any) {
+      // ROLLBACK
+      await queryRunner.rollbackTransaction();
+
       if (error.status) throw error;
 
       console.error('Assign Session Error:', error);
+
       throw new HttpException(
         'Failed to assign session',
         HttpStatus.BAD_REQUEST,
       );
+    } finally {
+      await queryRunner.release();
     }
   }
 
@@ -507,13 +531,13 @@ export class AdminService {
       port: 587,
       secure: false,
       auth: {
-        user: process.env.MAIL_USER,
-        pass: process.env.MAIL_PASS,
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASSWORD,
       },
     });
 
     await transporter.sendMail({
-      from: `"Admin" <${process.env.MAIL_USER}>`,
+      from: `"Admin" <${process.env.EMAIL_USER}>`,
       to: email,
       subject: 'Your Staff Account Credentials',
       html: `
@@ -617,7 +641,7 @@ export class AdminService {
     }
   }
 
-  async getStaffList(page: number, limit: number) {
+  async getStaffList(page: number, limit: number, adminId) {
     try {
       const skip = (page - 1) * limit;
 
@@ -630,21 +654,28 @@ export class AdminService {
           'spec',
           'spec.id = usm.specializationId',
         )
+        .leftJoin('educatormaster', 'edu', 'edu.userId = u.id')
+        .leftJoin('userlanguagemapping', 'ulm', 'ulm.userId = u.id')
+        .leftJoin('languagemaster', 'lm', 'lm.id = ulm.languageId')
         .leftJoin('slotbookingmaster', 'sb', 'sb.userId = u.id')
         .where('u.roleId NOT IN (:...excludedRoles)', {
-          excludedRoles: [1],
+          excludedRoles: [1, 2],
         })
-        .andWhere('u.status IN (0,1)');
+        .andWhere('u.status IN (0,1)')
+        .andWhere('edu.createdBy = :adminId', { adminId });
 
       qb.select([
         'u.id AS id',
-        'u.firstName AS firstName',
-        'u.lastName AS lastName',
+        'edu.name AS name',
+        'edu.gender AS gender',
+        'edu.totalYearExperience AS totalYearExperience',
+        "GROUP_CONCAT(DISTINCT CONCAT(lm.id, ':', lm.name)) AS languages",
         'u.email AS email',
         'u.phone AS phone',
         'u.status AS status',
         'r.name AS roleName',
-        'GROUP_CONCAT(DISTINCT spec.name) AS specializations',
+        'spec.id AS specializationId',
+        'spec.name AS specializationName',
         'COUNT(DISTINCT sb.studentId) AS assignedStudents',
       ])
         .groupBy('u.id')
@@ -657,7 +688,7 @@ export class AdminService {
       const total = await this.userRepository
         .createQueryBuilder('u')
         .where('u.roleId NOT IN (:...excludedRoles)', {
-          excludedRoles: [1],
+          excludedRoles: [1, 2],
         })
         .andWhere('u.status IN (0,1)')
         .getCount();
@@ -668,10 +699,29 @@ export class AdminService {
         limit,
         data: data.map((row) => ({
           id: row.id,
-          name: `${row.firstName} ${row.lastName}`,
+          name: `${row.name}`,
           email: row.email,
           role: row.roleName,
-          specialist: row.specializations ? row.specializations.split(',') : [],
+          gender: row.gender,
+          totalYearOfExperience: row.totalYearExperience,
+          specialist: row.specializationId
+            ? [
+                {
+                  specializationId: Number(row.specializationId),
+                  specialization: row.specializationName,
+                },
+              ]
+            : [],
+
+          languages: row.languages
+            ? row.languages.split(',').map((lg: string) => {
+                const [id, name] = lg.split(':');
+                return {
+                  languageId: Number(id),
+                  language: name,
+                };
+              })
+            : [],
           phone: row.phone,
           assignedStudents: Number(row.assignedStudents),
           status: row.status,

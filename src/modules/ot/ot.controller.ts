@@ -1,0 +1,308 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Req,
+} from '@nestjs/common';
+import { OtService } from './ot.service';
+import { CreateOtDto } from './dto/create-ot.dto';
+import { UpdateOtDto } from './dto/update-ot.dto';
+import { JwtAuthGuard } from '../auth/access-control/jwt-auth.guard';
+import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { UpsertOtChiefComplaintsObservationsDto } from './dto/upsert-ot-chief-complaints-observations.dto';
+import { UpsertOtChiefComplaintDetailAnalysisDto } from './dto/upsert-ot-chief-complaint-detail-analysis.dto';
+import { UpsertOtGrossMotorSkillsDto } from './dto/upsert-ot-gross-motor-skills.dto';
+import { UpsertOtMuscleToneDto } from './dto/upsert-ot-muscle-tone.dto';
+import { UpsertOtMuscleStrengthDto } from './dto/upsert-ot-muscle-strength.dto';
+import { UpsertOtRomDto } from './dto/upsert-ot-rom.dto';
+import { UpsertOtBalanceDto } from './dto/upsert-ot-balance.dto';
+import { UpsertOtSpeedAgilityDto } from './dto/upsert-ot-speed-agility.dto';
+import { UpsertOtEnduranceDto } from './dto/upsert-ot-endurance.dto';
+import { UpsertOtReflexesDto } from './dto/upsert-ot-reflexes.dto';
+import { UpsertOtFineMotorSkillsDto } from './dto/upsert-ot-fine-motor-skills.dto';
+import { UpsertOtGraspDevelopmentDto } from './dto/upsert-ot-grasp-development.dto';
+import { UpsertOtInHandManipulationDto } from './dto/upsert-ot-in-hand-manipulation.dto';
+import { UpsertOtCoordinationDto } from './dto/upsert-ot-coordination.dto';
+import { UpsertOtNonEquilibriumTestsDto } from './dto/upsert-ot-non-equilibrium-tests.dto';
+import { UpsertOtEquilibriumTestsDto } from './dto/upsert-ot-equilibrium-tests.dto';
+import { UpsertOtSensoryProcessingDto } from './dto/upsert-ot-sensory-processing.dto';
+import { UpsertOtCognitivePerceptualSkillsDto } from './dto/upsert-ot-cognitive-perceptual-skills.dto';
+import { UpsertOtCognitiveSkillsAssessmentChecklistDto } from './dto/upsert-ot-cognitive-skills-assessment-checklist.dto';
+
+@Controller('ot')
+export class OtController {
+  @UseGuards(JwtAuthGuard)
+  @Post('chief-complaints-observations')
+  @ApiOperation({ summary: 'Upsert OT Chief Complaints & Observations' })
+  @ApiBody({ type: UpsertOtChiefComplaintsObservationsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtChiefComplaintsObservations(
+    @Body() dto: UpsertOtChiefComplaintsObservationsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtChiefComplaintsObservations(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('chief-complaint-detail-analysis')
+  @ApiOperation({ summary: 'Upsert OT Chief Complaint Detail Analysis' })
+  @ApiBody({ type: UpsertOtChiefComplaintDetailAnalysisDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtChiefComplaintDetailAnalysis(
+    @Body() dto: UpsertOtChiefComplaintDetailAnalysisDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtChiefComplaintDetailAnalysis(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('gross-motor-skills')
+  @ApiOperation({ summary: 'Upsert OT Gross Motor Skills' })
+  @ApiBody({ type: UpsertOtGrossMotorSkillsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtGrossMotorSkills(
+    @Body() dto: UpsertOtGrossMotorSkillsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtGrossMotorSkills(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('muscle-tone')
+  @ApiOperation({ summary: 'Upsert OT Muscle Tone' })
+  @ApiBody({ type: UpsertOtMuscleToneDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtMuscleTone(
+    @Body() dto: UpsertOtMuscleToneDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtMuscleTone(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('muscle-strength')
+  @ApiOperation({ summary: 'Upsert OT Muscle Strength' })
+  @ApiBody({ type: UpsertOtMuscleStrengthDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtMuscleStrength(
+    @Body() dto: UpsertOtMuscleStrengthDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtMuscleStrength(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('rom')
+  @ApiOperation({ summary: 'Upsert OT ROM Assessment' })
+  @ApiBody({ type: UpsertOtRomDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtRom(@Body() dto: UpsertOtRomDto, @Req() req: any) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtRom(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('balance')
+  @ApiOperation({ summary: 'Upsert OT Balance Assessment' })
+  @ApiBody({ type: UpsertOtBalanceDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtBalance(@Body() dto: UpsertOtBalanceDto, @Req() req: any) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtBalance(dto, loginUserId);
+  }
+  // New endpoint for OT Speed & Agility
+  @UseGuards(JwtAuthGuard)
+  @Post('speed-agility')
+  @ApiOperation({ summary: 'Upsert OT Speed & Agility' })
+  @ApiBody({ type: UpsertOtSpeedAgilityDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtSpeedAgility(
+    @Body() dto: UpsertOtSpeedAgilityDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtSpeedAgility(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('endurance')
+  @ApiOperation({ summary: 'Upsert OT Endurance' })
+  @ApiBody({ type: UpsertOtEnduranceDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtEndurance(@Body() dto: UpsertOtEnduranceDto, @Req() req: any) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtEndurance(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('reflexes')
+  @ApiOperation({ summary: 'Upsert OT Reflexes' })
+  @ApiBody({ type: UpsertOtReflexesDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtReflexes(@Body() dto: UpsertOtReflexesDto, @Req() req: any) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtReflexes(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('fine-motor-skills')
+  @ApiOperation({ summary: 'Upsert OT Fine Motor Skills' })
+  @ApiBody({ type: UpsertOtFineMotorSkillsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtFineMotorSkills(
+    @Body() dto: UpsertOtFineMotorSkillsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtFineMotorSkills(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('grasp-development')
+  @ApiOperation({ summary: 'Upsert OT Grasp Development' })
+  @ApiBody({ type: UpsertOtGraspDevelopmentDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtGraspDevelopment(
+    @Body() dto: UpsertOtGraspDevelopmentDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtGraspDevelopment(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('in-hand-manipulation')
+  @ApiOperation({ summary: 'Upsert OT In Hand Manipulation' })
+  @ApiBody({ type: UpsertOtInHandManipulationDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtInHandManipulation(
+    @Body() dto: UpsertOtInHandManipulationDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtInHandManipulation(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('coordination')
+  @ApiOperation({ summary: 'Upsert OT Coordination' })
+  @ApiBody({ type: UpsertOtCoordinationDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtCoordination(
+    @Body() dto: UpsertOtCoordinationDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtCoordination(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post(' non-equilibrium-tests')
+  @ApiOperation({ summary: 'Upsert OT Non Equilibrium Tests' })
+  @ApiBody({ type: UpsertOtNonEquilibriumTestsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtNonEquilibriumTests(
+    @Body() dto: UpsertOtNonEquilibriumTestsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtNonEquilibriumTests(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('equilibrium-tests')
+  @ApiOperation({ summary: 'Upsert OT Equilibrium Tests' })
+  @ApiBody({ type: UpsertOtEquilibriumTestsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtEquilibriumTests(
+    @Body() dto: UpsertOtEquilibriumTestsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtEquilibriumTests(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('sensory-processing')
+  @ApiOperation({ summary: 'Upsert OT Sensory Processing' })
+  @ApiBody({ type: UpsertOtSensoryProcessingDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtSensoryProcessing(
+    @Body() dto: UpsertOtSensoryProcessingDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtSensoryProcessing(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('ot-cognitive-perceptual-skills')
+  @ApiOperation({ summary: 'Upsert OT Cognitive & Perceptual Skills' })
+  @ApiBody({ type: UpsertOtCognitivePerceptualSkillsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtCognitivePerceptualSkills(
+    @Body() dto: UpsertOtCognitivePerceptualSkillsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtCognitivePerceptualSkills(dto, loginUserId);
+  }
+
+  // New endpoint for OT Cognitive Skills Assessment Checklist
+  @UseGuards(JwtAuthGuard)
+  @Post('cognitive-skills-assessment-checklist')
+  @ApiOperation({ summary: 'Upsert OT Cognitive Skills Assessment Checklist' })
+  @ApiBody({ type: UpsertOtCognitiveSkillsAssessmentChecklistDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtCognitiveSkillsAssessmentChecklist(
+    @Body() dto: UpsertOtCognitiveSkillsAssessmentChecklistDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtCognitiveSkillsAssessmentChecklist(
+      dto,
+      loginUserId,
+    );
+  }
+
+  constructor(private readonly otService: OtService) {}
+
+  @UseGuards(JwtAuthGuard)
+  @Get('stats')
+  async dashboardStats(@Req() request: any) {
+    const userId = +request?.user?.userId;
+    return this.otService.dashboardStats(userId);
+  }
+}

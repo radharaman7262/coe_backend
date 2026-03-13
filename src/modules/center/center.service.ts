@@ -20,7 +20,10 @@ import {
 } from '../users/entities/user.entity';
 import * as nodemailer from 'nodemailer';
 import * as bcrypt from 'bcrypt';
-import { RoleMaster } from '../roles/entities/role.entity';
+import {
+  RoleMaster,
+  SpecializationMaster,
+} from '../roles/entities/role.entity';
 import { Role, StatusType } from 'src/utils/enums';
 import { calculateOffset } from 'src/utils/utils';
 import {
@@ -288,13 +291,13 @@ export class CenterService {
       port: 587,
       secure: false,
       auth: {
-        user: process.env.MAIL_USER,
-        pass: process.env.MAIL_PASS,
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASSWORD,
       },
     });
 
     await transporter.sendMail({
-      from: `"Admin" <${process.env.MAIL_USER}>`,
+      from: `"Admin" <${process.env.EMAIL_USER}>`,
       to: email,
       subject: 'Your Admin Account Credentials',
       html: `
@@ -350,26 +353,27 @@ export class CenterService {
         userType: { id: role.userType.id } as any,
         password: hashedPassword,
         createdBy: uid,
+        centerId: { id: createCenterAdminDto.centerId } as any,
+        isAdmin: 1,
       });
 
       const savedUser = await queryRunner.manager.save(UserMaster, user);
 
       // Save specialization mapping
-      if (createCenterAdminDto.specialization?.length) {
-        const specializationEntities = createCenterAdminDto.specialization.map(
-          (item) =>
-            queryRunner.manager.create(UserSpecializationMapping, {
-              user: { id: savedUser.id } as any,
-              specialization: { id: item.id } as any,
-              createdBy: uid,
-            }),
-        );
 
-        await queryRunner.manager.save(
-          UserSpecializationMapping,
-          specializationEntities,
-        );
-      }
+      const specializationEntities = queryRunner.manager.create(
+        UserSpecializationMapping,
+        {
+          user: { id: savedUser.id } as any,
+          specialization: { id: createCenterAdminDto.specializationId } as any,
+          createdBy: uid,
+        },
+      );
+
+      await queryRunner.manager.save(
+        UserSpecializationMapping,
+        specializationEntities,
+      );
 
       //  Center mapping validation & update
       if (createCenterAdminDto.centerId) {
@@ -411,7 +415,9 @@ export class CenterService {
       };
     } catch (err) {
       // Rollback on error
-      await queryRunner.rollbackTransaction();
+      if (queryRunner.isTransactionActive) {
+        await queryRunner.rollbackTransaction();
+      }
 
       if (err.status) {
         throw err;
@@ -634,21 +640,16 @@ export class CenterService {
         user: { id: userId },
       });
 
-      if (updateCenterAdminDto.specialization?.length) {
-        const specializationEntities = updateCenterAdminDto.specialization.map(
-          (item) =>
-            queryRunner.manager.create(UserSpecializationMapping, {
-              user: { id: userId } as any,
-              specialization: { id: item.id } as any,
-              createdBy: { id: uid } as any,
-              updatedBy: { id: uid } as any,
-            }),
+      // 3. Update specialization changed
+      if (updateCenterAdminDto.specializationId) {
+        const userSpecialization = await queryRunner.manager.findOne(
+          SpecializationMaster,
+          {
+            where: { id: updateCenterAdminDto.specializationId },
+          },
         );
 
-        await queryRunner.manager.save(
-          UserSpecializationMapping,
-          specializationEntities,
-        );
+        existingUser.role = { id: userSpecialization.id } as any;
       }
 
       // 6. Update center mapping

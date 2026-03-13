@@ -1,13 +1,14 @@
 import { Base } from 'src/modules/base';
+import { CenterMaster } from 'src/modules/center/entities/center.entity';
 import {
   RoleMaster,
   SpecializationMaster,
 } from 'src/modules/roles/entities/role.entity';
 import { LanguageMaster } from 'src/modules/students/entities/student.entity';
 import { UserTypeMaster } from 'src/modules/user-type/entities/user-type.entity';
-import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
 
-@Entity({ name: 'userMaster' })
+@Entity({ name: 'usermaster' })
 export class UserMaster extends Base {
   @ManyToOne(() => RoleMaster, { nullable: true })
   @JoinColumn({ name: 'roleId' })
@@ -54,6 +55,16 @@ export class UserMaster extends Base {
   @ManyToOne(() => UserMaster, { nullable: true })
   @JoinColumn({ name: 'updatedBy' })
   updatedBy: UserMaster | null;
+
+  @ManyToOne(() => CenterMaster, { nullable: true })
+  @JoinColumn({ name: 'centerId' })
+  centerId: CenterMaster | null;
+
+  @OneToMany(() => UserSpecializationMapping, (usm) => usm.user)
+  userSpecializations: UserSpecializationMapping[];
+
+  @Column({ type: 'tinyint', default: 0 })
+  isAdmin: number;
 }
 
 @Entity({ name: 'userLanguageMapping' })
