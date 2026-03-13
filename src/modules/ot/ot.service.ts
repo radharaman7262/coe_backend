@@ -404,7 +404,7 @@ export class OtService {
         .select(
           'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, concat(um.firstName," ",um.lastName) AS psychologist , (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus, ifnull(sbm.bookingDate,"-") bookingDate, (case when sbm.id IS NULL then "Pending" ELSE "Scheduled" end) sessionStatus, stm.startTime, stm.endTime',
         )
-        .where('usm.specializationId = 2 AND usm.userId = 84');
+        .where('usm.specializationId = 2 AND usm.userId = ' + userId);
 
       if (search) {
         query.andWhere(
