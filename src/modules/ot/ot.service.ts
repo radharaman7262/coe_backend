@@ -41,6 +41,16 @@ import { OtInHandManipulation } from './entities/ot-in-hand-manipulation.entity'
 import { UpsertOtInHandManipulationDto } from './dto/upsert-ot-in-hand-manipulation.dto';
 import { UpsertOtCoordinationDto } from './dto/upsert-ot-coordination.dto';
 import { OtCoordination } from './entities/ot-coordination.entity';
+import { OtNonEquilibriumTests } from './entities/ot-non-equilibrium-tests.entity';
+import { UpsertOtNonEquilibriumTestsDto } from './dto/upsert-ot-non-equilibrium-tests.dto';
+import { OtEquilibriumTests } from './entities/ot-equilibrium-tests.entity';
+import { UpsertOtEquilibriumTestsDto } from './dto/upsert-ot-equilibrium-tests.dto';
+import { UpsertOtSensoryProcessingDto } from './dto/upsert-ot-sensory-processing.dto';
+import { OtSensoryProcessing } from './entities/ot-sensory-processing.entity';
+import { OtCognitivePerceptualSkills } from './entities/ot-cognitive-perceptual-skills.entity';
+import { UpsertOtCognitivePerceptualSkillsDto } from './dto/upsert-ot-cognitive-perceptual-skills.dto';
+import { OtCognitiveSkillsAssessmentChecklist } from './entities/ot-cognitive-skills-assessment-checklist.entity';
+import { UpsertOtCognitiveSkillsAssessmentChecklistDto } from './dto/upsert-ot-cognitive-skills-assessment-checklist.dto';
 
 @Injectable()
 export class OtService {
@@ -76,6 +86,16 @@ export class OtService {
     private readonly otInHandManipulationRepository: Repository<OtInHandManipulation>,
     @InjectRepository(OtCoordination)
     private readonly otCoordinationRepository: Repository<OtCoordination>,
+    @InjectRepository(OtNonEquilibriumTests)
+    private readonly otNonEquilibriumTestsRepository: Repository<OtNonEquilibriumTests>,
+    @InjectRepository(OtEquilibriumTests)
+    private readonly otEquilibriumTestsRepository: Repository<OtEquilibriumTests>,
+    @InjectRepository(OtSensoryProcessing)
+    private readonly otSensoryProcessingRepository: Repository<OtSensoryProcessing>,
+    @InjectRepository(OtCognitivePerceptualSkills)
+    private readonly otCognitivePerceptualSkillsRepository: Repository<OtCognitivePerceptualSkills>,
+    @InjectRepository(OtCognitiveSkillsAssessmentChecklist)
+    private otCognitiveSkillsAssessmentChecklistRepository: Repository<OtCognitiveSkillsAssessmentChecklist>,
   ) {}
 
   protected async baseUpsert(
@@ -221,6 +241,57 @@ export class OtService {
     loginUserId: number,
   ) {
     return this.baseUpsert(this.otCoordinationRepository, dto, loginUserId);
+  }
+
+  async upsertOtNonEquilibriumTests(
+    dto: UpsertOtNonEquilibriumTestsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otNonEquilibriumTestsRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertOtEquilibriumTests(
+    dto: UpsertOtEquilibriumTestsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otEquilibriumTestsRepository, dto, loginUserId);
+  }
+
+  async upsertOtSensoryProcessing(
+    dto: UpsertOtSensoryProcessingDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otSensoryProcessingRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertOtCognitivePerceptualSkills(
+    dto: UpsertOtCognitivePerceptualSkillsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otCognitivePerceptualSkillsRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertOtCognitiveSkillsAssessmentChecklist(
+    dto: UpsertOtCognitiveSkillsAssessmentChecklistDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otCognitiveSkillsAssessmentChecklistRepository,
+      dto,
+      loginUserId,
+    );
   }
 
   async dashboardStats(userId: number) {
