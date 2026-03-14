@@ -314,7 +314,7 @@ export class OtController {
     return this.otService.getOtStudents(userId);
   }
 
-  //@UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('students-list')
   @ApiQuery({ name: 'page', required: false })
   @ApiQuery({ name: 'limit', required: false })
@@ -334,6 +334,25 @@ export class OtController {
       Number(limit),
       search,
       status,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('upcoming-session')
+  @ApiQuery({ name: 'page', required: false, default: 1 })
+  @ApiQuery({ name: 'limit', required: false, default: 10 })
+  async upcomingSession(
+    @Req() req: Request,
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+  ) {
+    const userId = (req as any).user?.userId;
+    const userSpecializationId = (req as any).user?.specializationId;
+    return this.otService.upcomingSession(
+      +userId,
+      +userSpecializationId,
+      page,
+      limit,
     );
   }
 }
