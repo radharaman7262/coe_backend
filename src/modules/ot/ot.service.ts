@@ -58,6 +58,7 @@ import { OtCognitivePerceptualSkills } from './entities/ot-cognitive-perceptual-
 import { UpsertOtCognitivePerceptualSkillsDto } from './dto/upsert-ot-cognitive-perceptual-skills.dto';
 import { OtCognitiveSkillsAssessmentChecklist } from './entities/ot-cognitive-skills-assessment-checklist.entity';
 import { UpsertOtCognitiveSkillsAssessmentChecklistDto } from './dto/upsert-ot-cognitive-skills-assessment-checklist.dto';
+import { formatDate, formatTime } from 'src/utils/formatDate';
 
 @Injectable()
 export class OtService {
@@ -436,6 +437,58 @@ export class OtService {
         throw new HttpException(err.response.data.error, err.response.status);
       }
       throw new HttpException(err, HttpStatus.NOT_FOUND);
+    }
+  }
+
+  async upcomingSession(
+    userId: number,
+    userSpecializationId: number,
+    page: number,
+    limit: number,
+  ) {
+    try {
+      const offset = (page - 1) * limit;
+
+      const date = formatDate(new Date());
+      const time = formatTime(new Date());
+
+      let query = this.transferMappingRepository
+        .createQueryBuilder('tm')
+        .innerJoin(
+          UserSpecializationMapping,
+          'usm',
+          'usm.specializationId = tm.toSpecializationId AND usm.userId = tm.toId',
+        )
+        .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
+        .innerJoin(
+          SlotBookingMaster,
+          'sbm',
+          'sbm.userId = usm.userId AND sbm.studentId = sm.id AND sbm.toSpecializationId = tm.toSpecializationId',
+        )
+        .innerJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
+        .select(
+          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, ifnull(sbm.title,"-") bookingTitle, ifnull(sbm.bookingDate,"-") bookingDate, stm.startTime',
+        )
+        .where(
+          'usm.specializationId = ' +
+            userSpecializationId +
+            ' AND usm.userId = ' +
+            userId +
+            ' and (sbm.bookingDate >= "' +
+            date +
+            '" or (sbm.bookingDate = "' +
+            date +
+            '" and stm.startTime >="' +
+            time +
+            '"))',
+        )
+        .getRawMany();
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
     }
   }
 }
