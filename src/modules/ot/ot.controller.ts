@@ -8,12 +8,13 @@ import {
   Delete,
   UseGuards,
   Req,
+  Query,
 } from '@nestjs/common';
 import { OtService } from './ot.service';
 import { CreateOtDto } from './dto/create-ot.dto';
 import { UpdateOtDto } from './dto/update-ot.dto';
 import { JwtAuthGuard } from '../auth/access-control/jwt-auth.guard';
-import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { UpsertOtChiefComplaintsObservationsDto } from './dto/upsert-ot-chief-complaints-observations.dto';
 import { UpsertOtChiefComplaintDetailAnalysisDto } from './dto/upsert-ot-chief-complaint-detail-analysis.dto';
 import { UpsertOtGrossMotorSkillsDto } from './dto/upsert-ot-gross-motor-skills.dto';
@@ -370,5 +371,54 @@ export class OtController {
   async dashboardStats(@Req() request: any) {
     const userId = +request?.user?.userId;
     return this.otService.dashboardStats(userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('students')
+  async getOtStudents(@Req() request: any) {
+    const userId = +request?.user?.userId;
+    return this.otService.getOtStudents(userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('students-list')
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'status', required: false })
+  async getOtStudentsList(
+    @Req() request: any,
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+    @Query('search') search?: string,
+    @Query('status') status?: string,
+  ) {
+    const userId = +request?.user?.userId;
+    return this.otService.getOtStudentsList(
+      userId,
+      Number(page),
+      Number(limit),
+      search,
+      status,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('upcoming-session')
+  @ApiQuery({ name: 'page', required: false, default: 1 })
+  @ApiQuery({ name: 'limit', required: false, default: 10 })
+  async upcomingSession(
+    @Req() req: Request,
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+  ) {
+    const userId = (req as any).user?.userId;
+    const userSpecializationId = (req as any).user?.specializationId;
+    return this.otService.upcomingSession(
+      +userId,
+      +userSpecializationId,
+      page,
+      limit,
+    );
   }
 }

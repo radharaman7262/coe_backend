@@ -635,22 +635,16 @@ export class CenterService {
 
       await queryRunner.manager.save(UserMaster, existingUser);
 
-      // 5. Update specialization mapping (DELETE + INSERT)
-      await queryRunner.manager.delete(UserSpecializationMapping, {
-        user: { id: userId },
-      });
-
-      // 3. Update specialization changed
-      if (updateCenterAdminDto.specializationId) {
-        const userSpecialization = await queryRunner.manager.findOne(
-          SpecializationMaster,
-          {
-            where: { id: updateCenterAdminDto.specializationId },
-          },
-        );
-
-        existingUser.role = { id: userSpecialization.id } as any;
-      }
+      // 5. Update specialization mapping
+      await queryRunner.manager.update(
+        UserSpecializationMapping,
+        {
+          user: { id: userId },
+        },
+        {
+          specialization: { id: updateCenterAdminDto.specializationId }, // fields you want to update
+        },
+      );
 
       // 6. Update center mapping
       if (updateCenterAdminDto.centerId) {
