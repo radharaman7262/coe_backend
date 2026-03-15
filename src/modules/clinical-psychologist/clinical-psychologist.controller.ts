@@ -117,7 +117,7 @@ export class ClinicalPsychologistController {
     @Param('studentId') studentId: string,
     @Param('formId') formId: string,
   ) {
-    const userId = (req as any).user?.id;
+    const userId = (req as any).user?.userId;
     return this.clinicalPsychologistService.formByStudentId(
       userId,
       +studentId,

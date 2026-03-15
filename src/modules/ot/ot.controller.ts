@@ -33,6 +33,10 @@ import { UpsertOtEquilibriumTestsDto } from './dto/upsert-ot-equilibrium-tests.d
 import { UpsertOtSensoryProcessingDto } from './dto/upsert-ot-sensory-processing.dto';
 import { UpsertOtCognitivePerceptualSkillsDto } from './dto/upsert-ot-cognitive-perceptual-skills.dto';
 import { UpsertOtCognitiveSkillsAssessmentChecklistDto } from './dto/upsert-ot-cognitive-skills-assessment-checklist.dto';
+import { UpsertOtPerceptualSkillsAssessmentChecklistDto } from './dto/upsert-ot-perceptual-skills-assessment-checklist.dto';
+import { UpsertOtCommunicationSkillsDto } from './entities/upsert-ot-communication-skills.dto';
+import { UpsertOtEmotionalAwarenessExpressionDto } from './dto/upsert-ot-emotional-awareness-expression.dto';
+import { UpsertOtSelfRegulationCopingDto } from './dto/upsert-ot-self-regulation-coping.dto';
 
 @Controller('ot')
 export class OtController {
@@ -295,6 +299,68 @@ export class OtController {
       dto,
       loginUserId,
     );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('perceptual-skills-assessment-checklist')
+  @ApiOperation({ summary: 'Upsert OT Perceptual Skills Assessment Checklist' })
+  @ApiBody({ type: UpsertOtPerceptualSkillsAssessmentChecklistDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtPerceptualSkillsAssessmentChecklist(
+    @Body() dto: UpsertOtPerceptualSkillsAssessmentChecklistDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtPerceptualSkillsAssessmentChecklist(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('communication-skills')
+  @ApiOperation({ summary: 'Upsert OT Communication Skills' })
+  @ApiBody({ type: UpsertOtCommunicationSkillsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtCommunicationSkills(
+    @Body() dto: UpsertOtCommunicationSkillsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtCommunicationSkills(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('emotional-awareness-expression')
+  @ApiOperation({ summary: 'Upsert OT Emotional Awareness & Expression' })
+  @ApiBody({ type: UpsertOtEmotionalAwarenessExpressionDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtEmotionalAwarenessExpression(
+    @Body() dto: UpsertOtEmotionalAwarenessExpressionDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtEmotionalAwarenessExpression(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('self-regulation-coping')
+  @ApiOperation({ summary: 'Upsert OT Self Regulation & Coping' })
+  @ApiBody({ type: UpsertOtSelfRegulationCopingDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtSelfRegulationCoping(
+    @Body() dto: UpsertOtSelfRegulationCopingDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtSelfRegulationCoping(dto, loginUserId);
   }
 
   constructor(private readonly otService: OtService) {}

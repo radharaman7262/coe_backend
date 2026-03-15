@@ -22,6 +22,10 @@ import { OtEquilibriumTests } from './entities/ot-equilibrium-tests.entity';
 import { OtSensoryProcessing } from './entities/ot-sensory-processing.entity';
 import { OtCognitivePerceptualSkills } from './entities/ot-cognitive-perceptual-skills.entity';
 import { OtCognitiveSkillsAssessmentChecklist } from './entities/ot-cognitive-skills-assessment-checklist.entity';
+import { OtPerceptualSkillsAssessmentChecklist } from './entities/ot-perceptual-skills-assessment-checklist.entity';
+import { OtCommunicationSkills } from './dto/ot-communication-skills.entity';
+import { OtEmotionalAwarenessExpression } from './entities/ot-emotional-awareness-expression.entity';
+import { OtSelfRegulationCoping } from './entities/ot-self-regulation-coping.entity';
 
 @Module({
   imports: [
@@ -46,6 +50,10 @@ import { OtCognitiveSkillsAssessmentChecklist } from './entities/ot-cognitive-sk
       OtSensoryProcessing,
       OtCognitivePerceptualSkills,
       OtCognitiveSkillsAssessmentChecklist,
+      OtPerceptualSkillsAssessmentChecklist,
+      OtCommunicationSkills,
+      OtEmotionalAwarenessExpression,
+      OtSelfRegulationCoping,
     ]),
   ],
   controllers: [OtController],
