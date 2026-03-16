@@ -11,6 +11,15 @@ import { GslFormalToolUsed } from './entities/gsl-formal-tool-used.entity';
 import { GslDiagnosticFormulation } from './entities/gsl-diagnostic-formulation.entity';
 import { GslProvisionalDiagnosis } from './entities/gsl-provisional-diagnosis.entity';
 import { GslRecommendations } from './entities/gsl-recommendations.entity';
+import { ClpCleftLipPalateHistory } from './entities/clp-cleft-lip-palate-history.entity';
+import { ClpDevelopmentalMilestones } from './entities/clp-developmental-milestones.entity';
+import { ClpCommunicationProfileClp } from './entities/clp-communication-profile.entity';
+import { ClpSpeechArticulation } from './entities/clp-speech-articulation.entity';
+import { ClpResonanceVoice } from './entities/clp-resonance-voice.entity';
+import { ClpOralPeripheralMechanismExam } from './entities/clp-oral-peripheral-mechanism-exam.entity';
+import { ClpFormalInformalToolsUsed } from './entities/clp-formal-informal-tools-used.entity';
+import { ClpDiagnosticImpression } from './entities/clp-diagnostic-impression.entity';
+import { ClpRecommendations } from './entities/clp-recommendations.entity';
 
 @Module({
   imports: [
@@ -24,6 +33,15 @@ import { GslRecommendations } from './entities/gsl-recommendations.entity';
       GslDiagnosticFormulation,
       GslProvisionalDiagnosis,
       GslRecommendations,
+      ClpCleftLipPalateHistory,
+      ClpDevelopmentalMilestones,
+      ClpCommunicationProfileClp,
+      ClpSpeechArticulation,
+      ClpResonanceVoice,
+      ClpOralPeripheralMechanismExam,
+      ClpFormalInformalToolsUsed,
+      ClpDiagnosticImpression,
+      ClpRecommendations,
     ]),
   ],
   controllers: [SpeechTherapistController],

@@ -21,6 +21,15 @@ import { UpsertGslFormalToolUsedDto } from './dto/upsert-gsl-formal-tool-used.dt
 import { UpsertGslDiagnosticFormulationDto } from './dto/upsert-gsl-diagnostic-formulation.dto';
 import { UpsertGslProvisionalDiagnosisDto } from './dto/upsert-gsl-provisional-diagnosis.dto';
 import { UpsertGslRecommendationsDto } from './dto/upsert-gsl-recommendations.dto';
+import { UpsertClpCleftLipPalateHistoryDto } from './dto/upsert-clp-cleft-lip-palate-history.dto';
+import { UpsertClpDevelopmentalMilestonesDto } from './dto/upsert-clp-developmental-milestones.dto';
+import { UpsertClpCommunicationProfileClpDto } from './dto/upsert-clp-communication-profile.dto';
+import { UpsertClpSpeechArticulationDto } from './dto/upsert-clp-speech-articulation.dto';
+import { UpsertClpResonanceVoiceDto } from './dto/upsert-clp-resonance-voice.dto';
+import { UpsertClpOralPeripheralMechanismExamDto } from './dto/upsert-clp-oral-peripheral-mechanism-exam.dto';
+import { UpsertClpFormalInformalToolsUsedDto } from './dto/upsert-clp-formal-informal-tools-used.dto';
+import { UpsertClpDiagnosticImpressionDto } from './dto/upsert-clp-diagnostic-impression.dto';
+import { UpsertClpRecommendationsDto } from './dto/upsert-clp-recommendations.dto';
 
 @Controller('speech-therapist')
 export class SpeechTherapistController {
@@ -174,5 +183,158 @@ export class SpeechTherapistController {
     const loginUserId = req.user.userId;
 
     return this.speechTherapistService.upsertRecommendations(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('clp-cleft-lip-palate-history')
+  @ApiOperation({ summary: 'Upsert CLP Cleft Lip Palate History' })
+  @ApiBody({ type: UpsertClpCleftLipPalateHistoryDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertClpCleftLipPalateHistory(
+    @Body() dto: UpsertClpCleftLipPalateHistoryDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertClpCleftLipPalateHistory(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('clp-developmental-milestones')
+  @ApiOperation({ summary: 'Upsert CLP Developmental Milestones' })
+  @ApiBody({ type: UpsertClpDevelopmentalMilestonesDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertClpDevelopmentalMilestones(
+    @Body() dto: UpsertClpDevelopmentalMilestonesDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertClpDevelopmentalMilestones(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('clp-communication-profile')
+  @ApiOperation({ summary: 'Upsert CLP Communication Profile' })
+  @ApiBody({ type: UpsertClpCommunicationProfileClpDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertClpCommunicationProfile(
+    @Body() dto: UpsertClpCommunicationProfileClpDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertClpCommunicationProfile(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('clp-speech-articulation')
+  @ApiOperation({ summary: 'Upsert CLP Speech Articulation' })
+  @ApiBody({ type: UpsertClpSpeechArticulationDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertClpSpeechArticulation(
+    @Body() dto: UpsertClpSpeechArticulationDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertClpSpeechArticulation(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('clp-resonance-voice')
+  @ApiOperation({ summary: 'Upsert CLP Resonance Voice' })
+  @ApiBody({ type: UpsertClpResonanceVoiceDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertClpResonanceVoice(
+    @Body() dto: UpsertClpResonanceVoiceDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertClpResonanceVoice(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('clp-oral-peripheral-mechanism-exam')
+  @ApiOperation({ summary: 'Upsert CLP Oral Peripheral Mechanism Exam' })
+  @ApiBody({ type: UpsertClpOralPeripheralMechanismExamDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertClpOralPeripheralMechanismExam(
+    @Body() dto: UpsertClpOralPeripheralMechanismExamDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertClpOralPeripheralMechanismExam(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('clp-formal-informal-tools-used')
+  @ApiOperation({ summary: 'Upsert CLP Formal Informal Tools Used' })
+  @ApiBody({ type: UpsertClpFormalInformalToolsUsedDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertClpFormalInformalToolsUsed(
+    @Body() dto: UpsertClpFormalInformalToolsUsedDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertClpFormalInformalToolsUsed(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('clp-diagnostic-impression')
+  @ApiOperation({ summary: 'Upsert CLP Diagnostic Impression' })
+  @ApiBody({ type: UpsertClpDiagnosticImpressionDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertClpDiagnosticImpression(
+    @Body() dto: UpsertClpDiagnosticImpressionDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertClpDiagnosticImpression(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('clp-recommendations')
+  @ApiOperation({ summary: 'Upsert CLP Recommendations' })
+  @ApiBody({ type: UpsertClpRecommendationsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertClpRecommendations(
+    @Body() dto: UpsertClpRecommendationsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertClpRecommendations(
+      dto,
+      loginUserId,
+    );
   }
 }
