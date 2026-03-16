@@ -23,6 +23,24 @@ import { GslProvisionalDiagnosis } from './entities/gsl-provisional-diagnosis.en
 import { UpsertGslProvisionalDiagnosisDto } from './dto/upsert-gsl-provisional-diagnosis.dto';
 import { GslRecommendations } from './entities/gsl-recommendations.entity';
 import { UpsertGslRecommendationsDto } from './dto/upsert-gsl-recommendations.dto';
+import { ClpCleftLipPalateHistory } from './entities/clp-cleft-lip-palate-history.entity';
+import { UpsertClpCleftLipPalateHistoryDto } from './dto/upsert-clp-cleft-lip-palate-history.dto';
+import { UpsertClpDevelopmentalMilestonesDto } from './dto/upsert-clp-developmental-milestones.dto';
+import { ClpDevelopmentalMilestones } from './entities/clp-developmental-milestones.entity';
+import { UpsertClpCommunicationProfileClpDto } from './dto/upsert-clp-communication-profile.dto';
+import { ClpCommunicationProfileClp } from './entities/clp-communication-profile.entity';
+import { UpsertClpSpeechArticulationDto } from './dto/upsert-clp-speech-articulation.dto';
+import { ClpSpeechArticulation } from './entities/clp-speech-articulation.entity';
+import { UpsertClpResonanceVoiceDto } from './dto/upsert-clp-resonance-voice.dto';
+import { ClpResonanceVoice } from './entities/clp-resonance-voice.entity';
+import { UpsertClpOralPeripheralMechanismExamDto } from './dto/upsert-clp-oral-peripheral-mechanism-exam.dto';
+import { ClpOralPeripheralMechanismExam } from './entities/clp-oral-peripheral-mechanism-exam.entity';
+import { ClpFormalInformalToolsUsed } from './entities/clp-formal-informal-tools-used.entity';
+import { UpsertClpFormalInformalToolsUsedDto } from './dto/upsert-clp-formal-informal-tools-used.dto';
+import { UpsertClpDiagnosticImpressionDto } from './dto/upsert-clp-diagnostic-impression.dto';
+import { ClpDiagnosticImpression } from './entities/clp-diagnostic-impression.entity';
+import { UpsertClpRecommendationsDto } from './dto/upsert-clp-recommendations.dto';
+import { ClpRecommendations } from './entities/clp-recommendations.entity';
 
 @Injectable()
 export class SpeechTherapistService {
@@ -45,6 +63,24 @@ export class SpeechTherapistService {
     private readonly gslProvisionalDiagnosisRepository: Repository<GslProvisionalDiagnosis>,
     @InjectRepository(GslRecommendations)
     private readonly gslRecommendationsRepository: Repository<GslRecommendations>,
+    @InjectRepository(ClpCleftLipPalateHistory)
+    private readonly clpCleftLipPalateHistoryRepository: Repository<ClpCleftLipPalateHistory>,
+    @InjectRepository(ClpDevelopmentalMilestones)
+    private readonly clpDevelopmentalMilestonesRepository: Repository<ClpDevelopmentalMilestones>,
+    @InjectRepository(ClpCommunicationProfileClp)
+    private readonly clpCommunicationProfileRepository: Repository<ClpCommunicationProfileClp>,
+    @InjectRepository(ClpSpeechArticulation)
+    private readonly clpSpeechArticulationRepository: Repository<ClpSpeechArticulation>,
+    @InjectRepository(ClpResonanceVoice)
+    private readonly clpResonanceVoiceRepository: Repository<ClpResonanceVoice>,
+    @InjectRepository(ClpOralPeripheralMechanismExam)
+    private readonly clpOralPeripheralMechanismExamRepository: Repository<ClpOralPeripheralMechanismExam>,
+    @InjectRepository(ClpFormalInformalToolsUsed)
+    private readonly clpFormalInformalToolsUsedRepository: Repository<ClpFormalInformalToolsUsed>,
+    @InjectRepository(ClpDiagnosticImpression)
+    private readonly clpDiagnosticImpressionRepository: Repository<ClpDiagnosticImpression>,
+    @InjectRepository(ClpRecommendations)
+    private readonly clpRecommendationsRepository: Repository<ClpRecommendations>,
   ) {}
 
   protected async baseUpsert(
@@ -187,5 +223,132 @@ export class SpeechTherapistService {
     loginUserId: number,
   ) {
     return this.baseUpsert(this.gslRecommendationsRepository, dto, loginUserId);
+  }
+
+  async upsertClpCleftLipPalateHistory(
+    dto: UpsertClpCleftLipPalateHistoryDto,
+    loginUserId: number,
+  ) {
+    try {
+      return this.baseUpsert(
+        this.clpCleftLipPalateHistoryRepository,
+        dto,
+        loginUserId,
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  async upsertClpDevelopmentalMilestones(
+    dto: UpsertClpDevelopmentalMilestonesDto,
+    loginUserId: number,
+  ) {
+    try {
+      return this.baseUpsert(
+        this.clpDevelopmentalMilestonesRepository,
+        dto,
+        loginUserId,
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  async upsertClpCommunicationProfile(
+    dto: UpsertClpCommunicationProfileClpDto,
+    loginUserId: number,
+  ) {
+    try {
+      return this.baseUpsert(
+        this.clpCommunicationProfileRepository,
+        dto,
+        loginUserId,
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  async upsertClpSpeechArticulation(
+    dto: UpsertClpSpeechArticulationDto,
+    loginUserId: number,
+  ) {
+    try {
+      return this.baseUpsert(
+        this.clpSpeechArticulationRepository,
+        dto,
+        loginUserId,
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  async upsertClpResonanceVoice(
+    dto: UpsertClpResonanceVoiceDto,
+    loginUserId: number,
+  ) {
+    try {
+      return this.baseUpsert(
+        this.clpResonanceVoiceRepository,
+        dto,
+        loginUserId,
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  async upsertClpOralPeripheralMechanismExam(
+    dto: UpsertClpOralPeripheralMechanismExamDto,
+    loginUserId: number,
+  ) {
+    try {
+      return this.baseUpsert(
+        this.clpOralPeripheralMechanismExamRepository,
+        dto,
+        loginUserId,
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  async upsertClpFormalInformalToolsUsed(
+    dto: UpsertClpFormalInformalToolsUsedDto,
+    loginUserId: number,
+  ) {
+    try {
+      return this.baseUpsert(
+        this.clpFormalInformalToolsUsedRepository,
+        dto,
+        loginUserId,
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  async upsertClpDiagnosticImpression(
+    dto: UpsertClpDiagnosticImpressionDto,
+    loginUserId: number,
+  ) {
+    try {
+      return this.baseUpsert(
+        this.clpDiagnosticImpressionRepository,
+        dto,
+        loginUserId,
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  async upsertClpRecommendations(
+    dto: UpsertClpRecommendationsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.clpRecommendationsRepository, dto, loginUserId);
   }
 }

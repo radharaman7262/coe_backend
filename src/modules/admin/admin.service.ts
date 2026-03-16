@@ -687,10 +687,12 @@ export class AdminService {
 
       const total = await this.userRepository
         .createQueryBuilder('u')
+        .leftJoin('educatormaster', 'edu', 'edu.userId = u.id')
         .where('u.roleId NOT IN (:...excludedRoles)', {
           excludedRoles: [1, 2],
         })
         .andWhere('u.status IN (0,1)')
+        .andWhere('edu.createdBy = :adminId', { adminId })
         .getCount();
 
       return {
