@@ -21,6 +21,7 @@ import { UpsertGslFormalToolUsedDto } from './dto/upsert-gsl-formal-tool-used.dt
 import { UpsertGslDiagnosticFormulationDto } from './dto/upsert-gsl-diagnostic-formulation.dto';
 import { UpsertGslProvisionalDiagnosisDto } from './dto/upsert-gsl-provisional-diagnosis.dto';
 import { UpsertGslRecommendationsDto } from './dto/upsert-gsl-recommendations.dto';
+import { UpsertCpCerebralPalsyHistoryDto } from './dto/upsert-cp-cerebral-palsy-history.dto';
 
 @Controller('speech-therapist')
 export class SpeechTherapistController {
@@ -174,5 +175,22 @@ export class SpeechTherapistController {
     const loginUserId = req.user.userId;
 
     return this.speechTherapistService.upsertRecommendations(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('cp-cerebral-palsy-history')
+  @ApiOperation({ summary: 'Upsert CP Cerebral Palsy History' })
+  @ApiBody({ type: UpsertCpCerebralPalsyHistoryDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertCpCerebralPalsyHistory(
+    @Body() dto: UpsertCpCerebralPalsyHistoryDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertCpCerebralPalsyHistory(
+      dto,
+      loginUserId,
+    );
   }
 }

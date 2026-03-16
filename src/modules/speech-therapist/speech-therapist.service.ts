@@ -23,6 +23,8 @@ import { GslProvisionalDiagnosis } from './entities/gsl-provisional-diagnosis.en
 import { UpsertGslProvisionalDiagnosisDto } from './dto/upsert-gsl-provisional-diagnosis.dto';
 import { GslRecommendations } from './entities/gsl-recommendations.entity';
 import { UpsertGslRecommendationsDto } from './dto/upsert-gsl-recommendations.dto';
+import { CpCerebralPalsyHistory } from './entities/cp-cerebral-palsy-history.entity';
+import { UpsertCpCerebralPalsyHistoryDto } from './dto/upsert-cp-cerebral-palsy-history.dto';
 
 @Injectable()
 export class SpeechTherapistService {
@@ -45,6 +47,8 @@ export class SpeechTherapistService {
     private readonly gslProvisionalDiagnosisRepository: Repository<GslProvisionalDiagnosis>,
     @InjectRepository(GslRecommendations)
     private readonly gslRecommendationsRepository: Repository<GslRecommendations>,
+    @InjectRepository(CpCerebralPalsyHistory)
+    private readonly cpCerebralPalsyHistoryRepository: Repository<CpCerebralPalsyHistory>,
   ) {}
 
   protected async baseUpsert(
@@ -187,5 +191,16 @@ export class SpeechTherapistService {
     loginUserId: number,
   ) {
     return this.baseUpsert(this.gslRecommendationsRepository, dto, loginUserId);
+  }
+
+  async upsertCpCerebralPalsyHistory(
+    dto: UpsertCpCerebralPalsyHistoryDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.cpCerebralPalsyHistoryRepository,
+      dto,
+      loginUserId,
+    );
   }
 }

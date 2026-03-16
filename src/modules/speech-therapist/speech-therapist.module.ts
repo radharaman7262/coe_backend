@@ -11,6 +11,7 @@ import { GslFormalToolUsed } from './entities/gsl-formal-tool-used.entity';
 import { GslDiagnosticFormulation } from './entities/gsl-diagnostic-formulation.entity';
 import { GslProvisionalDiagnosis } from './entities/gsl-provisional-diagnosis.entity';
 import { GslRecommendations } from './entities/gsl-recommendations.entity';
+import { CpCerebralPalsyHistory } from './entities/cp-cerebral-palsy-history.entity';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { GslRecommendations } from './entities/gsl-recommendations.entity';
       GslDiagnosticFormulation,
       GslProvisionalDiagnosis,
       GslRecommendations,
+      CpCerebralPalsyHistory,
     ]),
   ],
   controllers: [SpeechTherapistController],
