@@ -25,10 +25,17 @@ import { UpsertOtBalanceDto } from './dto/upsert-ot-balance.dto';
 import { OtBalance } from './entities/ot-balance.entity';
 import { OtSpeedAgility } from './entities/ot-speed-agility.entity';
 import { UpsertOtSpeedAgilityDto } from './dto/upsert-ot-speed-agility.dto';
-import { TransferMapping } from '../slots/entities/slot.entity';
+import {
+  SlotBookingMaster,
+  SlotTimeMaster,
+  TransferMapping,
+} from '../slots/entities/slot.entity';
 import { Student } from '../students/entities/student.entity';
 import { Goals } from '../clinical-psychologist/entities/goals.entity';
-import { UserMaster } from '../users/entities/user.entity';
+import {
+  UserMaster,
+  UserSpecializationMapping,
+} from '../users/entities/user.entity';
 import { OtEndurance } from './entities/ot-endurance.entity';
 import { UpsertOtEnduranceDto } from './dto/upsert-ot-endurance.dto';
 import { OtReflexes } from './entities/ot-reflexes.entity';
@@ -51,6 +58,15 @@ import { OtCognitivePerceptualSkills } from './entities/ot-cognitive-perceptual-
 import { UpsertOtCognitivePerceptualSkillsDto } from './dto/upsert-ot-cognitive-perceptual-skills.dto';
 import { OtCognitiveSkillsAssessmentChecklist } from './entities/ot-cognitive-skills-assessment-checklist.entity';
 import { UpsertOtCognitiveSkillsAssessmentChecklistDto } from './dto/upsert-ot-cognitive-skills-assessment-checklist.dto';
+import { OtPerceptualSkillsAssessmentChecklist } from './entities/ot-perceptual-skills-assessment-checklist.entity';
+import { UpsertOtPerceptualSkillsAssessmentChecklistDto } from './dto/upsert-ot-perceptual-skills-assessment-checklist.dto';
+import { OtCommunicationSkills } from './entities/ot-communication-skills.entity';
+import { UpsertOtCommunicationSkillsDto } from './entities/upsert-ot-communication-skills.dto';
+import { OtEmotionalAwarenessExpression } from './entities/ot-emotional-awareness-expression.entity';
+import { UpsertOtEmotionalAwarenessExpressionDto } from './dto/upsert-ot-emotional-awareness-expression.dto';
+import { OtSelfRegulationCoping } from './entities/ot-self-regulation-coping.entity';
+import { UpsertOtSelfRegulationCopingDto } from './dto/upsert-ot-self-regulation-coping.dto';
+import { formatDate, formatTime } from 'src/utils/formatDate';
 
 @Injectable()
 export class OtService {
@@ -86,6 +102,8 @@ export class OtService {
     private readonly otInHandManipulationRepository: Repository<OtInHandManipulation>,
     @InjectRepository(OtCoordination)
     private readonly otCoordinationRepository: Repository<OtCoordination>,
+    @InjectRepository(UserSpecializationMapping)
+    private readonly userSpecializationMappingRepository: Repository<UserSpecializationMapping>,
     @InjectRepository(OtNonEquilibriumTests)
     private readonly otNonEquilibriumTestsRepository: Repository<OtNonEquilibriumTests>,
     @InjectRepository(OtEquilibriumTests)
@@ -96,6 +114,14 @@ export class OtService {
     private readonly otCognitivePerceptualSkillsRepository: Repository<OtCognitivePerceptualSkills>,
     @InjectRepository(OtCognitiveSkillsAssessmentChecklist)
     private otCognitiveSkillsAssessmentChecklistRepository: Repository<OtCognitiveSkillsAssessmentChecklist>,
+    @InjectRepository(OtPerceptualSkillsAssessmentChecklist)
+    private otPerceptualSkillsRepository: Repository<OtPerceptualSkillsAssessmentChecklist>,
+    @InjectRepository(OtCommunicationSkills)
+    private otCommunicationSkillsRepository: Repository<OtCommunicationSkills>,
+    @InjectRepository(OtEmotionalAwarenessExpression)
+    private otEmotionalAwarenessExpressionRepository: Repository<OtEmotionalAwarenessExpression>,
+    @InjectRepository(OtSelfRegulationCoping)
+    private otSelfRegulationCopingRepository: Repository<OtSelfRegulationCoping>,
   ) {}
 
   protected async baseUpsert(
@@ -294,6 +320,45 @@ export class OtService {
     );
   }
 
+  async upsertOtPerceptualSkillsAssessmentChecklist(
+    dto: UpsertOtPerceptualSkillsAssessmentChecklistDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otPerceptualSkillsRepository, dto, loginUserId);
+  }
+
+  async upsertOtCommunicationSkills(
+    dto: UpsertOtCommunicationSkillsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otCommunicationSkillsRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertOtEmotionalAwarenessExpression(
+    dto: UpsertOtEmotionalAwarenessExpressionDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otEmotionalAwarenessExpressionRepository,
+      dto,
+      loginUserId,
+    );
+  }
+  async upsertOtSelfRegulationCoping(
+    dto: UpsertOtSelfRegulationCopingDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otSelfRegulationCopingRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
   async dashboardStats(userId: number) {
     try {
       const result = await this.transferMappingRepository
@@ -324,6 +389,161 @@ export class OtService {
         throw new HttpException(err.response.data.error, err.response.status);
       }
       throw new HttpException(err, HttpStatus.NOT_FOUND);
+    }
+  }
+
+  async getOtStudents(userId: number) {
+    try {
+      const getStudents = await this.transferMappingRepository
+        .createQueryBuilder('tm')
+        .innerJoin(
+          UserSpecializationMapping,
+          'usm',
+          'usm.specializationId = tm.toSpecializationId AND usm.userId = tm.toId',
+        )
+        .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
+        .leftJoin(
+          OtChiefComplaintsObservations,
+          'ot',
+          'tm.toId = ot.updatedBy AND tm.studentId = ot.studentId',
+        )
+        .select(
+          'sm.id, sm.name, sm.gender, sm.gradeId, (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus',
+        )
+        .where('usm.specializationId = 2 AND usm.userId = ' + userId)
+        .getRawMany();
+
+      return getStudents;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.NOT_FOUND);
+    }
+  }
+
+  async getOtStudentsList(
+    userId: number,
+    page: number,
+    limit: number,
+    search: any,
+    status: string,
+  ) {
+    try {
+      const offset = (page - 1) * limit;
+
+      let query = this.transferMappingRepository
+        .createQueryBuilder('tm')
+        .innerJoin(
+          UserSpecializationMapping,
+          'usm',
+          'usm.specializationId = tm.toSpecializationId AND usm.userId = tm.toId',
+        )
+        .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
+        .leftJoin(
+          OtChiefComplaintsObservations,
+          'ot',
+          'tm.toId = ot.updatedBy AND tm.studentId = ot.studentId',
+        )
+        .leftJoin(
+          UserMaster,
+          'um',
+          'tm.fromId = um.id AND tm.fromSpecializationId = 1',
+        )
+        .leftJoin(
+          SlotBookingMaster,
+          'sbm',
+          'sbm.userId = usm.userId AND sbm.studentId = sm.id AND sbm.toSpecializationId = tm.toSpecializationId',
+        )
+        .leftJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
+        .select(
+          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, concat(um.firstName," ",um.lastName) AS psychologist , (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus, ifnull(sbm.bookingDate,"-") bookingDate, (case when sbm.id IS NULL then "Pending" ELSE "Scheduled" end) sessionStatus, stm.startTime, stm.endTime',
+        )
+        .where('usm.specializationId = 2 AND usm.userId = ' + userId);
+
+      if (search) {
+        query.andWhere(
+          '(sm.id like "%' + search + '%" or sm.name like "%' + search + '%")',
+        );
+      }
+
+      if (status) {
+        if (status == 'Pending') {
+          query.andWhere('sbm.id IS NULL');
+        } else {
+          query.andWhere('sbm.id IS not NULL');
+        }
+      }
+
+      const total = await query.getCount();
+
+      const getStudents = await query.offset(offset).limit(limit).getRawMany();
+
+      return {
+        page,
+        limit,
+        total,
+        data: getStudents,
+      };
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.NOT_FOUND);
+    }
+  }
+
+  async upcomingSession(
+    userId: number,
+    userSpecializationId: number,
+    page: number,
+    limit: number,
+  ) {
+    try {
+      const offset = (page - 1) * limit;
+
+      const date = formatDate(new Date());
+      const time = formatTime(new Date());
+
+      let query = this.transferMappingRepository
+        .createQueryBuilder('tm')
+        .innerJoin(
+          UserSpecializationMapping,
+          'usm',
+          'usm.specializationId = tm.toSpecializationId AND usm.userId = tm.toId',
+        )
+        .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
+        .innerJoin(
+          SlotBookingMaster,
+          'sbm',
+          'sbm.userId = usm.userId AND sbm.studentId = sm.id AND sbm.toSpecializationId = tm.toSpecializationId',
+        )
+        .innerJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
+        .select(
+          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, ifnull(sbm.title,"-") bookingTitle, ifnull(sbm.bookingDate,"-") bookingDate, stm.startTime',
+        )
+        .where(
+          'usm.specializationId = ' +
+            userSpecializationId +
+            ' AND usm.userId = ' +
+            userId +
+            ' and (sbm.bookingDate >= "' +
+            date +
+            '" or (sbm.bookingDate = "' +
+            date +
+            '" and stm.startTime >="' +
+            time +
+            '"))',
+        )
+        .getRawMany();
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
     }
   }
 }

@@ -8,12 +8,13 @@ import {
   Delete,
   UseGuards,
   Req,
+  Query,
 } from '@nestjs/common';
 import { OtService } from './ot.service';
 import { CreateOtDto } from './dto/create-ot.dto';
 import { UpdateOtDto } from './dto/update-ot.dto';
 import { JwtAuthGuard } from '../auth/access-control/jwt-auth.guard';
-import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { UpsertOtChiefComplaintsObservationsDto } from './dto/upsert-ot-chief-complaints-observations.dto';
 import { UpsertOtChiefComplaintDetailAnalysisDto } from './dto/upsert-ot-chief-complaint-detail-analysis.dto';
 import { UpsertOtGrossMotorSkillsDto } from './dto/upsert-ot-gross-motor-skills.dto';
@@ -33,6 +34,10 @@ import { UpsertOtEquilibriumTestsDto } from './dto/upsert-ot-equilibrium-tests.d
 import { UpsertOtSensoryProcessingDto } from './dto/upsert-ot-sensory-processing.dto';
 import { UpsertOtCognitivePerceptualSkillsDto } from './dto/upsert-ot-cognitive-perceptual-skills.dto';
 import { UpsertOtCognitiveSkillsAssessmentChecklistDto } from './dto/upsert-ot-cognitive-skills-assessment-checklist.dto';
+import { UpsertOtPerceptualSkillsAssessmentChecklistDto } from './dto/upsert-ot-perceptual-skills-assessment-checklist.dto';
+import { UpsertOtCommunicationSkillsDto } from './entities/upsert-ot-communication-skills.dto';
+import { UpsertOtEmotionalAwarenessExpressionDto } from './dto/upsert-ot-emotional-awareness-expression.dto';
+import { UpsertOtSelfRegulationCopingDto } from './dto/upsert-ot-self-regulation-coping.dto';
 
 @Controller('ot')
 export class OtController {
@@ -297,6 +302,68 @@ export class OtController {
     );
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Post('perceptual-skills-assessment-checklist')
+  @ApiOperation({ summary: 'Upsert OT Perceptual Skills Assessment Checklist' })
+  @ApiBody({ type: UpsertOtPerceptualSkillsAssessmentChecklistDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtPerceptualSkillsAssessmentChecklist(
+    @Body() dto: UpsertOtPerceptualSkillsAssessmentChecklistDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtPerceptualSkillsAssessmentChecklist(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('communication-skills')
+  @ApiOperation({ summary: 'Upsert OT Communication Skills' })
+  @ApiBody({ type: UpsertOtCommunicationSkillsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtCommunicationSkills(
+    @Body() dto: UpsertOtCommunicationSkillsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtCommunicationSkills(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('emotional-awareness-expression')
+  @ApiOperation({ summary: 'Upsert OT Emotional Awareness & Expression' })
+  @ApiBody({ type: UpsertOtEmotionalAwarenessExpressionDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtEmotionalAwarenessExpression(
+    @Body() dto: UpsertOtEmotionalAwarenessExpressionDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtEmotionalAwarenessExpression(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('self-regulation-coping')
+  @ApiOperation({ summary: 'Upsert OT Self Regulation & Coping' })
+  @ApiBody({ type: UpsertOtSelfRegulationCopingDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtSelfRegulationCoping(
+    @Body() dto: UpsertOtSelfRegulationCopingDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtSelfRegulationCoping(dto, loginUserId);
+  }
+
   constructor(private readonly otService: OtService) {}
 
   @UseGuards(JwtAuthGuard)
@@ -304,5 +371,54 @@ export class OtController {
   async dashboardStats(@Req() request: any) {
     const userId = +request?.user?.userId;
     return this.otService.dashboardStats(userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('students')
+  async getOtStudents(@Req() request: any) {
+    const userId = +request?.user?.userId;
+    return this.otService.getOtStudents(userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('students-list')
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'status', required: false })
+  async getOtStudentsList(
+    @Req() request: any,
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+    @Query('search') search?: string,
+    @Query('status') status?: string,
+  ) {
+    const userId = +request?.user?.userId;
+    return this.otService.getOtStudentsList(
+      userId,
+      Number(page),
+      Number(limit),
+      search,
+      status,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('upcoming-session')
+  @ApiQuery({ name: 'page', required: false, default: 1 })
+  @ApiQuery({ name: 'limit', required: false, default: 10 })
+  async upcomingSession(
+    @Req() req: Request,
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+  ) {
+    const userId = (req as any).user?.userId;
+    const userSpecializationId = (req as any).user?.specializationId;
+    return this.otService.upcomingSession(
+      +userId,
+      +userSpecializationId,
+      page,
+      limit,
+    );
   }
 }
