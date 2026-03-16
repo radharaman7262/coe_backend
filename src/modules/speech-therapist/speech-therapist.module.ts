@@ -12,6 +12,23 @@ import { GslDiagnosticFormulation } from './entities/gsl-diagnostic-formulation.
 import { GslProvisionalDiagnosis } from './entities/gsl-provisional-diagnosis.entity';
 import { GslRecommendations } from './entities/gsl-recommendations.entity';
 import { CpCerebralPalsyHistory } from './entities/cp-cerebral-palsy-history.entity';
+import { ClpCleftLipPalateHistory } from './entities/clp-cleft-lip-palate-history.entity';
+import { ClpDevelopmentalMilestones } from './entities/clp-developmental-milestones.entity';
+import { ClpCommunicationProfileClp } from './entities/clp-communication-profile.entity';
+import { ClpSpeechArticulation } from './entities/clp-speech-articulation.entity';
+import { ClpResonanceVoice } from './entities/clp-resonance-voice.entity';
+import { ClpOralPeripheralMechanismExam } from './entities/clp-oral-peripheral-mechanism-exam.entity';
+import { ClpFormalInformalToolsUsed } from './entities/clp-formal-informal-tools-used.entity';
+import { ClpDiagnosticImpression } from './entities/clp-diagnostic-impression.entity';
+import { ClpRecommendations } from './entities/clp-recommendations.entity';
+import { CpCommunicationProfile } from './entities/cp-communication-profile.entity';
+import { CpSpeechMotorAssessment } from './entities/cp-speech-motor-assessment.entity';
+import { CpOralPeripheralMechanismExam } from './entities/cp-oral-peripheral-mechanism-exam.entity';
+import { CpAacAlternateModes } from './entities/cp-aac-alternate-modes.entity';
+import { CpFormalInformalToolUsed } from './entities/cp-formal-informal-tool-used.entity';
+import { CpDiagnosticImpression } from './entities/cp-diagnostic-impression.entity';
+import { CpProvisionalDiagnosis } from './entities/cp-provisional-diagnosis.entity';
+import { CpRecommendations } from './entities/cp-recommendations.entity';
 
 @Module({
   imports: [
@@ -26,6 +43,23 @@ import { CpCerebralPalsyHistory } from './entities/cp-cerebral-palsy-history.ent
       GslProvisionalDiagnosis,
       GslRecommendations,
       CpCerebralPalsyHistory,
+      ClpCleftLipPalateHistory,
+      ClpDevelopmentalMilestones,
+      ClpCommunicationProfileClp,
+      ClpSpeechArticulation,
+      ClpResonanceVoice,
+      ClpOralPeripheralMechanismExam,
+      ClpFormalInformalToolsUsed,
+      ClpDiagnosticImpression,
+      ClpRecommendations,
+      CpCommunicationProfile,
+      CpSpeechMotorAssessment,
+      CpOralPeripheralMechanismExam,
+      CpAacAlternateModes,
+      CpFormalInformalToolUsed,
+      CpDiagnosticImpression,
+      CpProvisionalDiagnosis,
+      CpRecommendations,
     ]),
   ],
   controllers: [SpeechTherapistController],
