@@ -10,7 +10,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 
-@Entity('menuMaster')
+@Entity('menumaster')
 export class MenuMaster extends Base {
   @Column({ type: 'varchar' })
   name: string;

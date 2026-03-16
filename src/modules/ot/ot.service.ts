@@ -67,6 +67,10 @@ import { UpsertOtEmotionalAwarenessExpressionDto } from './dto/upsert-ot-emotion
 import { OtSelfRegulationCoping } from './entities/ot-self-regulation-coping.entity';
 import { UpsertOtSelfRegulationCopingDto } from './dto/upsert-ot-self-regulation-coping.dto';
 import { formatDate, formatTime } from 'src/utils/formatDate';
+import { OtBehavior } from './entities/ot-behavior.entity';
+import { UpsertOtBehaviorDto } from './dto/upsert-ot-behavior.dto';
+import { OtSocialSkills } from './entities/ot-social-skills.entity';
+import { UpsertOtSocialSkillsDto } from './dto/upsert-ot-social-skills.dto';
 
 @Injectable()
 export class OtService {
@@ -122,6 +126,10 @@ export class OtService {
     private otEmotionalAwarenessExpressionRepository: Repository<OtEmotionalAwarenessExpression>,
     @InjectRepository(OtSelfRegulationCoping)
     private otSelfRegulationCopingRepository: Repository<OtSelfRegulationCoping>,
+    @InjectRepository(OtBehavior)
+    private otBehaviorRepository: Repository<OtBehavior>,
+    @InjectRepository(OtSocialSkills)
+    private otSocialSkillsRepository: Repository<OtSocialSkills>,
   ) {}
 
   protected async baseUpsert(
@@ -357,6 +365,17 @@ export class OtService {
       dto,
       loginUserId,
     );
+  }
+
+  async upsertOtBehavior(dto: UpsertOtBehaviorDto, loginUserId: number) {
+    return this.baseUpsert(this.otBehaviorRepository, dto, loginUserId);
+  }
+
+  async upsertOtSocialSkills(
+    dto: UpsertOtSocialSkillsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otSocialSkillsRepository, dto, loginUserId);
   }
 
   async dashboardStats(userId: number) {
