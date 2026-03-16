@@ -21,6 +21,7 @@ import { UpsertGslFormalToolUsedDto } from './dto/upsert-gsl-formal-tool-used.dt
 import { UpsertGslDiagnosticFormulationDto } from './dto/upsert-gsl-diagnostic-formulation.dto';
 import { UpsertGslProvisionalDiagnosisDto } from './dto/upsert-gsl-provisional-diagnosis.dto';
 import { UpsertGslRecommendationsDto } from './dto/upsert-gsl-recommendations.dto';
+import { UpsertCpCerebralPalsyHistoryDto } from './dto/upsert-cp-cerebral-palsy-history.dto';
 import { UpsertClpCleftLipPalateHistoryDto } from './dto/upsert-clp-cleft-lip-palate-history.dto';
 import { UpsertClpDevelopmentalMilestonesDto } from './dto/upsert-clp-developmental-milestones.dto';
 import { UpsertClpCommunicationProfileClpDto } from './dto/upsert-clp-communication-profile.dto';
@@ -30,6 +31,14 @@ import { UpsertClpOralPeripheralMechanismExamDto } from './dto/upsert-clp-oral-p
 import { UpsertClpFormalInformalToolsUsedDto } from './dto/upsert-clp-formal-informal-tools-used.dto';
 import { UpsertClpDiagnosticImpressionDto } from './dto/upsert-clp-diagnostic-impression.dto';
 import { UpsertClpRecommendationsDto } from './dto/upsert-clp-recommendations.dto';
+import { UpsertCpCommunicationProfileDto } from './dto/upsert-cp-communication-profile.dto';
+import { UpsertCpSpeechMotorAssessmentDto } from './dto/upsert-cp-speech-motor-assessment.dto';
+import { UpsertCpOralPeripheralMechanismDto } from './dto/upsert-cp-oral-peripheral-mechanism.dto';
+import { UpsertCpAacAlternateModesDto } from './dto/upsert-cp-aac-alternate-modes.dto';
+import { UpsertCpFormalInformalToolUsedDto } from './dto/upsert-cp-formal-informal-tool-used.dto';
+import { UpsertCpDiagnosticImpressionDto } from './dto/upsert-cp-diagnostic-impression.dto';
+import { UpsertCpProvisionalDiagnosisDto } from './dto/upsert-cp-provisional-diagnosis.dto';
+import { UpsertCpRecommendationsDto } from './dto/upsert-cp-recommendations.dto';
 
 @Controller('speech-therapist')
 export class SpeechTherapistController {
@@ -333,6 +342,159 @@ export class SpeechTherapistController {
     const loginUserId = req.user.userId;
 
     return this.speechTherapistService.upsertClpRecommendations(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('cp-cerebral-palsy-history')
+  @ApiOperation({ summary: 'Upsert CP Cerebral Palsy History' })
+  @ApiBody({ type: UpsertCpCerebralPalsyHistoryDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertCpCerebralPalsyHistory(
+    @Body() dto: UpsertCpCerebralPalsyHistoryDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertCpCerebralPalsyHistory(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('cp-communication-profile')
+  @ApiOperation({ summary: 'Upsert CP Communication Profile' })
+  @ApiBody({ type: UpsertCpCommunicationProfileDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertCpCommunicationProfile(
+    @Body() dto: UpsertCpCommunicationProfileDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertCpCommunicationProfile(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('cp-speech-motor-assessment')
+  @ApiOperation({ summary: 'Upsert CP Speech Motor Assessment' })
+  @ApiBody({ type: UpsertCpSpeechMotorAssessmentDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertCpSpeechMotorAssessment(
+    @Body() dto: UpsertCpSpeechMotorAssessmentDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertCpSpeechMotorAssessment(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('cp-oral-peripheral-mechanism')
+  @ApiOperation({ summary: 'Upsert CP Oral Peripheral Mechanism Exam' })
+  @ApiBody({ type: UpsertCpOralPeripheralMechanismDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertCpOralPeripheralMechanism(
+    @Body() dto: UpsertCpOralPeripheralMechanismDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertCpOralPeripheralMechanism(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('cp-aac-alternate-modes')
+  @ApiOperation({ summary: 'Upsert CP AAC Alternate Modes' })
+  @ApiBody({ type: UpsertCpAacAlternateModesDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertCpAacAlternateModes(
+    @Body() dto: UpsertCpAacAlternateModesDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertCpAacAlternateModes(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('cp-formal-informal-tool-used')
+  @ApiOperation({ summary: 'Upsert CP Formal Informal Tools Used' })
+  @ApiBody({ type: UpsertCpFormalInformalToolUsedDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertCpFormalInformalToolUsed(
+    @Body() dto: UpsertCpFormalInformalToolUsedDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertCpFormalInformalToolUsed(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('cp-diagnostic-impression')
+  @ApiOperation({ summary: 'Upsert CP Diagnostic Impression' })
+  @ApiBody({ type: UpsertCpDiagnosticImpressionDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertCpDiagnosticImpression(
+    @Body() dto: UpsertCpDiagnosticImpressionDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertCpDiagnosticImpression(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('cp-provisional-diagnosis')
+  @ApiOperation({ summary: 'Upsert CP Provisional Diagnosis' })
+  @ApiBody({ type: UpsertCpProvisionalDiagnosisDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertCpProvisionalDiagnosis(
+    @Body() dto: UpsertCpProvisionalDiagnosisDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertCpProvisionalDiagnosis(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('cp-recommendations')
+  @ApiOperation({ summary: 'Upsert CP Recommendations' })
+  @ApiBody({ type: UpsertCpRecommendationsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertCpRecommendations(
+    @Body() dto: UpsertCpRecommendationsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertCpRecommendations(
       dto,
       loginUserId,
     );

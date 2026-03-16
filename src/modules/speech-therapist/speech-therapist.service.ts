@@ -23,6 +23,8 @@ import { GslProvisionalDiagnosis } from './entities/gsl-provisional-diagnosis.en
 import { UpsertGslProvisionalDiagnosisDto } from './dto/upsert-gsl-provisional-diagnosis.dto';
 import { GslRecommendations } from './entities/gsl-recommendations.entity';
 import { UpsertGslRecommendationsDto } from './dto/upsert-gsl-recommendations.dto';
+import { CpCerebralPalsyHistory } from './entities/cp-cerebral-palsy-history.entity';
+import { UpsertCpCerebralPalsyHistoryDto } from './dto/upsert-cp-cerebral-palsy-history.dto';
 import { ClpCleftLipPalateHistory } from './entities/clp-cleft-lip-palate-history.entity';
 import { UpsertClpCleftLipPalateHistoryDto } from './dto/upsert-clp-cleft-lip-palate-history.dto';
 import { UpsertClpDevelopmentalMilestonesDto } from './dto/upsert-clp-developmental-milestones.dto';
@@ -41,6 +43,21 @@ import { UpsertClpDiagnosticImpressionDto } from './dto/upsert-clp-diagnostic-im
 import { ClpDiagnosticImpression } from './entities/clp-diagnostic-impression.entity';
 import { UpsertClpRecommendationsDto } from './dto/upsert-clp-recommendations.dto';
 import { ClpRecommendations } from './entities/clp-recommendations.entity';
+import { CpCommunicationProfile } from './entities/cp-communication-profile.entity';
+import { UpsertCpCommunicationProfileDto } from './dto/upsert-cp-communication-profile.dto';
+import { CpSpeechMotorAssessment } from './entities/cp-speech-motor-assessment.entity';
+import { UpsertCpSpeechMotorAssessmentDto } from './dto/upsert-cp-speech-motor-assessment.dto';
+import { CpOralPeripheralMechanismExam } from './entities/cp-oral-peripheral-mechanism-exam.entity';
+import { UpsertCpOralPeripheralMechanismDto } from './dto/upsert-cp-oral-peripheral-mechanism.dto';
+import { CpAacAlternateModes } from './entities/cp-aac-alternate-modes.entity';
+import { UpsertCpAacAlternateModesDto } from './dto/upsert-cp-aac-alternate-modes.dto';
+import { CpFormalInformalToolUsed } from './entities/cp-formal-informal-tool-used.entity';
+import { UpsertCpFormalInformalToolUsedDto } from './dto/upsert-cp-formal-informal-tool-used.dto';
+import { CpDiagnosticImpression } from './entities/cp-diagnostic-impression.entity';
+import { CpProvisionalDiagnosis } from './entities/cp-provisional-diagnosis.entity';
+import { UpsertCpProvisionalDiagnosisDto } from './dto/upsert-cp-provisional-diagnosis.dto';
+import { CpRecommendations } from './entities/cp-recommendations.entity';
+import { UpsertCpRecommendationsDto } from './dto/upsert-cp-recommendations.dto';
 
 @Injectable()
 export class SpeechTherapistService {
@@ -63,6 +80,8 @@ export class SpeechTherapistService {
     private readonly gslProvisionalDiagnosisRepository: Repository<GslProvisionalDiagnosis>,
     @InjectRepository(GslRecommendations)
     private readonly gslRecommendationsRepository: Repository<GslRecommendations>,
+    @InjectRepository(CpCerebralPalsyHistory)
+    private readonly cpCerebralPalsyHistoryRepository: Repository<CpCerebralPalsyHistory>,
     @InjectRepository(ClpCleftLipPalateHistory)
     private readonly clpCleftLipPalateHistoryRepository: Repository<ClpCleftLipPalateHistory>,
     @InjectRepository(ClpDevelopmentalMilestones)
@@ -81,6 +100,22 @@ export class SpeechTherapistService {
     private readonly clpDiagnosticImpressionRepository: Repository<ClpDiagnosticImpression>,
     @InjectRepository(ClpRecommendations)
     private readonly clpRecommendationsRepository: Repository<ClpRecommendations>,
+    @InjectRepository(CpCommunicationProfile)
+    private readonly cpCommunicationProfileRepository: Repository<CpCommunicationProfile>,
+    @InjectRepository(CpSpeechMotorAssessment)
+    private readonly cpSpeechMotorAssessmentRepository: Repository<CpSpeechMotorAssessment>,
+    @InjectRepository(CpOralPeripheralMechanismExam)
+    private readonly cpOralPeripheralRepository: Repository<CpOralPeripheralMechanismExam>,
+    @InjectRepository(CpAacAlternateModes)
+    private readonly cpAacAlternateModesRepository: Repository<CpAacAlternateModes>,
+    @InjectRepository(CpFormalInformalToolUsed)
+    private readonly cpFormalInformalToolUsedRepository: Repository<CpFormalInformalToolUsed>,
+    @InjectRepository(CpDiagnosticImpression)
+    private readonly cpDiagnosticImpressionRepository: Repository<CpDiagnosticImpression>,
+    @InjectRepository(CpProvisionalDiagnosis)
+    private readonly cpProvisionalDiagnosisRepository: Repository<CpProvisionalDiagnosis>,
+    @InjectRepository(CpRecommendations)
+    private readonly cpRecommendationsRepository: Repository<CpRecommendations>,
   ) {}
 
   protected async baseUpsert(
@@ -350,5 +385,96 @@ export class SpeechTherapistService {
     loginUserId: number,
   ) {
     return this.baseUpsert(this.clpRecommendationsRepository, dto, loginUserId);
+  }
+
+  async upsertCpCerebralPalsyHistory(
+    dto: UpsertCpCerebralPalsyHistoryDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.cpCerebralPalsyHistoryRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertCpCommunicationProfile(
+    dto: UpsertCpCommunicationProfileDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.cpCommunicationProfileRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertCpSpeechMotorAssessment(
+    dto: UpsertCpSpeechMotorAssessmentDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.cpSpeechMotorAssessmentRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertCpOralPeripheralMechanism(
+    dto: UpsertCpOralPeripheralMechanismDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.cpOralPeripheralRepository, dto, loginUserId);
+  }
+
+  async upsertCpAacAlternateModes(
+    dto: UpsertCpAacAlternateModesDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.cpAacAlternateModesRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertCpFormalInformalToolUsed(
+    dto: UpsertCpFormalInformalToolUsedDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.cpFormalInformalToolUsedRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertCpDiagnosticImpression(
+    dto: UpsertClpDiagnosticImpressionDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.cpDiagnosticImpressionRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertCpProvisionalDiagnosis(
+    dto: UpsertCpProvisionalDiagnosisDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.cpProvisionalDiagnosisRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertCpRecommendations(
+    dto: UpsertCpRecommendationsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.cpRecommendationsRepository, dto, loginUserId);
   }
 }
