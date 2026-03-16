@@ -35,7 +35,7 @@ export class CreateStudentDto {
 
   @IsOptional()
   @IsString()
-  gradeId?: number;
+  gradeId?: string;
 
   @IsOptional()
   @IsNumber()
