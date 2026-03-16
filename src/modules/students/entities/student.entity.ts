@@ -104,6 +104,16 @@ export class Student extends Base {
   @ManyToOne(() => UserMaster, { nullable: true })
   @JoinColumn({ name: 'updatedBy' })
   updatedBy: UserMaster | null;
+
+  @Column({
+    type: 'enum',
+    enum: ['1', '2', '3', '4', '5'],
+    nullable: true,
+    default: null,
+    comment:
+      '1=>Noschool,2=>HomeScool,3=>PlaySchool,4=>GovtSchool,5=>PVTSchool',
+  })
+  schoolType: string | null;
 }
 
 @Entity({ name: 'studentDocumentMapping' })
