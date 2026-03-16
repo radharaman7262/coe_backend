@@ -107,7 +107,7 @@ export class AdminService {
         : null;
 
       student.udiseCode = createStudentDto.udiseCode ?? null;
-      student.schoolName = createStudentDto.schoolName;
+      student.schoolName = createStudentDto.schoolName ?? null;
       student.difficulties = createStudentDto.difficulties;
       student.familyType = createStudentDto.familyType ?? null;
       student.siblings = createStudentDto.siblings ?? null;
@@ -122,7 +122,9 @@ export class AdminService {
       student.motherOccupation = createStudentDto.motherOccupation ?? null;
       student.motherPhone = createStudentDto.motherPhone ?? null;
 
-      student.grade = { id: createStudentDto.gradeId } as any;
+      student.grade = createStudentDto.gradeId
+        ? ({ id: createStudentDto.gradeId } as any)
+        : null;
 
       student.language = createStudentDto.languageId
         ? ({ id: createStudentDto.languageId } as any)
@@ -130,6 +132,7 @@ export class AdminService {
 
       student.status = 1;
       student.createdBy = uid;
+      student.schoolType = createStudentDto.schoolType ?? null;
 
       const savedStudent = await this.studentRepository.save(student);
 
