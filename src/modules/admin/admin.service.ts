@@ -768,11 +768,11 @@ export class AdminService {
 
       const qb = this.slotBookingRepo
         .createQueryBuilder('sb')
-        .leftJoin('studentMaster', 'student', 'student.id = sb.studentId')
-        .leftJoin('userMaster', 'staff', 'staff.id = sb.userId')
+        .leftJoin('studentmaster', 'student', 'student.id = sb.studentId')
+        .leftJoin('usermaster', 'staff', 'staff.id = sb.userId')
         .leftJoin('userspecializationmapping', 'usm', 'usm.userId = staff.id')
         .leftJoin('specializationmaster', 'sm', 'sm.id = usm.specializationId')
-        .leftJoin('slotTimeMaster', 'slot', 'slot.id = sb.slotId')
+        .leftJoin('slottimemaster', 'slot', 'slot.id = sb.slotId')
         .andWhere('sb.createdBy = :userId', { userId });
 
       if (status !== undefined) {
@@ -833,8 +833,8 @@ export class AdminService {
 
       const countQb = this.slotBookingRepo
         .createQueryBuilder('sb')
-        .leftJoin('studentMaster', 'student', 'student.id = sb.studentId')
-        .leftJoin('userMaster', 'staff', 'staff.id = sb.userId')
+        .leftJoin('studentmaster', 'student', 'student.id = sb.studentId')
+        .leftJoin('usermaster', 'staff', 'staff.id = sb.userId')
         .leftJoin('userspecializationmapping', 'usm', 'usm.userId = staff.id')
         .leftJoin('specializationmaster', 'sm', 'sm.id = usm.specializationId')
         .andWhere('sb.createdBy = :userId', { userId });
