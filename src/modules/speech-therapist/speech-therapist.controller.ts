@@ -49,6 +49,16 @@ import { UpsertFlcSeverityRatingDto } from './dto/upsert-flc-severity-rating.dto
 import { UpsertFlcClinicalImpressionDto } from './dto/upsert.flc-clinical-impression.dto';
 import { UpsertFlcRecommendationsDto } from './dto/upsert-flc-recommendations.dto';
 
+import { UpsertVoiceCaseHistoryVoiceSpecificDto } from './dto/upsert-voice-case-history.dto';
+import { UpsertVoiceBehavioralClinicalObservationsDto } from './dto/voice-behavioral-clincal-observations.dto';
+import { UpsertVoicePerceptionAnalysisDto } from './dto/upsert-voice-perception-analysis.dto';
+import { UpsertVoiceAcousticAnalysisDto } from './dto/upsert-voice-acoustic-analysis.dto';
+import { UpsertVoiceAerodynamicPhysiologicalAspectsDto } from './dto/upsert-voice-aerodynamic-physiological-aspects.dto';
+import { UpsertVoiceOralPeripheralMechanismExaminationDto } from './dto/upsert-voice-oral-peripheral-mechanism-examination.dto';
+import { UpsertVoiceImpactCommunicationPsychosocialFunctioningDto } from './dto/upsert-voice-impact-communication-psychosocial-functioning.dto';
+import { UpsertVoiceFormalToolsUsedDto } from './dto/upsert-voice-formal-tools-used.dto';
+import { UpsertVoiceDiagnosticImpressionDto } from './dto/upsert-voice-diagnostic-impression.dto';
+
 @Controller('speech-therapist')
 export class SpeechTherapistController {
   constructor(
@@ -646,6 +656,164 @@ export class SpeechTherapistController {
     const loginUserId = req.user.userId;
 
     return this.speechTherapistService.upsertFlcRecommendations(
+      dto,
+      loginUserId,
+    );
+  }
+
+  //===================VOICE===================
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-case-history-voice-specific')
+  @ApiOperation({ summary: 'Upsert Voice Case History Voice Specific' })
+  @ApiBody({ type: UpsertVoiceCaseHistoryVoiceSpecificDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoiceCaseHistoryVoiceSpecific(
+    @Body() dto: UpsertVoiceCaseHistoryVoiceSpecificDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceCaseHistoryVoiceSpecific(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-behavioral-clinical-observations')
+  @ApiOperation({ summary: 'Upsert Voice Behavioral Clinical Observations' })
+  @ApiBody({ type: UpsertVoiceBehavioralClinicalObservationsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoiceBehavioralClinicalObservations(
+    @Body() dto: UpsertVoiceBehavioralClinicalObservationsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceBehavioralClinicalObservations(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-perception-analysis')
+  @ApiOperation({ summary: 'Upsert Voice Perception Analysis' })
+  @ApiBody({ type: UpsertVoicePerceptionAnalysisDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoicePerceptionAnalysis(
+    @Body() dto: UpsertVoicePerceptionAnalysisDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoicePerceptionAnalysis(
+      dto,
+      loginUserId,
+    );
+  }
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-acoustic-analysis')
+  @ApiOperation({ summary: 'Upsert Voice Acoustic Analysis' })
+  @ApiBody({ type: UpsertVoiceAcousticAnalysisDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoiceAcousticAnalysis(
+    @Body() dto: UpsertVoiceAcousticAnalysisDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceAcousticAnalysis(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-aerodynamic-physiological-aspects')
+  @ApiOperation({ summary: 'Upsert Voice Aerodynamic Physiological Aspects' })
+  @ApiBody({ type: UpsertVoiceAerodynamicPhysiologicalAspectsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoiceAerodynamicPhysiologicalAspects(
+    @Body() dto: UpsertVoiceAerodynamicPhysiologicalAspectsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceAerodynamicPhysiologicalAspects(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-oral-peripheral-mechanism-examination')
+  @ApiOperation({
+    summary: 'Upsert Voice Oral Peripheral Mechanism Examination',
+  })
+  @ApiBody({ type: UpsertVoiceOralPeripheralMechanismExaminationDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoiceOralPeripheralMechanismExamination(
+    @Body() dto: UpsertVoiceOralPeripheralMechanismExaminationDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceOralPeripheralMechanismExamination(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-impact-communication-psychosocial-functioning')
+  @ApiOperation({
+    summary: 'Upsert Voice Impact Communication Psychosocial Functioning',
+  })
+  @ApiBody({ type: UpsertVoiceImpactCommunicationPsychosocialFunctioningDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoiceImpactCommunicationPsychosocialFunctioning(
+    @Body() dto: UpsertVoiceImpactCommunicationPsychosocialFunctioningDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceImpactCommunicationPsychosocialFunctioning(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-formal-tools-used')
+  @ApiOperation({ summary: 'Upsert Voice Formal Tools Used' })
+  @ApiBody({ type: UpsertVoiceFormalToolsUsedDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoiceFormalToolsUsed(
+    @Body() dto: UpsertVoiceFormalToolsUsedDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceFormalToolsUsed(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-diagnostic-impression')
+  @ApiOperation({ summary: 'Upsert Voice Diagnostic Impression' })
+  @ApiBody({ type: UpsertVoiceDiagnosticImpressionDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoiceDiagnosticImpression(
+    @Body() dto: UpsertVoiceDiagnosticImpressionDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceDiagnosticImpression(
       dto,
       loginUserId,
     );
