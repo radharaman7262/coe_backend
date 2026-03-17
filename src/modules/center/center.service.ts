@@ -256,6 +256,16 @@ export class CenterService {
         where: { name: createCenterDto.name },
       });
 
+      const adminAssignedExists = await this.centerMasterRepository.findOne({
+        where: {
+          user: { id: createCenterDto.adminId },
+        },
+      });
+
+      if (adminAssignedExists) {
+        throw new BadRequestException('Admin already assigned');
+      }
+
       if (existingCenter) {
         throw new HttpException(
           `${createCenterDto.name} already exists !`,
@@ -474,6 +484,16 @@ export class CenterService {
       });
       if (!center) {
         throw new HttpException('No Center Found', HttpStatus.NOT_FOUND);
+      }
+
+      const adminAssignedExists = await this.centerMasterRepository.findOne({
+        where: {
+          user: { id: updateCenterDto.adminId },
+        },
+      });
+
+      if (adminAssignedExists) {
+        throw new BadRequestException('Admin already assigned');
       }
 
       const centerDetails = await this.centerMasterRepository.findOne({

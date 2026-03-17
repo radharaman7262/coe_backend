@@ -58,6 +58,24 @@ import { CpProvisionalDiagnosis } from './entities/cp-provisional-diagnosis.enti
 import { UpsertCpProvisionalDiagnosisDto } from './dto/upsert-cp-provisional-diagnosis.dto';
 import { CpRecommendations } from './entities/cp-recommendations.entity';
 import { UpsertCpRecommendationsDto } from './dto/upsert-cp-recommendations.dto';
+import { UpsertVoiceCaseHistoryVoiceSpecificDto } from './dto/upsert-voice-case-history.dto';
+import { VoiceCaseHistoryVoiceSpecific } from './entities/voice-case-history.entity';
+import { UpsertVoiceBehavioralClinicalObservationsDto } from './dto/voice-behavioral-clincal-observations.dto';
+import { VoiceBehavioralClinicalObservations } from './entities/voice-behavioral-clinical-observations.entity';
+import { UpsertVoicePerceptionAnalysisDto } from './dto/upsert-voice-perception-analysis.dto';
+import { VoicePerceptionAnalysis } from './entities/voice-perception-analysis.entity';
+import { UpsertVoiceAcousticAnalysisDto } from './dto/upsert-voice-acoustic-analysis.dto';
+import { VoiceAcousticAnalysis } from './entities/voice-acoustic-analysis.entity';
+import { UpsertVoiceAerodynamicPhysiologicalAspectsDto } from './dto/upsert-voice-aerodynamic-physiological-aspects.dto';
+import { VoiceAerodynamicPhysiologicalAspects } from './entities/voice-aerodynamic-physiological-aspects.entity';
+import { UpsertVoiceOralPeripheralMechanismExaminationDto } from './dto/upsert-voice-oral-peripheral-mechanism-examination.dto';
+import { VoiceOralPeripheralMechanismExamination } from './entities/voice-oral-peripheral-mechanism-examination.entity';
+import { UpsertVoiceImpactCommunicationPsychosocialFunctioningDto } from './dto/upsert-voice-impact-communication-psychosocial-functioning.dto';
+import { VoiceImpactCommunicationPsychosocialFunctioning } from './entities/voice-impact-communication-psychosocial-functioning.entity';
+import { UpsertVoiceFormalToolsUsedDto } from './dto/upsert-voice-formal-tools-used.dto';
+import { VoiceFormalToolsUsed } from './entities/voice-formal-tools-used.entity';
+import { UpsertVoiceDiagnosticImpressionDto } from './dto/upsert-voice-diagnostic-impression.dto';
+import { VoiceDiagnosticImpression } from './entities/voice-diagnostic-impression.entity';
 
 @Injectable()
 export class SpeechTherapistService {
@@ -116,6 +134,24 @@ export class SpeechTherapistService {
     private readonly cpProvisionalDiagnosisRepository: Repository<CpProvisionalDiagnosis>,
     @InjectRepository(CpRecommendations)
     private readonly cpRecommendationsRepository: Repository<CpRecommendations>,
+    @InjectRepository(VoiceCaseHistoryVoiceSpecific)
+    private readonly voiceCaseHistoryVoiceSpecificRepository: Repository<VoiceCaseHistoryVoiceSpecific>,
+    @InjectRepository(VoiceBehavioralClinicalObservations)
+    private readonly voiceBehavioralClinicalObservationsRepository: Repository<VoiceBehavioralClinicalObservations>,
+    @InjectRepository(VoicePerceptionAnalysis)
+    private readonly voicePerceptionAnalysisRepository: Repository<VoicePerceptionAnalysis>,
+    @InjectRepository(VoiceAcousticAnalysis)
+    private readonly voiceAcousticAnalysisRepository: Repository<VoiceAcousticAnalysis>,
+    @InjectRepository(VoiceAerodynamicPhysiologicalAspects)
+    private readonly voiceAerodynamicPhysiologicalAspectsRepository: Repository<VoiceAerodynamicPhysiologicalAspects>,
+    @InjectRepository(VoiceOralPeripheralMechanismExamination)
+    private readonly voiceOralPeripheralMechanismExaminationRepository: Repository<VoiceOralPeripheralMechanismExamination>,
+    @InjectRepository(VoiceImpactCommunicationPsychosocialFunctioning)
+    private readonly voiceImpactCommunicationPsychosocialFunctioningRepository: Repository<VoiceImpactCommunicationPsychosocialFunctioning>,
+    @InjectRepository(VoiceFormalToolsUsed)
+    private readonly voiceFormalToolsUsedRepository: Repository<VoiceFormalToolsUsed>,
+    @InjectRepository(VoiceDiagnosticImpression)
+    private readonly voiceDiagnosticImpressionRepository: Repository<VoiceDiagnosticImpression>,
   ) {}
 
   protected async baseUpsert(
@@ -476,5 +512,106 @@ export class SpeechTherapistService {
     loginUserId: number,
   ) {
     return this.baseUpsert(this.cpRecommendationsRepository, dto, loginUserId);
+  }
+
+  //===================VOICE===================
+
+  async upsertVoiceCaseHistoryVoiceSpecific(
+    dto: UpsertVoiceCaseHistoryVoiceSpecificDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.voiceCaseHistoryVoiceSpecificRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertVoiceBehavioralClinicalObservations(
+    dto: UpsertVoiceBehavioralClinicalObservationsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.voiceBehavioralClinicalObservationsRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertVoicePerceptionAnalysis(
+    dto: UpsertVoicePerceptionAnalysisDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.voicePerceptionAnalysisRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertVoiceAcousticAnalysis(
+    dto: UpsertVoiceAcousticAnalysisDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.voiceAcousticAnalysisRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertVoiceAerodynamicPhysiologicalAspects(
+    dto: UpsertVoiceAerodynamicPhysiologicalAspectsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.voiceAerodynamicPhysiologicalAspectsRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertVoiceOralPeripheralMechanismExamination(
+    dto: UpsertVoiceOralPeripheralMechanismExaminationDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.voiceOralPeripheralMechanismExaminationRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertVoiceImpactCommunicationPsychosocialFunctioning(
+    dto: UpsertVoiceImpactCommunicationPsychosocialFunctioningDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.voiceImpactCommunicationPsychosocialFunctioningRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertVoiceFormalToolsUsed(
+    dto: UpsertVoiceFormalToolsUsedDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.voiceFormalToolsUsedRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertVoiceDiagnosticImpression(
+    dto: UpsertVoiceDiagnosticImpressionDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.voiceDiagnosticImpressionRepository,
+      dto,
+      loginUserId,
+    );
   }
 }
