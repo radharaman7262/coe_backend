@@ -58,6 +58,22 @@ import { CpProvisionalDiagnosis } from './entities/cp-provisional-diagnosis.enti
 import { UpsertCpProvisionalDiagnosisDto } from './dto/upsert-cp-provisional-diagnosis.dto';
 import { CpRecommendations } from './entities/cp-recommendations.entity';
 import { UpsertCpRecommendationsDto } from './dto/upsert-cp-recommendations.dto';
+import { FlcCaseHistory } from './entities/flc-case-history.entity';
+import { UpsertFlcCaseHistoryDto } from './dto/upsert-flc-case-history.dto';
+import { FlcObservationalFindingsAssessment } from './entities/flc-observational-findings.entity';
+import { UpsertFlcObservationalFindingsDto } from './dto/upsert-flc-observational-findings.dto';
+import { UpsertFlcCharacteristicsDto } from './dto/upsert-flc-characteristics.dto';
+import { FlcCharacteristics } from './entities/flc-characteristics.entity';
+import { FlcAssociatedSecondaryBehaviors } from './entities/flc-associated-secondary-behaviors.entity';
+import { UpsertFlcAssociatedSecondaryBehaviorsDto } from './dto/upsert-flc-associated-secondary-behaviors.dto';
+import { FlcImpactFunctionalCommunication } from './entities/flc-impact-functional-communication.entity';
+import { UpsertFlcImpactFunctionalCommunicationDto } from './dto/upsert-flc-impact-functional-communication.dto';
+import { UpsertFlcFormalInformalAssessmentsUsedDto } from './dto/upsert-flc-formal-informal-assessments-used.dto';
+import { FlcFormalInformalAssessmentsUsed } from './entities/flc-formal-informal-assessments-used.entity';
+import { UpsertFlcSeverityRatingDto } from './dto/upsert-flc-severity-rating.dto';
+import { FlcSeverityRating } from './entities/flc-severity-rating.entity';
+import { FlcClinicalImpression } from './entities/flc-clinical-impression.entity';
+import { UpsertFlcClinicalImpressionDto } from './dto/upsert.flc-clinical-impression.dto';
 
 @Injectable()
 export class SpeechTherapistService {
@@ -116,6 +132,22 @@ export class SpeechTherapistService {
     private readonly cpProvisionalDiagnosisRepository: Repository<CpProvisionalDiagnosis>,
     @InjectRepository(CpRecommendations)
     private readonly cpRecommendationsRepository: Repository<CpRecommendations>,
+    @InjectRepository(FlcCaseHistory)
+    private readonly flcCaseHistoryRepository: Repository<FlcCaseHistory>,
+    @InjectRepository(FlcObservationalFindingsAssessment)
+    private readonly flcObservationalRepository: Repository<FlcObservationalFindingsAssessment>,
+    @InjectRepository(FlcCharacteristics)
+    private readonly flcCharacteristicsRepository: Repository<FlcCharacteristics>,
+    @InjectRepository(FlcAssociatedSecondaryBehaviors)
+    private readonly flcSecondaryBehaviorRepository: Repository<FlcAssociatedSecondaryBehaviors>,
+    @InjectRepository(FlcImpactFunctionalCommunication)
+    private readonly flcImpactRepository: Repository<FlcImpactFunctionalCommunication>,
+    @InjectRepository(FlcFormalInformalAssessmentsUsed)
+    private readonly flcFormalInformalRepository: Repository<FlcFormalInformalAssessmentsUsed>,
+    @InjectRepository(FlcSeverityRating)
+    private readonly flcSeverityRepository: Repository<FlcSeverityRating>,
+    @InjectRepository(FlcClinicalImpression)
+    private readonly flcClinicalRepository: Repository<FlcClinicalImpression>,
   ) {}
 
   protected async baseUpsert(
@@ -476,5 +508,65 @@ export class SpeechTherapistService {
     loginUserId: number,
   ) {
     return this.baseUpsert(this.cpRecommendationsRepository, dto, loginUserId);
+  }
+
+  async upsertFlcCaseHistory(
+    dto: UpsertFlcCaseHistoryDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.flcCaseHistoryRepository, dto, loginUserId);
+  }
+
+  async upsertFlcObservationalFindings(
+    dto: UpsertFlcObservationalFindingsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.flcObservationalRepository, dto, loginUserId);
+  }
+
+  async upsertFlcCharacteristics(
+    dto: UpsertFlcCharacteristicsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.flcCharacteristicsRepository, dto, loginUserId);
+  }
+
+  async upsertFlcAssociatedSecondaryBehaviors(
+    dto: UpsertFlcAssociatedSecondaryBehaviorsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.flcSecondaryBehaviorRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertFlcImpactFunctionalCommunication(
+    dto: UpsertFlcImpactFunctionalCommunicationDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.flcImpactRepository, dto, loginUserId);
+  }
+
+  async upsertFlcFormalInformalAssessmentsUsed(
+    dto: UpsertFlcFormalInformalAssessmentsUsedDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.flcFormalInformalRepository, dto, loginUserId);
+  }
+
+  async upsertFlcSeverityRating(
+    dto: UpsertFlcSeverityRatingDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.flcSeverityRepository, dto, loginUserId);
+  }
+
+  async upsertFlcClinicalImpression(
+    dto: UpsertFlcClinicalImpressionDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.flcClinicalRepository, dto, loginUserId);
   }
 }
