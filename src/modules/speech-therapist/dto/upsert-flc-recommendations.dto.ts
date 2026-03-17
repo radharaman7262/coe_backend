@@ -14,5 +14,5 @@ export class UpsertFlcRecommendationsDto {
   percentage?: number;
 
   @IsNotEmpty()
-  formId: string;
+  parnetFormId: number;
 }
