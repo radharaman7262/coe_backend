@@ -74,6 +74,13 @@ export class SlotBookingMaster extends Base {
 
   @Column({ type: 'int' })
   toSpecializationId: number;
+
+  @Column({
+    type: 'tinyint',
+    nullable: true,
+    default: 1,
+  })
+  sessionType: number;
 }
 
 @Entity({ name: 'transfermapping' })
