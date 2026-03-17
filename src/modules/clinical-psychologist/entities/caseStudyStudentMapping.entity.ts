@@ -10,7 +10,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-@Entity('caseStudyStudentMapping')
+@Entity('casestudystudentmapping')
 export class CaseStudyStudentMapping {
   @PrimaryGeneratedColumn({ type: 'bigint' })
   id: number;
