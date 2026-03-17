@@ -19,7 +19,7 @@ export class GradeMaster extends Base {
   updatedBy: UserMaster | null;
 }
 
-@Entity({ name: 'languageMaster' })
+@Entity({ name: 'languagemaster' })
 export class LanguageMaster extends Base {
   @Column({ type: 'varchar', length: 255, nullable: true, default: null })
   name: string | null;

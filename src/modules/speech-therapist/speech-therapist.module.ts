@@ -37,6 +37,7 @@ import { FlcImpactFunctionalCommunication } from './entities/flc-impact-function
 import { FlcFormalInformalAssessmentsUsed } from './entities/flc-formal-informal-assessments-used.entity';
 import { FlcSeverityRating } from './entities/flc-severity-rating.entity';
 import { FlcClinicalImpression } from './entities/flc-clinical-impression.entity';
+import { FlcRecommendations } from './entities/flc-recommendations.entity';
 
 @Module({
   imports: [
@@ -76,6 +77,7 @@ import { FlcClinicalImpression } from './entities/flc-clinical-impression.entity
       FlcFormalInformalAssessmentsUsed,
       FlcSeverityRating,
       FlcClinicalImpression,
+      FlcRecommendations,
     ]),
   ],
   controllers: [SpeechTherapistController],
