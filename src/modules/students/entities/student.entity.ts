@@ -2,7 +2,7 @@ import { Base } from 'src/modules/base';
 import { UserMaster } from 'src/modules/users/entities/user.entity';
 import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
 
-@Entity({ name: 'gradeMaster' })
+@Entity({ name: 'grademaster' })
 export class GradeMaster extends Base {
   @Column({ type: 'varchar', length: 255, nullable: true, default: null })
   name: string | null;
@@ -36,7 +36,7 @@ export class LanguageMaster extends Base {
   updatedBy: UserMaster | null;
 }
 
-@Entity({ name: 'studentMaster' })
+@Entity({ name: 'studentmaster' })
 export class Student extends Base {
   @Column({ type: 'varchar', length: 255 })
   name: string;
@@ -116,7 +116,7 @@ export class Student extends Base {
   schoolType: string | null;
 }
 
-@Entity({ name: 'studentDocumentMapping' })
+@Entity({ name: 'studentdocumentmapping' })
 export class StudentDocumentMapping extends Base {
   @Column({ type: 'varchar', length: 255 })
   name: string;

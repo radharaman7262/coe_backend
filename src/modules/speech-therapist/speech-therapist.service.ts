@@ -595,42 +595,42 @@ export class SpeechTherapistService {
   //       loginUserId,
   //       dto.formId,
   //     );
-  //     // 1️⃣ Mathematical Skills Save
-  //     const result = await this.baseUpsert(
-  //       queryRunner.manager.getRepository(FlcRecommendations),
-  //       dto,
-  //       loginUserId,
-  //     );
+  //     // // 1️⃣ Mathematical Skills Save
+  //     // const result = await this.baseUpsert(
+  //     //   queryRunner.manager.getRepository(FlcRecommendations),
+  //     //   dto,
+  //     //   loginUserId,
+  //     // );
 
-  //     // 2️⃣ Slot Booking update
-  //     await queryRunner.manager.update(
-  //       SlotBookingMaster,
-  //       {
-  //         student: { id: dto.studentId },
-  //         user: { id: loginUserId },
-  //       },
-  //       {
-  //         status: '1',
-  //       },
-  //     );
+  //     // // 2️⃣ Slot Booking update
+  //     // await queryRunner.manager.update(
+  //     //   SlotBookingMaster,
+  //     //   {
+  //     //     student: { id: dto.studentId },
+  //     //     user: { id: loginUserId },
+  //     //   },
+  //     //   {
+  //     //     status: '1',
+  //     //   },
+  //     // );
 
-  //     // 3️⃣ Transfer Mapping update
-  //     await queryRunner.manager.update(
-  //       TransferMapping,
-  //       {
-  //         student: { id: dto.studentId },
-  //         toUser: { id: loginUserId },
-  //         finalSubmit: '0',
-  //       },
-  //       {
-  //         status: '1',
-  //         finalSubmit: '1',
-  //       },
-  //     );
+  //     // // 3️⃣ Transfer Mapping update
+  //     // await queryRunner.manager.update(
+  //     //   TransferMapping,
+  //     //   {
+  //     //     student: { id: dto.studentId },
+  //     //     toUser: { id: loginUserId },
+  //     //     finalSubmit: '0',
+  //     //   },
+  //     //   {
+  //     //     status: '1',
+  //     //     finalSubmit: '1',
+  //     //   },
+  //     // );
 
   //     await queryRunner.commitTransaction();
 
-  //     return result;
+  //     // return result;
   //   } catch (error: any) {
   //     await queryRunner.rollbackTransaction();
   //     throw new InternalServerErrorException(error.message);

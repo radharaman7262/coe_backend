@@ -1,4 +1,4 @@
-import { IsOptional, IsNumber } from 'class-validator';
+import { IsOptional, IsNumber, IsNotEmpty } from 'class-validator';
 
 export class UpsertFlcRecommendationsDto {
   @IsNumber()
@@ -12,4 +12,7 @@ export class UpsertFlcRecommendationsDto {
 
   @IsOptional()
   percentage?: number;
+
+  @IsNotEmpty()
+  formId: string;
 }
