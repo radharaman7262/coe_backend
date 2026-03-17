@@ -59,6 +59,8 @@ import { UpsertOtCognitivePerceptualSkillsDto } from './dto/upsert-ot-cognitive-
 import { OtCognitiveSkillsAssessmentChecklist } from './entities/ot-cognitive-skills-assessment-checklist.entity';
 import { UpsertOtCognitiveSkillsAssessmentChecklistDto } from './dto/upsert-ot-cognitive-skills-assessment-checklist.dto';
 import { formatDate, formatTime } from 'src/utils/formatDate';
+import { LevelMaster } from '../admin/entities/level.entity';
+import { DurationMaster } from '../admin/entities/duration.entity';
 
 @Injectable()
 export class OtService {
@@ -106,6 +108,10 @@ export class OtService {
     private readonly otCognitivePerceptualSkillsRepository: Repository<OtCognitivePerceptualSkills>,
     @InjectRepository(OtCognitiveSkillsAssessmentChecklist)
     private otCognitiveSkillsAssessmentChecklistRepository: Repository<OtCognitiveSkillsAssessmentChecklist>,
+    @InjectRepository(LevelMaster)
+    private readonly levelMasterRepository: Repository<LevelMaster>,
+    @InjectRepository(DurationMaster)
+    private readonly durationMasterRepository: Repository<DurationMaster>,
   ) {}
 
   protected async baseUpsert(
@@ -368,8 +374,9 @@ export class OtService {
     }
   }
 
-  async getOtStudentsList(
+  async getOtStudentsAssessmentList(
     userId: number,
+    userSpecializationId: number,
     page: number,
     limit: number,
     search: any,
@@ -377,6 +384,9 @@ export class OtService {
   ) {
     try {
       const offset = (page - 1) * limit;
+
+      const date = formatDate(new Date());
+      const time = formatTime(new Date());
 
       let query = this.transferMappingRepository
         .createQueryBuilder('tm')
@@ -399,13 +409,29 @@ export class OtService {
         .leftJoin(
           SlotBookingMaster,
           'sbm',
-          'sbm.userId = usm.userId AND sbm.studentId = sm.id AND sbm.toSpecializationId = tm.toSpecializationId',
+          `sbm.userId = usm.userId AND sbm.studentId = sm.id AND sbm.toSpecializationId = tm.toSpecializationId AND sbm.sessionType = 1 AND (sbm.bookingDate > :date
+           OR (
+            sbm.bookingDate = :date
+            AND EXISTS (
+                SELECT 1 
+                FROM slottimemaster stm2
+                WHERE stm2.id = sbm.slotId
+                AND stm2.startTime >= :time
+            )
+            )
+        )`,
+          { date, time },
         )
         .leftJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
         .select(
-          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, concat(um.firstName," ",um.lastName) AS psychologist , (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus, ifnull(sbm.bookingDate,"-") bookingDate, (case when sbm.id IS NULL then "Pending" ELSE "Scheduled" end) sessionStatus, stm.startTime, stm.endTime',
+          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, concat(um.firstName," ",um.lastName) AS psychologist , (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus, ifnull(sbm.bookingDate,"-") bookingDate, (case when sbm.id IS NULL then "Pending" ELSE "Scheduled" end) sessionStatus, stm.startTime, stm.endTime',
         )
-        .where('usm.specializationId = 2 AND usm.userId = ' + userId);
+        .where(
+          'usm.specializationId = ' +
+            userSpecializationId +
+            ' AND usm.userId = ' +
+            userId,
+        );
 
       if (search) {
         query.andWhere(
@@ -445,6 +471,7 @@ export class OtService {
     userSpecializationId: number,
     page: number,
     limit: number,
+    sessionType: number,
   ) {
     try {
       const offset = (page - 1) * limit;
@@ -481,14 +508,154 @@ export class OtService {
             '" and stm.startTime >="' +
             time +
             '"))',
-        )
-        .getRawMany();
+        );
+
+      if (sessionType > 0 && sessionType < 3) {
+        query.andWhere(' sbm.sessionType =:sessionType', { sessionType });
+      }
+
+      const total = await query.getCount();
+
+      const getSessions = await query.offset(offset).limit(limit).getRawMany();
+
+      return {
+        page,
+        limit,
+        total,
+        data: getSessions,
+      };
     } catch (err) {
       if (err.status) throw err;
       if (err.response) {
         throw new HttpException(err.response.data.error, err.response.status);
       }
       throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async getOtStudentsGoalList(
+    userId: number,
+    userSpecializationId: number,
+    page: number,
+    limit: number,
+    search: any,
+    status: string,
+  ) {
+    try {
+      const offset = (page - 1) * limit;
+
+      const date = formatDate(new Date());
+      const time = formatTime(new Date());
+
+      let query = this.transferMappingRepository
+        .createQueryBuilder('tm')
+        .innerJoin(
+          UserSpecializationMapping,
+          'usm',
+          'usm.specializationId = tm.toSpecializationId AND usm.userId = tm.toId',
+        )
+        .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
+        .leftJoin(
+          Goals,
+          'g',
+          'tm.toId = g.createdBy AND tm.studentId = g.studentId',
+        )
+        .leftJoin(
+          UserMaster,
+          'um',
+          'tm.fromId = um.id AND tm.fromSpecializationId = 1',
+        )
+        .leftJoin(
+          SlotBookingMaster,
+          'sbm',
+          `sbm.userId = usm.userId AND sbm.studentId = sm.id AND sbm.toSpecializationId = tm.toSpecializationId AND sbm.sessionType = 2 AND (sbm.bookingDate > :date
+           OR (
+            sbm.bookingDate = :date
+            AND EXISTS (
+                SELECT 1 
+                FROM slottimemaster stm2
+                WHERE stm2.id = sbm.slotId
+                AND stm2.startTime >= :time
+            )
+            )
+        )`,
+          { date, time },
+        )
+        .leftJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
+        .select(
+          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, concat(um.firstName," ",um.lastName) AS psychologist , (case when g.id IS not NULL then 1 ELSE 0 end) isGoalSet, ifnull(sbm.bookingDate,"-") bookingDate, (case when sbm.id IS NULL then "Pending" ELSE "Scheduled" end) sessionStatus, stm.startTime, stm.endTime',
+        )
+        .where(
+          'usm.specializationId = ' +
+            userSpecializationId +
+            ' AND usm.userId = ' +
+            userId,
+        );
+
+      if (search) {
+        query.andWhere(
+          '(sm.id like "%' + search + '%" or sm.name like "%' + search + '%")',
+        );
+      }
+
+      if (status) {
+        if (status == 'Pending') {
+          query.andWhere('sbm.id IS NULL');
+        } else {
+          query.andWhere('sbm.id IS not NULL');
+        }
+      }
+
+      const total = await query.getCount();
+
+      const getStudents = await query.offset(offset).limit(limit).getRawMany();
+
+      return {
+        page,
+        limit,
+        total,
+        data: getStudents,
+      };
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.NOT_FOUND);
+    }
+  }
+
+  async getLevelData() {
+    try {
+      const data = await this.levelMasterRepository.find({
+        where: { status: 1 },
+        select: ['id', 'level'],
+      });
+
+      return data;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.NOT_FOUND);
+    }
+  }
+
+  async getDurationData() {
+    try {
+      const data = await this.durationMasterRepository.find({
+        where: { status: 1 },
+        select: ['id', 'name'],
+      });
+
+      return data;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.NOT_FOUND);
     }
   }
 }

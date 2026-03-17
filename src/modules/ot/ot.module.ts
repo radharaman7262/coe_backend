@@ -23,6 +23,8 @@ import { OtEquilibriumTests } from './entities/ot-equilibrium-tests.entity';
 import { OtSensoryProcessing } from './entities/ot-sensory-processing.entity';
 import { OtCognitivePerceptualSkills } from './entities/ot-cognitive-perceptual-skills.entity';
 import { OtCognitiveSkillsAssessmentChecklist } from './entities/ot-cognitive-skills-assessment-checklist.entity';
+import { LevelMaster } from '../admin/entities/level.entity';
+import { DurationMaster } from '../admin/entities/duration.entity';
 
 @Module({
   imports: [
@@ -48,6 +50,8 @@ import { OtCognitiveSkillsAssessmentChecklist } from './entities/ot-cognitive-sk
       OtSensoryProcessing,
       OtCognitivePerceptualSkills,
       OtCognitiveSkillsAssessmentChecklist,
+      LevelMaster,
+      DurationMaster,
     ]),
   ],
   controllers: [OtController],

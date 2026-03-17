@@ -315,7 +315,7 @@ export class OtController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get('students-list')
+  @Get('students-assessment-list')
   @ApiQuery({ name: 'page', required: false })
   @ApiQuery({ name: 'limit', required: false })
   @ApiQuery({ name: 'search', required: false })
@@ -328,8 +328,10 @@ export class OtController {
     @Query('status') status?: string,
   ) {
     const userId = +request?.user?.userId;
-    return this.otService.getOtStudentsList(
-      userId,
+    const userSpecializationId = +request?.user?.specializationId;
+    return this.otService.getOtStudentsAssessmentList(
+      84,
+      2,
       Number(page),
       Number(limit),
       search,
@@ -341,18 +343,52 @@ export class OtController {
   @Get('upcoming-session')
   @ApiQuery({ name: 'page', required: false, default: 1 })
   @ApiQuery({ name: 'limit', required: false, default: 10 })
+  @ApiQuery({ name: 'sessionType', required: false, default: 0 })
   async upcomingSession(
     @Req() req: Request,
     @Query('page') page = 1,
     @Query('limit') limit = 10,
+    @Query('sessionType') sessionType = 0,
   ) {
     const userId = (req as any).user?.userId;
     const userSpecializationId = (req as any).user?.specializationId;
-    return this.otService.upcomingSession(
-      +userId,
-      +userSpecializationId,
-      page,
-      limit,
+    return this.otService.upcomingSession(84, 2, page, limit, sessionType);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('students-goal-list')
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'status', required: false })
+  async getOtStudentsGoalList(
+    @Req() request: any,
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+    @Query('search') search?: string,
+    @Query('status') status?: string,
+  ) {
+    const userId = +request?.user?.userId;
+    const userSpecializationId = +request?.user?.specializationId;
+    return this.otService.getOtStudentsGoalList(
+      84,
+      2,
+      Number(page),
+      Number(limit),
+      search,
+      status,
     );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('get-level-data')
+  async getLevelData(@Req() request: any) {
+    return this.otService.getLevelData();
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('get-duration-data')
+  async getDurationData(@Req() request: any) {
+    return this.otService.getDurationData();
   }
 }

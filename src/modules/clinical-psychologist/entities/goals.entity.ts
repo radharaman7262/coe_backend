@@ -16,9 +16,6 @@ export class Goals {
   @Column({ type: 'varchar', length: 255, nullable: true })
   title: string;
 
-  @Column({ type: 'json', nullable: true })
-  subGoal: any;
-
   @Column({ type: 'varchar', length: 255, nullable: true })
   behaviour: string;
 
