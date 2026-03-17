@@ -306,7 +306,7 @@ export class ClinicalPsychologistController {
       loginUserSpecializationId,
     );
   }
-
+  @UseGuards(JwtAuthGuard)
   @Post('social-environmental-history')
   @ApiOperation({ summary: 'Upsert Social & Environmental History' })
   @ApiBody({ type: UpsertCpsSocialEnvironmentalHistoryDto })
