@@ -347,6 +347,8 @@ export class ClinicalPsychologistController {
       userId,
     );
   }
+
+  @UseGuards(JwtAuthGuard)
   @Post('scholastic-history')
   @ApiOperation({ summary: 'Upsert Scholastic History' })
   @ApiBody({ type: UpsertCpsScholasticHistoryDto })
