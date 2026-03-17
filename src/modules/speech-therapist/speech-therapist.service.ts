@@ -578,112 +578,99 @@ export class SpeechTherapistService {
     return this.baseUpsert(this.flcClinicalRepository, dto, loginUserId);
   }
 
-  // async upsertFlcRecommendations(
-  //   dto: UpsertFlcRecommendationsDto,
-  //   loginUserId: number,
-  // ) {
-  //   const queryRunner =
-  //     this.flcRecommendationsRepository.manager.connection.createQueryRunner();
+  async upsertFlcRecommendations(
+    dto: UpsertFlcRecommendationsDto,
+    loginUserId: number,
+  ) {
+    const queryRunner =
+      this.flcRecommendationsRepository.manager.connection.createQueryRunner();
 
-  //   await queryRunner.connect();
-  //   await queryRunner.startTransaction();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
 
-  //   try {
-  //     const { isSame, lastId } = await this.checkSameParentFormQR(
-  //       queryRunner,
-  //       dto.studentId,
-  //       loginUserId,
-  //       dto.formId,
-  //     );
-  //     // // 1️⃣ Mathematical Skills Save
-  //     // const result = await this.baseUpsert(
-  //     //   queryRunner.manager.getRepository(FlcRecommendations),
-  //     //   dto,
-  //     //   loginUserId,
-  //     // );
+    try {
+      const { isSame } = await this.checkSameParentFormQR(
+        queryRunner,
+        dto.studentId,
+        loginUserId,
+        dto.parnetFormId,
+      );
 
-  //     // // 2️⃣ Slot Booking update
-  //     // await queryRunner.manager.update(
-  //     //   SlotBookingMaster,
-  //     //   {
-  //     //     student: { id: dto.studentId },
-  //     //     user: { id: loginUserId },
-  //     //   },
-  //     //   {
-  //     //     status: '1',
-  //     //   },
-  //     // );
+      let result;
 
-  //     // // 3️⃣ Transfer Mapping update
-  //     // await queryRunner.manager.update(
-  //     //   TransferMapping,
-  //     //   {
-  //     //     student: { id: dto.studentId },
-  //     //     toUser: { id: loginUserId },
-  //     //     finalSubmit: '0',
-  //     //   },
-  //     //   {
-  //     //     status: '1',
-  //     //     finalSubmit: '1',
-  //     //   },
-  //     // );
+      if (isSame) {
+        // ✅ always use queryRunner
+        result = await this.baseUpsert(
+          queryRunner.manager.getRepository(FlcRecommendations),
+          dto,
+          loginUserId,
+        );
 
-  //     await queryRunner.commitTransaction();
+        await queryRunner.manager.update(
+          SlotBookingMaster,
+          {
+            student: { id: dto.studentId },
+            user: { id: loginUserId },
+          },
+          { status: '1' },
+        );
 
-  //     // return result;
-  //   } catch (error: any) {
-  //     await queryRunner.rollbackTransaction();
-  //     throw new InternalServerErrorException(error.message);
-  //   } finally {
-  //     await queryRunner.release();
-  //   }
-  // }
+        await queryRunner.manager.update(
+          TransferMapping,
+          {
+            student: { id: dto.studentId },
+            toUser: { id: loginUserId },
+            finalSubmit: '0',
+          },
+          {
+            status: '1',
+            finalSubmit: '1',
+          },
+        );
+      } else {
+        // ✅ still inside transaction
+        result = await this.baseUpsert(
+          queryRunner.manager.getRepository(FlcRecommendations),
+          dto,
+          loginUserId,
+        );
+      }
 
-  // async checkSameParentFormQR(
-  //   queryRunner: QueryRunner,
-  //   studentId: number,
-  //   userId: number,
-  //   newFormId: number,
-  // ): Promise<{ isSame: boolean; lastId?: number }> {
-  //   // 🔹 Latest record (DESC by formId)
-  //   const lastEntry = await queryRunner.manager
-  //     .createQueryBuilder()
-  //     .select('fst.id', 'id')
-  //     .addSelect('fst.formId', 'formId')
-  //     .from('formsteptracking', 'fst')
-  //     .where('fst.studentId = :studentId', { studentId })
-  //     .andWhere('fst.createdBy = :userId', { userId })
-  //     .orderBy('fst.formId', 'DESC')
-  //     .limit(1)
-  //     .getRawOne();
+      await queryRunner.commitTransaction();
+      return result;
+    } catch (error: any) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(error.message);
+    } finally {
+      await queryRunner.release();
+    }
+  }
 
-  //   if (!lastEntry) {
-  //     return { isSame: false };
-  //   }
+  async checkSameParentFormQR(
+    queryRunner: QueryRunner,
+    studentId: number,
+    userId: number,
+    parentFormId: number,
+  ): Promise<{ isSame: boolean; lastId?: number }> {
+    // 🔹 Latest record (DESC by formId)
+    const lastEntry = await queryRunner.manager
+      .createQueryBuilder()
+      .select('fst.id', 'id')
+      .addSelect('fst.formId', 'formId')
+      .from('formsteptracking', 'fst')
+      .where('fst.studentId = :studentId', { studentId })
+      .andWhere('fst.createdBy = :userId', { userId })
+      .orderBy('fst.formId', 'DESC')
+      .limit(1)
+      .getRawOne();
 
-  //   // 🔹 Get parentId of last form
-  //   const lastForm = await queryRunner.manager
-  //     .createQueryBuilder()
-  //     .select('fm.parentId', 'parentId')
-  //     .from('formmaster', 'fm')
-  //     .where('fm.id = :id', { id: lastEntry.formId })
-  //     .getRawOne();
+    if (!lastEntry) {
+      return { isSame: false };
+    }
 
-  //   // 🔹 Get parentId of new form
-  //   const newForm = await queryRunner.manager
-  //     .createQueryBuilder()
-  //     .select('fm.parentId', 'parentId')
-  //     .from('formmaster', 'fm')
-  //     .where('fm.id = :id', { id: newFormId })
-  //     .getRawOne();
-
-  //   if (!lastForm || !newForm) {
-  //     return { isSame: false };
-  //   }
-
-  //   return {
-  //     isSame: lastForm.parentId === newForm.parentId,
-  //     lastId: lastEntry.id,
-  //   };
-  // }
+    return {
+      isSame: lastEntry.formId == parentFormId,
+      // lastId: lastEntry.id,
+    };
+  }
 }

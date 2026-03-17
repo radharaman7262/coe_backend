@@ -637,17 +637,17 @@ export class SpeechTherapistController {
       loginUserId,
     );
   }
-  // @UseGuards(JwtAuthGuard)
-  // @Post('recommendations')
-  // async upsertFlcRecommendations(
-  //   @Body() dto: UpsertFlcRecommendationsDto,
-  //   @Req() req: any,
-  // ) {
-  //   const loginUserId = req.user.userId;
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-recommendations')
+  async upsertFlcRecommendations(
+    @Body() dto: UpsertFlcRecommendationsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
 
-  //   return this.speechTherapistService.upsertFlcRecommendations(
-  //     dto,
-  //     loginUserId,
-  //   );
-  // }
+    return this.speechTherapistService.upsertFlcRecommendations(
+      dto,
+      loginUserId,
+    );
+  }
 }
