@@ -29,6 +29,14 @@ import { CpFormalInformalToolUsed } from './entities/cp-formal-informal-tool-use
 import { CpDiagnosticImpression } from './entities/cp-diagnostic-impression.entity';
 import { CpProvisionalDiagnosis } from './entities/cp-provisional-diagnosis.entity';
 import { CpRecommendations } from './entities/cp-recommendations.entity';
+import { FlcCaseHistory } from './entities/flc-case-history.entity';
+import { FlcObservationalFindingsAssessment } from './entities/flc-observational-findings.entity';
+import { FlcCharacteristics } from './entities/flc-characteristics.entity';
+import { FlcAssociatedSecondaryBehaviors } from './entities/flc-associated-secondary-behaviors.entity';
+import { FlcImpactFunctionalCommunication } from './entities/flc-impact-functional-communication.entity';
+import { FlcFormalInformalAssessmentsUsed } from './entities/flc-formal-informal-assessments-used.entity';
+import { FlcSeverityRating } from './entities/flc-severity-rating.entity';
+import { FlcClinicalImpression } from './entities/flc-clinical-impression.entity';
 
 @Module({
   imports: [
@@ -60,6 +68,14 @@ import { CpRecommendations } from './entities/cp-recommendations.entity';
       CpDiagnosticImpression,
       CpProvisionalDiagnosis,
       CpRecommendations,
+      FlcCaseHistory,
+      FlcObservationalFindingsAssessment,
+      FlcCharacteristics,
+      FlcAssociatedSecondaryBehaviors,
+      FlcImpactFunctionalCommunication,
+      FlcFormalInformalAssessmentsUsed,
+      FlcSeverityRating,
+      FlcClinicalImpression,
     ]),
   ],
   controllers: [SpeechTherapistController],

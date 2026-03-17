@@ -39,6 +39,14 @@ import { UpsertCpFormalInformalToolUsedDto } from './dto/upsert-cp-formal-inform
 import { UpsertCpDiagnosticImpressionDto } from './dto/upsert-cp-diagnostic-impression.dto';
 import { UpsertCpProvisionalDiagnosisDto } from './dto/upsert-cp-provisional-diagnosis.dto';
 import { UpsertCpRecommendationsDto } from './dto/upsert-cp-recommendations.dto';
+import { UpsertFlcCaseHistoryDto } from './dto/upsert-flc-case-history.dto';
+import { UpsertFlcObservationalFindingsDto } from './dto/upsert-flc-observational-findings.dto';
+import { UpsertFlcCharacteristicsDto } from './dto/upsert-flc-characteristics.dto';
+import { UpsertFlcAssociatedSecondaryBehaviorsDto } from './dto/upsert-flc-associated-secondary-behaviors.dto';
+import { UpsertFlcImpactFunctionalCommunicationDto } from './dto/upsert-flc-impact-functional-communication.dto';
+import { UpsertFlcFormalInformalAssessmentsUsedDto } from './dto/upsert-flc-formal-informal-assessments-used.dto';
+import { UpsertFlcSeverityRatingDto } from './dto/upsert-flc-severity-rating.dto';
+import { UpsertFlcClinicalImpressionDto } from './dto/upsert.flc-clinical-impression.dto';
 
 @Controller('speech-therapist')
 export class SpeechTherapistController {
@@ -499,4 +507,134 @@ export class SpeechTherapistController {
       loginUserId,
     );
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-case-history')
+  @ApiOperation({ summary: 'Upsert Fluency Case History' })
+  @ApiBody({ type: UpsertFlcCaseHistoryDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertFlcCaseHistory(
+    @Body() dto: UpsertFlcCaseHistoryDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertFlcCaseHistory(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-observational-findings')
+  @ApiOperation({ summary: 'Upsert Fluency Observational Findings' })
+  @ApiBody({ type: UpsertFlcObservationalFindingsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertFlcObservationalFindings(
+    @Body() dto: UpsertFlcObservationalFindingsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertFlcObservationalFindings(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-characteristics')
+  @ApiOperation({ summary: 'Upsert Fluency Characteristics' })
+  @ApiBody({ type: UpsertFlcCharacteristicsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertFlcCharacteristics(
+    @Body() dto: UpsertFlcCharacteristicsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertFlcCharacteristics(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-associated-secondary-behaviors')
+  @ApiOperation({ summary: 'Upsert Fluency Associated Secondary Behaviors' })
+  @ApiBody({ type: UpsertFlcAssociatedSecondaryBehaviorsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertFlcAssociatedSecondaryBehaviors(
+    @Body() dto: UpsertFlcAssociatedSecondaryBehaviorsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertFlcAssociatedSecondaryBehaviors(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-impact-functional-communication')
+  @ApiOperation({
+    summary: 'Upsert Fluency Impact on Functional Communication',
+  })
+  @ApiBody({ type: UpsertFlcImpactFunctionalCommunicationDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertFlcImpactFunctionalCommunication(
+    @Body() dto: UpsertFlcImpactFunctionalCommunicationDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertFlcImpactFunctionalCommunication(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-formal-informal-assessments-used')
+  @ApiOperation({ summary: 'Upsert Fluency Formal/Informal Assessments Used' })
+  @ApiBody({ type: UpsertFlcFormalInformalAssessmentsUsedDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertFlcFormalInformalAssessmentsUsed(
+    @Body() dto: UpsertFlcFormalInformalAssessmentsUsedDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertFlcFormalInformalAssessmentsUsed(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-severity-rating')
+  async upsertFlcSeverityRating(
+    @Body() dto: UpsertFlcSeverityRatingDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertFlcSeverityRating(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-clinical-impression')
+  async upsertFlcClinicalImpression(
+    @Body() dto: UpsertFlcClinicalImpressionDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertFlcClinicalImpression(
+      dto,
+      loginUserId,
+    );
+  }
+  // Recommendation is rest to develop for FLC module
 }
