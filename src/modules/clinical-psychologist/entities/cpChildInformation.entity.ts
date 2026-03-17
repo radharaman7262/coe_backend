@@ -10,7 +10,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-@Entity('cpChildInformation')
+@Entity('cpchildinformation')
 export class CpChildInformation {
   @PrimaryGeneratedColumn('increment')
   id: number;

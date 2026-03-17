@@ -67,7 +67,7 @@ export class UserMaster extends Base {
   isAdmin: number;
 }
 
-@Entity({ name: 'userLanguageMapping' })
+@Entity({ name: 'userlanguagemapping' })
 export class UserLanguageMapping extends Base {
   @ManyToOne(() => LanguageMaster, { nullable: true })
   @JoinColumn({ name: 'languageId' })

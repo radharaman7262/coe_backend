@@ -260,7 +260,8 @@ export class ClinicalPsychologistService {
         .createQueryBuilder('sb')
         .innerJoin('studentMaster', 'student', 'student.id = sb.studentId')
         .innerJoin('slotTimeMaster', 'slot', 'slot.id = sb.slotId')
-        .where('sb.userId = :userId', { userId });
+        .where('sb.userId = :userId', { userId })
+        .andWhere('sb.sessionType = :sessionType', { sessionType: 1 });
       if (status) {
         qb.andWhere('sb.status = :status', { status });
       }
@@ -578,6 +579,7 @@ export class ClinicalPsychologistService {
       if (!table) {
         throw new HttpException('No form Found', HttpStatus.BAD_REQUEST);
       }
+
       const tableData = await this.connection.query(
         `select * from ${table.tableName} where studentId = ${studentId} and createdBy = ${userId}`,
       );

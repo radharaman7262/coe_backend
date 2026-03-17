@@ -58,6 +58,14 @@ import { OtCognitivePerceptualSkills } from './entities/ot-cognitive-perceptual-
 import { UpsertOtCognitivePerceptualSkillsDto } from './dto/upsert-ot-cognitive-perceptual-skills.dto';
 import { OtCognitiveSkillsAssessmentChecklist } from './entities/ot-cognitive-skills-assessment-checklist.entity';
 import { UpsertOtCognitiveSkillsAssessmentChecklistDto } from './dto/upsert-ot-cognitive-skills-assessment-checklist.dto';
+import { OtPerceptualSkillsAssessmentChecklist } from './entities/ot-perceptual-skills-assessment-checklist.entity';
+import { UpsertOtPerceptualSkillsAssessmentChecklistDto } from './dto/upsert-ot-perceptual-skills-assessment-checklist.dto';
+import { OtCommunicationSkills } from './entities/ot-communication-skills.entity';
+import { UpsertOtCommunicationSkillsDto } from './entities/upsert-ot-communication-skills.dto';
+import { OtEmotionalAwarenessExpression } from './entities/ot-emotional-awareness-expression.entity';
+import { UpsertOtEmotionalAwarenessExpressionDto } from './dto/upsert-ot-emotional-awareness-expression.dto';
+import { OtSelfRegulationCoping } from './entities/ot-self-regulation-coping.entity';
+import { UpsertOtSelfRegulationCopingDto } from './dto/upsert-ot-self-regulation-coping.dto';
 import { formatDate, formatTime } from 'src/utils/formatDate';
 import { LevelMaster } from '../admin/entities/level.entity';
 import { DurationMaster } from '../admin/entities/duration.entity';
@@ -112,6 +120,14 @@ export class OtService {
     private readonly levelMasterRepository: Repository<LevelMaster>,
     @InjectRepository(DurationMaster)
     private readonly durationMasterRepository: Repository<DurationMaster>,
+    @InjectRepository(OtPerceptualSkillsAssessmentChecklist)
+    private otPerceptualSkillsRepository: Repository<OtPerceptualSkillsAssessmentChecklist>,
+    @InjectRepository(OtCommunicationSkills)
+    private otCommunicationSkillsRepository: Repository<OtCommunicationSkills>,
+    @InjectRepository(OtEmotionalAwarenessExpression)
+    private otEmotionalAwarenessExpressionRepository: Repository<OtEmotionalAwarenessExpression>,
+    @InjectRepository(OtSelfRegulationCoping)
+    private otSelfRegulationCopingRepository: Repository<OtSelfRegulationCoping>,
   ) {}
 
   protected async baseUpsert(
@@ -305,6 +321,45 @@ export class OtService {
   ) {
     return this.baseUpsert(
       this.otCognitiveSkillsAssessmentChecklistRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertOtPerceptualSkillsAssessmentChecklist(
+    dto: UpsertOtPerceptualSkillsAssessmentChecklistDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otPerceptualSkillsRepository, dto, loginUserId);
+  }
+
+  async upsertOtCommunicationSkills(
+    dto: UpsertOtCommunicationSkillsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otCommunicationSkillsRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertOtEmotionalAwarenessExpression(
+    dto: UpsertOtEmotionalAwarenessExpressionDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otEmotionalAwarenessExpressionRepository,
+      dto,
+      loginUserId,
+    );
+  }
+  async upsertOtSelfRegulationCoping(
+    dto: UpsertOtSelfRegulationCopingDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otSelfRegulationCopingRepository,
       dto,
       loginUserId,
     );
