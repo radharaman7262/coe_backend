@@ -2,7 +2,7 @@ import { Base } from 'src/modules/base';
 import { UserMaster } from 'src/modules/users/entities/user.entity';
 import { Entity, Column, ManyToOne, JoinColumn, OneToOne } from 'typeorm';
 
-@Entity({ name: 'educatorMaster' })
+@Entity({ name: 'educatormaster' })
 export class EducatorMaster extends Base {
   @Column({ type: 'varchar', length: 255, nullable: true, default: null })
   name: string | null;

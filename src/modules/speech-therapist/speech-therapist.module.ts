@@ -38,6 +38,15 @@ import { VoiceOralPeripheralMechanismExamination } from './entities/voice-oral-p
 import { VoiceImpactCommunicationPsychosocialFunctioning } from './entities/voice-impact-communication-psychosocial-functioning.entity';
 import { VoiceFormalToolsUsed } from './entities/voice-formal-tools-used.entity';
 import { VoiceDiagnosticImpression } from './entities/voice-diagnostic-impression.entity';
+import { FlcCaseHistory } from './entities/flc-case-history.entity';
+import { FlcObservationalFindingsAssessment } from './entities/flc-observational-findings.entity';
+import { FlcCharacteristics } from './entities/flc-characteristics.entity';
+import { FlcAssociatedSecondaryBehaviors } from './entities/flc-associated-secondary-behaviors.entity';
+import { FlcImpactFunctionalCommunication } from './entities/flc-impact-functional-communication.entity';
+import { FlcFormalInformalAssessmentsUsed } from './entities/flc-formal-informal-assessments-used.entity';
+import { FlcSeverityRating } from './entities/flc-severity-rating.entity';
+import { FlcClinicalImpression } from './entities/flc-clinical-impression.entity';
+import { FlcRecommendations } from './entities/flc-recommendations.entity';
 
 @Module({
   imports: [
@@ -78,6 +87,15 @@ import { VoiceDiagnosticImpression } from './entities/voice-diagnostic-impressio
       VoiceImpactCommunicationPsychosocialFunctioning,
       VoiceFormalToolsUsed,
       VoiceDiagnosticImpression,
+      FlcCaseHistory,
+      FlcObservationalFindingsAssessment,
+      FlcCharacteristics,
+      FlcAssociatedSecondaryBehaviors,
+      FlcImpactFunctionalCommunication,
+      FlcFormalInformalAssessmentsUsed,
+      FlcSeverityRating,
+      FlcClinicalImpression,
+      FlcRecommendations,
     ]),
   ],
   controllers: [SpeechTherapistController],

@@ -7,7 +7,7 @@ import { Student } from 'src/modules/students/entities/student.entity';
 import { UserMaster } from 'src/modules/users/entities/user.entity';
 import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
 
-@Entity({ name: 'slotTimeMaster' })
+@Entity({ name: 'slottimemaster' })
 export class SlotTimeMaster extends Base {
   @Column({ type: 'varchar', length: 255 })
   startTime: string;
@@ -28,7 +28,7 @@ export class SlotTimeMaster extends Base {
   updatedBy: UserMaster | null;
 }
 
-@Entity({ name: 'slotBookingMaster' })
+@Entity({ name: 'slotbookingmaster' })
 export class SlotBookingMaster extends Base {
   @ManyToOne(() => SlotTimeMaster)
   @JoinColumn({ name: 'slotId' })
@@ -122,7 +122,7 @@ export class TransferMapping extends Base {
   toSpecializationId: number;
 }
 
-@Entity({ name: 'formMaster' })
+@Entity({ name: 'formmaster' })
 export class FormMaster extends Base {
   @Column({ type: 'varchar', length: 255, nullable: true })
   name: string;
@@ -157,7 +157,7 @@ export class FormMaster extends Base {
   priority: number;
 }
 
-@Entity({ name: 'formStepTracking' })
+@Entity({ name: 'formsteptracking' })
 export class FormStepTracking extends Base {
   @ManyToOne(() => FormMaster)
   @JoinColumn({ name: 'formId' })
@@ -184,7 +184,7 @@ export class FormStepTracking extends Base {
   updatedBy: UserMaster | null;
 }
 
-@Entity({ name: 'finalSubmitStatusMapping' })
+@Entity({ name: 'finalsubmitstatusmapping' })
 export class FinalSubmitStatusMapping extends Base {
   @ManyToOne(() => UserMaster, { nullable: true })
   @JoinColumn({ name: 'userId' })
