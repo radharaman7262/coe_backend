@@ -47,6 +47,7 @@ import { UpsertFlcImpactFunctionalCommunicationDto } from './dto/upsert-flc-impa
 import { UpsertFlcFormalInformalAssessmentsUsedDto } from './dto/upsert-flc-formal-informal-assessments-used.dto';
 import { UpsertFlcSeverityRatingDto } from './dto/upsert-flc-severity-rating.dto';
 import { UpsertFlcClinicalImpressionDto } from './dto/upsert.flc-clinical-impression.dto';
+import { UpsertFlcRecommendationsDto } from './dto/upsert-flc-recommendations.dto';
 
 @Controller('speech-therapist')
 export class SpeechTherapistController {
@@ -636,5 +637,17 @@ export class SpeechTherapistController {
       loginUserId,
     );
   }
-  // Recommendation is rest to develop for FLC module
+  // @UseGuards(JwtAuthGuard)
+  // @Post('recommendations')
+  // async upsertFlcRecommendations(
+  //   @Body() dto: UpsertFlcRecommendationsDto,
+  //   @Req() req: any,
+  // ) {
+  //   const loginUserId = req.user.userId;
+
+  //   return this.speechTherapistService.upsertFlcRecommendations(
+  //     dto,
+  //     loginUserId,
+  //   );
+  // }
 }

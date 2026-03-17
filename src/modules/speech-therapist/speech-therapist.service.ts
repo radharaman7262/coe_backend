@@ -4,7 +4,7 @@ import {
   InternalServerErrorException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { QueryRunner, Repository } from 'typeorm';
 import { GslBehavioralObservation } from './entities/gsl-behavioral-observation.entity';
 import { UpsertGslBehavioralObservationDto } from './dto/upsert-gsl-behavioral-observation.dto';
 import { GslCommunicationProfile } from './entities/gsl-communication-profile.entity';
@@ -74,6 +74,12 @@ import { UpsertFlcSeverityRatingDto } from './dto/upsert-flc-severity-rating.dto
 import { FlcSeverityRating } from './entities/flc-severity-rating.entity';
 import { FlcClinicalImpression } from './entities/flc-clinical-impression.entity';
 import { UpsertFlcClinicalImpressionDto } from './dto/upsert.flc-clinical-impression.dto';
+import { FlcRecommendations } from './entities/flc-recommendations.entity';
+import { UpsertFlcRecommendationsDto } from './dto/upsert-flc-recommendations.dto';
+import {
+  SlotBookingMaster,
+  TransferMapping,
+} from '../slots/entities/slot.entity';
 
 @Injectable()
 export class SpeechTherapistService {
@@ -148,6 +154,8 @@ export class SpeechTherapistService {
     private readonly flcSeverityRepository: Repository<FlcSeverityRating>,
     @InjectRepository(FlcClinicalImpression)
     private readonly flcClinicalRepository: Repository<FlcClinicalImpression>,
+    @InjectRepository(FlcRecommendations)
+    private readonly flcRecommendationsRepository: Repository<FlcRecommendations>,
   ) {}
 
   protected async baseUpsert(
@@ -569,4 +577,113 @@ export class SpeechTherapistService {
   ) {
     return this.baseUpsert(this.flcClinicalRepository, dto, loginUserId);
   }
+
+  // async upsertFlcRecommendations(
+  //   dto: UpsertFlcRecommendationsDto,
+  //   loginUserId: number,
+  // ) {
+  //   const queryRunner =
+  //     this.flcRecommendationsRepository.manager.connection.createQueryRunner();
+
+  //   await queryRunner.connect();
+  //   await queryRunner.startTransaction();
+
+  //   try {
+  //     const { isSame, lastId } = await this.checkSameParentFormQR(
+  //       queryRunner,
+  //       dto.studentId,
+  //       loginUserId,
+  //       dto.formId,
+  //     );
+  //     // 1️⃣ Mathematical Skills Save
+  //     const result = await this.baseUpsert(
+  //       queryRunner.manager.getRepository(FlcRecommendations),
+  //       dto,
+  //       loginUserId,
+  //     );
+
+  //     // 2️⃣ Slot Booking update
+  //     await queryRunner.manager.update(
+  //       SlotBookingMaster,
+  //       {
+  //         student: { id: dto.studentId },
+  //         user: { id: loginUserId },
+  //       },
+  //       {
+  //         status: '1',
+  //       },
+  //     );
+
+  //     // 3️⃣ Transfer Mapping update
+  //     await queryRunner.manager.update(
+  //       TransferMapping,
+  //       {
+  //         student: { id: dto.studentId },
+  //         toUser: { id: loginUserId },
+  //         finalSubmit: '0',
+  //       },
+  //       {
+  //         status: '1',
+  //         finalSubmit: '1',
+  //       },
+  //     );
+
+  //     await queryRunner.commitTransaction();
+
+  //     return result;
+  //   } catch (error: any) {
+  //     await queryRunner.rollbackTransaction();
+  //     throw new InternalServerErrorException(error.message);
+  //   } finally {
+  //     await queryRunner.release();
+  //   }
+  // }
+
+  // async checkSameParentFormQR(
+  //   queryRunner: QueryRunner,
+  //   studentId: number,
+  //   userId: number,
+  //   newFormId: number,
+  // ): Promise<{ isSame: boolean; lastId?: number }> {
+  //   // 🔹 Latest record (DESC by formId)
+  //   const lastEntry = await queryRunner.manager
+  //     .createQueryBuilder()
+  //     .select('fst.id', 'id')
+  //     .addSelect('fst.formId', 'formId')
+  //     .from('formsteptracking', 'fst')
+  //     .where('fst.studentId = :studentId', { studentId })
+  //     .andWhere('fst.createdBy = :userId', { userId })
+  //     .orderBy('fst.formId', 'DESC')
+  //     .limit(1)
+  //     .getRawOne();
+
+  //   if (!lastEntry) {
+  //     return { isSame: false };
+  //   }
+
+  //   // 🔹 Get parentId of last form
+  //   const lastForm = await queryRunner.manager
+  //     .createQueryBuilder()
+  //     .select('fm.parentId', 'parentId')
+  //     .from('formmaster', 'fm')
+  //     .where('fm.id = :id', { id: lastEntry.formId })
+  //     .getRawOne();
+
+  //   // 🔹 Get parentId of new form
+  //   const newForm = await queryRunner.manager
+  //     .createQueryBuilder()
+  //     .select('fm.parentId', 'parentId')
+  //     .from('formmaster', 'fm')
+  //     .where('fm.id = :id', { id: newFormId })
+  //     .getRawOne();
+
+  //   if (!lastForm || !newForm) {
+  //     return { isSame: false };
+  //   }
+
+  //   return {
+  //     isSame: lastForm.parentId === newForm.parentId,
+  //     lastId: lastEntry.id,
+  //   };
+  // }
 }
