@@ -48,6 +48,7 @@ import { FlcSeverityRating } from './entities/flc-severity-rating.entity';
 import { FlcClinicalImpression } from './entities/flc-clinical-impression.entity';
 import { FlcRecommendations } from './entities/flc-recommendations.entity';
 import { VoiceRecommendations } from './entities/voice-recommendations.entity';
+import { SsdRecommendations } from './entities/ssd-recommendations.entity';
 
 @Module({
   imports: [
@@ -98,6 +99,7 @@ import { VoiceRecommendations } from './entities/voice-recommendations.entity';
       FlcClinicalImpression,
       FlcRecommendations,
       VoiceRecommendations,
+      SsdRecommendations,
     ]),
   ],
   controllers: [SpeechTherapistController],

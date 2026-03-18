@@ -101,6 +101,8 @@ import { UpsertVoiceDiagnosticImpressionDto } from './dto/upsert-voice-diagnosti
 import { VoiceDiagnosticImpression } from './entities/voice-diagnostic-impression.entity';
 import { VoiceRecommendations } from './entities/voice-recommendations.entity';
 import { UpsertVoiceRecommendationsDto } from './dto/upsert-voice-recommendations.dto';
+import { SsdRecommendations } from './entities/ssd-recommendations.entity';
+import { UpsertSsdRecommendationsDto } from './dto/upsert-ssd-recommendations.dto';
 
 @Injectable()
 export class SpeechTherapistService {
@@ -198,6 +200,8 @@ export class SpeechTherapistService {
     private readonly voiceDiagnosticImpressionRepository: Repository<VoiceDiagnosticImpression>,
     @InjectRepository(VoiceRecommendations)
     private readonly voiceRecommendationsRepository: Repository<VoiceRecommendations>,
+    @InjectRepository(SsdRecommendations)
+    private readonly ssdRecommendationsRepository: Repository<SsdRecommendations>,
   ) {}
 
   protected async baseUpsert(
@@ -368,6 +372,7 @@ export class SpeechTherapistService {
           {
             student: { id: dto.studentId },
             user: { id: loginUserId },
+            sessionType: 1,
           },
           { status: '1' },
         );
@@ -556,6 +561,7 @@ export class SpeechTherapistService {
           {
             student: { id: dto.studentId },
             user: { id: loginUserId },
+            sessionType: 1,
           },
           { status: '1' },
         );
@@ -708,6 +714,7 @@ export class SpeechTherapistService {
           {
             student: { id: dto.studentId },
             user: { id: loginUserId },
+            sessionType: 1,
           },
           { status: '1' },
         );
@@ -836,6 +843,7 @@ export class SpeechTherapistService {
           {
             student: { id: dto.studentId },
             user: { id: loginUserId },
+            sessionType: 1,
           },
           { status: '1' },
         );
@@ -1033,6 +1041,7 @@ export class SpeechTherapistService {
           {
             student: { id: dto.studentId },
             user: { id: loginUserId },
+            sessionType: 1,
           },
           { status: '1' },
         );
@@ -1053,6 +1062,75 @@ export class SpeechTherapistService {
         // ✅ still inside transaction
         result = await this.baseUpsert(
           queryRunner.manager.getRepository(VoiceRecommendations),
+          dto,
+          loginUserId,
+        );
+      }
+
+      await queryRunner.commitTransaction();
+      return result;
+    } catch (error: any) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(error.message);
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  async upsertSsdRecommendations(
+    dto: UpsertSsdRecommendationsDto,
+    loginUserId: number,
+  ) {
+    const queryRunner =
+      this.ssdRecommendationsRepository.manager.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const { isSame } = await this.checkSameParentFormQR(
+        queryRunner,
+        dto.studentId,
+        loginUserId,
+        dto.parnetFormId,
+      );
+
+      let result;
+
+      if (isSame) {
+        // ✅ always use queryRunner
+        result = await this.baseUpsert(
+          queryRunner.manager.getRepository(SsdRecommendations),
+          dto,
+          loginUserId,
+        );
+
+        await queryRunner.manager.update(
+          SlotBookingMaster,
+          {
+            student: { id: dto.studentId },
+            user: { id: loginUserId },
+            sessionType: 1,
+          },
+          { status: '1' },
+        );
+
+        await queryRunner.manager.update(
+          TransferMapping,
+          {
+            student: { id: dto.studentId },
+            toUser: { id: loginUserId },
+            finalSubmit: '0',
+          },
+          {
+            status: '1',
+            finalSubmit: '1',
+          },
+        );
+      } else {
+        // ✅ still inside transaction
+        result = await this.baseUpsert(
+          queryRunner.manager.getRepository(SsdRecommendations),
           dto,
           loginUserId,
         );

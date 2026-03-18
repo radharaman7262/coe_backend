@@ -59,6 +59,7 @@ import { UpsertVoiceImpactCommunicationPsychosocialFunctioningDto } from './dto/
 import { UpsertVoiceFormalToolsUsedDto } from './dto/upsert-voice-formal-tools-used.dto';
 import { UpsertVoiceDiagnosticImpressionDto } from './dto/upsert-voice-diagnostic-impression.dto';
 import { UpsertVoiceRecommendationsDto } from './dto/upsert-voice-recommendations.dto';
+import { UpsertSsdRecommendationsDto } from './dto/upsert-ssd-recommendations.dto';
 
 @Controller('speech-therapist')
 export class SpeechTherapistController {
@@ -826,9 +827,25 @@ export class SpeechTherapistController {
     @Body() dto: UpsertVoiceRecommendationsDto,
     @Req() req: any,
   ) {
+    const loginUserId = req.user.userId;
+
     return this.speechTherapistService.upsertVoiceRecommendations(
       dto,
-      req.user.userId,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('ssd-recommendations')
+  async upsertSsdRecommendations(
+    @Body() dto: UpsertSsdRecommendationsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertSsdRecommendations(
+      dto,
+      loginUserId,
     );
   }
 }
