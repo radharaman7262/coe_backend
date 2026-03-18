@@ -1247,9 +1247,12 @@ export class ClinicalPsychologistService {
 
       const baseQuery = this.userRepository
         .createQueryBuilder('user')
-        .where('user.createdBy = :loginUserId', { loginUserId })
+        .where(
+          `user.createdBy = (SELECT u.createdBy FROM usermaster u WHERE u.id = :loginUserId )`,
+          { loginUserId },
+        )
         .andWhere('user.roleId NOT IN (:...excludedRoles)', {
-          excludedRoles: [1, 2, 3],
+          excludedRoles: [1, 2],
         });
 
       // 🔎 Filter Users FIRST
