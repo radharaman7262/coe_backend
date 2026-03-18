@@ -23,10 +23,14 @@ import { OtEquilibriumTests } from './entities/ot-equilibrium-tests.entity';
 import { OtSensoryProcessing } from './entities/ot-sensory-processing.entity';
 import { OtCognitivePerceptualSkills } from './entities/ot-cognitive-perceptual-skills.entity';
 import { OtCognitiveSkillsAssessmentChecklist } from './entities/ot-cognitive-skills-assessment-checklist.entity';
+import { LevelMaster } from '../admin/entities/level.entity';
+import { DurationMaster } from '../admin/entities/duration.entity';
 import { OtPerceptualSkillsAssessmentChecklist } from './entities/ot-perceptual-skills-assessment-checklist.entity';
 import { OtCommunicationSkills } from './dto/ot-communication-skills.entity';
 import { OtEmotionalAwarenessExpression } from './entities/ot-emotional-awareness-expression.entity';
 import { OtSelfRegulationCoping } from './entities/ot-self-regulation-coping.entity';
+import { Goals } from '../clinical-psychologist/entities/goals.entity';
+import { SubGoals } from '../clinical-psychologist/entities/subgoals.entity';
 
 @Module({
   imports: [
@@ -52,10 +56,14 @@ import { OtSelfRegulationCoping } from './entities/ot-self-regulation-coping.ent
       OtSensoryProcessing,
       OtCognitivePerceptualSkills,
       OtCognitiveSkillsAssessmentChecklist,
+      LevelMaster,
+      DurationMaster,
       OtPerceptualSkillsAssessmentChecklist,
       OtCommunicationSkills,
       OtEmotionalAwarenessExpression,
       OtSelfRegulationCoping,
+      Goals,
+      SubGoals,
     ]),
   ],
   controllers: [OtController],
