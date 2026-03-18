@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { CreateOtDto } from './dto/create-ot.dto';
 import { UpdateOtDto } from './dto/update-ot.dto';
-import { Repository } from 'typeorm';
+import { Repository, Connection } from 'typeorm';
 import { OtChiefComplaintsObservations } from './entities/ot-chief-complaints-observations.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UpsertOtChiefComplaintsObservationsDto } from './dto/upsert-ot-chief-complaints-observations.dto';
@@ -69,6 +69,8 @@ import { UpsertOtSelfRegulationCopingDto } from './dto/upsert-ot-self-regulation
 import { formatDate, formatTime } from 'src/utils/formatDate';
 import { LevelMaster } from '../admin/entities/level.entity';
 import { DurationMaster } from '../admin/entities/duration.entity';
+import { CreateStudentGoalDto } from './dto/create-student-goal.dto';
+import { SubGoals } from '../clinical-psychologist/entities/subgoals.entity';
 
 @Injectable()
 export class OtService {
@@ -128,6 +130,7 @@ export class OtService {
     private otEmotionalAwarenessExpressionRepository: Repository<OtEmotionalAwarenessExpression>,
     @InjectRepository(OtSelfRegulationCoping)
     private otSelfRegulationCopingRepository: Repository<OtSelfRegulationCoping>,
+    private connection: Connection,
   ) {}
 
   protected async baseUpsert(
@@ -398,7 +401,7 @@ export class OtService {
     }
   }
 
-  async getOtStudents(userId: number) {
+  async getOtStudents(userId: number, userSpecializationId: number) {
     try {
       const getStudents = await this.transferMappingRepository
         .createQueryBuilder('tm')
@@ -414,9 +417,14 @@ export class OtService {
           'tm.toId = ot.updatedBy AND tm.studentId = ot.studentId',
         )
         .select(
-          'sm.id, sm.name, sm.gender, sm.gradeId, (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus',
+          'sm.id, sm.name, sm.gender, sm.gradeId, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus',
         )
-        .where('usm.specializationId = 2 AND usm.userId = ' + userId)
+        .where(
+          'usm.specializationId = ' +
+            userSpecializationId +
+            ' AND usm.userId = ' +
+            userId,
+        )
         .getRawMany();
 
       return getStudents;
@@ -711,6 +719,76 @@ export class OtService {
         throw new HttpException(err.response.data.error, err.response.status);
       }
       throw new HttpException(err, HttpStatus.NOT_FOUND);
+    }
+  }
+
+  async createStudentGoal(dto: CreateStudentGoalDto, userId: number) {
+    const queryRunner = this.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      //  Check existing student with title
+      const existingGoal = await queryRunner.manager.findOne(Goals, {
+        where: {
+          title: dto.title,
+          studentId: { id: dto.studentId.toString() },
+          createdBy: { id: userId.toString() },
+        },
+      });
+
+      if (existingGoal) {
+        throw new HttpException(
+          `${dto.title} already exists!`,
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      //  Save Goal in Goals
+      const goal = queryRunner.manager.create(Goals, {
+        title: dto.title,
+        behaviour: dto.behavior,
+        accuracy: dto.accuracy,
+        levelId: { id: dto.levelId },
+        durationId: { id: dto.durationId },
+        studentId: { id: dto.studentId.toString() },
+        createdBy: { id: userId.toString() },
+      });
+
+      const savedGoal = await queryRunner.manager.save(Goals, goal);
+
+      // Save Subgoal Mapping
+
+      for (var i = 0; i < dto.subGoals.length; i++) {
+        const subGoalsData = queryRunner.manager.create(SubGoals, {
+          goalId: { id: savedGoal.id } as any,
+          title: dto.subGoals[i].title,
+          createdBy: { id: userId.toString() },
+        });
+
+        await queryRunner.manager.save(SubGoals, subGoalsData);
+      }
+
+      // Commit transaction
+      await queryRunner.commitTransaction();
+
+      return 'Goal successfully created!';
+    } catch (err) {
+      // Rollback on error
+      if (queryRunner.isTransactionActive) {
+        await queryRunner.rollbackTransaction();
+      }
+
+      if (err.status) {
+        throw err;
+      }
+
+      throw new HttpException(
+        err.message || 'Something went wrong',
+        HttpStatus.BAD_REQUEST,
+      );
+    } finally {
+      await queryRunner.release();
     }
   }
 }

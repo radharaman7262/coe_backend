@@ -38,6 +38,7 @@ import { UpsertOtPerceptualSkillsAssessmentChecklistDto } from './dto/upsert-ot-
 import { UpsertOtCommunicationSkillsDto } from './entities/upsert-ot-communication-skills.dto';
 import { UpsertOtEmotionalAwarenessExpressionDto } from './dto/upsert-ot-emotional-awareness-expression.dto';
 import { UpsertOtSelfRegulationCopingDto } from './dto/upsert-ot-self-regulation-coping.dto';
+import { CreateStudentGoalDto } from './dto/create-student-goal.dto';
 
 @Controller('ot')
 export class OtController {
@@ -377,7 +378,8 @@ export class OtController {
   @Get('students')
   async getOtStudents(@Req() request: any) {
     const userId = +request?.user?.userId;
-    return this.otService.getOtStudents(userId);
+    const userSpecializationId = +request?.user?.specializationId;
+    return this.otService.getOtStudents(userId, userSpecializationId);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -396,8 +398,8 @@ export class OtController {
     const userId = +request?.user?.userId;
     const userSpecializationId = +request?.user?.specializationId;
     return this.otService.getOtStudentsAssessmentList(
-      84,
-      2,
+      userId,
+      userSpecializationId,
       Number(page),
       Number(limit),
       search,
@@ -418,7 +420,13 @@ export class OtController {
   ) {
     const userId = (req as any).user?.userId;
     const userSpecializationId = (req as any).user?.specializationId;
-    return this.otService.upcomingSession(84, 2, page, limit, sessionType);
+    return this.otService.upcomingSession(
+      +userId,
+      +userSpecializationId,
+      page,
+      limit,
+      sessionType,
+    );
   }
 
   @UseGuards(JwtAuthGuard)
@@ -437,8 +445,8 @@ export class OtController {
     const userId = +request?.user?.userId;
     const userSpecializationId = +request?.user?.specializationId;
     return this.otService.getOtStudentsGoalList(
-      84,
-      2,
+      userId,
+      userSpecializationId,
       Number(page),
       Number(limit),
       search,
@@ -456,5 +464,15 @@ export class OtController {
   @Get('get-duration-data')
   async getDurationData(@Req() request: any) {
     return this.otService.getDurationData();
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('create-goal')
+  @ApiOperation({ summary: 'Create Goal of student' })
+  @ApiBody({ type: CreateStudentGoalDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async createStudentGoal(@Body() dto: CreateStudentGoalDto, @Req() req: any) {
+    const userId = +req.user.userId;
+    return this.otService.createStudentGoal(dto, userId);
   }
 }

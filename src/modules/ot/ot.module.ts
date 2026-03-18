@@ -29,6 +29,8 @@ import { OtPerceptualSkillsAssessmentChecklist } from './entities/ot-perceptual-
 import { OtCommunicationSkills } from './dto/ot-communication-skills.entity';
 import { OtEmotionalAwarenessExpression } from './entities/ot-emotional-awareness-expression.entity';
 import { OtSelfRegulationCoping } from './entities/ot-self-regulation-coping.entity';
+import { Goals } from '../clinical-psychologist/entities/goals.entity';
+import { SubGoals } from '../clinical-psychologist/entities/subgoals.entity';
 
 @Module({
   imports: [
@@ -60,6 +62,8 @@ import { OtSelfRegulationCoping } from './entities/ot-self-regulation-coping.ent
       OtCommunicationSkills,
       OtEmotionalAwarenessExpression,
       OtSelfRegulationCoping,
+      Goals,
+      SubGoals,
     ]),
   ],
   controllers: [OtController],

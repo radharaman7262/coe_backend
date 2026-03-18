@@ -1,3 +1,5 @@
+import { DurationMaster } from 'src/modules/admin/entities/duration.entity';
+import { LevelMaster } from 'src/modules/admin/entities/level.entity';
 import { Student } from 'src/modules/students/entities/student.entity';
 import { UserMaster } from 'src/modules/users/entities/user.entity';
 import {
@@ -22,11 +24,13 @@ export class Goals {
   @Column({ type: 'varchar', length: 255, nullable: true })
   accuracy: string;
 
-  @Column({ type: 'varchar', length: 255, nullable: true })
-  levelOfSupport: string;
+  @ManyToOne(() => LevelMaster)
+  @JoinColumn({ name: 'levelId' })
+  levelId: LevelMaster;
 
-  @Column({ type: 'varchar', length: 255, nullable: true })
-  duration: string;
+  @ManyToOne(() => DurationMaster)
+  @JoinColumn({ name: 'durationId' })
+  durationId: DurationMaster;
 
   @ManyToOne(() => Student)
   @JoinColumn({ name: 'studentId' })
