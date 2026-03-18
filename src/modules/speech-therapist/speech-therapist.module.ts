@@ -49,6 +49,12 @@ import { FlcClinicalImpression } from './entities/flc-clinical-impression.entity
 import { FlcRecommendations } from './entities/flc-recommendations.entity';
 import { VoiceRecommendations } from './entities/voice-recommendations.entity';
 import { SsdRecommendations } from './entities/ssd-recommendations.entity';
+import { Student } from '../students/entities/student.entity';
+import { UserMaster } from '../users/entities/user.entity';
+import {
+  SlotBookingMaster,
+  SlotTimeMaster,
+} from '../slots/entities/slot.entity';
 
 @Module({
   imports: [
@@ -100,6 +106,10 @@ import { SsdRecommendations } from './entities/ssd-recommendations.entity';
       FlcRecommendations,
       VoiceRecommendations,
       SsdRecommendations,
+      UserMaster,
+      Student,
+      SlotTimeMaster,
+      SlotBookingMaster,
     ]),
   ],
   controllers: [SpeechTherapistController],
