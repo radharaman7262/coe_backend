@@ -255,15 +255,15 @@ export class CenterService {
       const existingCenter = await this.centerMasterRepository.findOne({
         where: { name: createCenterDto.name },
       });
-
-      const adminAssignedExists = await this.centerMasterRepository.findOne({
-        where: {
-          user: { id: createCenterDto.adminId },
-        },
-      });
-
-      if (adminAssignedExists) {
-        throw new BadRequestException('Admin already assigned');
+      if (createCenterDto.adminId) {
+        const adminAssignedExists = await this.centerMasterRepository.findOne({
+          where: {
+            user: { id: createCenterDto.adminId },
+          },
+        });
+        if (adminAssignedExists) {
+          throw new BadRequestException('Admin already assigned');
+        }
       }
 
       if (existingCenter) {
