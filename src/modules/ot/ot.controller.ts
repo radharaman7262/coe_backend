@@ -524,7 +524,7 @@ export class OtController {
   ) {
     return this.otService.upsertOtAssistiveDevices(dto, req.user.userId);
   }
-
+  // New endpoint for OT Classroom Behaviour
   @UseGuards(JwtAuthGuard)
   @Post('classroom-behaviour')
   async upsert(@Body() dto: UpsertOtClassroomBehaviourDto, @Req() req: any) {
