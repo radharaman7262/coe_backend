@@ -8,10 +8,11 @@ import {
   Delete,
   UseGuards,
   Req,
+  Query,
 } from '@nestjs/common';
 import { SpeechTherapistService } from './speech-therapist.service';
 import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
-import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { UpsertGslBehavioralObservationDto } from './dto/upsert-gsl-behavioral-observation.dto';
 import { UpsertGslCommunicationProfileDto } from './dto/upsert-gsl-communication-profile.dto';
 import { UpsertGslAttentionImpulseControlActivityLevelDto } from './dto/upsert-gsl-attention-impulse-control-activity-level.dto';
@@ -846,6 +847,30 @@ export class SpeechTherapistController {
     return this.speechTherapistService.upsertSsdRecommendations(
       dto,
       loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('available')
+  @ApiOperation({
+    summary:
+      'Get mutual available slots for OT/Speech Therapist/Special Educator and Student for given date range',
+  })
+  @ApiQuery({ name: 'studentId', example: 23 })
+  @ApiQuery({ name: 'startDate', example: '2026-03-06' })
+  @ApiQuery({ name: 'endDate', example: '2026-03-07' })
+  async getAvailableSlots(
+    @Query('studentId') studentId: number,
+    @Query('startDate') startDate: string,
+    @Query('endDate') endDate: string,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.speechTherapistService.getAvailableSlots(
+      Number(studentId),
+      Number(loginUserId),
+      startDate,
+      endDate,
     );
   }
 }

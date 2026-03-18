@@ -38,3 +38,46 @@ INNER JOIN rolemaster rm ON rm.id = um.roleId
 WHERE rm.name = 'Center Admin'
 /**SEARCH_CONDITION**/
 `;
+
+export const getAvailableSlotsQuery = ` WITH RECURSIVE dates AS (
+          SELECT DATE(?) AS date
+          UNION ALL
+          SELECT DATE_ADD(date, INTERVAL 1 DAY)
+          FROM dates
+          WHERE date < DATE(?)
+        )
+
+        SELECT 
+             DATE_FORMAT(d.date, '%Y-%m-%d') AS date,
+            s.id AS slotId,
+            s.startTime,
+            s.endTime,
+            CASE 
+                WHEN sb_same.id IS NOT NULL THEN true 
+                ELSE false 
+            END AS selected
+
+        FROM dates d
+        CROSS JOIN slottimemaster s
+
+        LEFT JOIN slotbookingmaster sb_same
+            ON sb_same.slotId = s.id
+            AND sb_same.studentId = ?
+            AND sb_same.userId = ?
+            AND DATE(sb_same.bookingDate) = d.date
+
+        LEFT JOIN slotbookingmaster sb_other
+            ON sb_other.slotId = s.id
+            AND DATE(sb_other.bookingDate) = d.date
+            AND NOT (
+                sb_other.studentId = ? 
+                AND sb_other.userId = ?
+            )
+
+        WHERE 
+            (
+                sb_other.id IS NULL
+                OR sb_same.id IS NOT NULL
+            )
+        AND s.roleId =?
+        ORDER BY d.date, s.startTime`;

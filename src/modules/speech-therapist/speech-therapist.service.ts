@@ -4,7 +4,7 @@ import {
   InternalServerErrorException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { QueryRunner, Repository } from 'typeorm';
+import { DataSource, QueryRunner, Repository } from 'typeorm';
 import { GslBehavioralObservation } from './entities/gsl-behavioral-observation.entity';
 import { UpsertGslBehavioralObservationDto } from './dto/upsert-gsl-behavioral-observation.dto';
 import { GslCommunicationProfile } from './entities/gsl-communication-profile.entity';
@@ -103,6 +103,7 @@ import { VoiceRecommendations } from './entities/voice-recommendations.entity';
 import { UpsertVoiceRecommendationsDto } from './dto/upsert-voice-recommendations.dto';
 import { SsdRecommendations } from './entities/ssd-recommendations.entity';
 import { UpsertSsdRecommendationsDto } from './dto/upsert-ssd-recommendations.dto';
+import { getAvailableSlotsQuery } from 'src/utils/rawQueries';
 
 @Injectable()
 export class SpeechTherapistService {
@@ -202,6 +203,7 @@ export class SpeechTherapistService {
     private readonly voiceRecommendationsRepository: Repository<VoiceRecommendations>,
     @InjectRepository(SsdRecommendations)
     private readonly ssdRecommendationsRepository: Repository<SsdRecommendations>,
+    private dataSource: DataSource,
   ) {}
 
   protected async baseUpsert(
@@ -1144,5 +1146,69 @@ export class SpeechTherapistService {
     } finally {
       await queryRunner.release();
     }
+  }
+
+  async getAvailableSlots(
+    studentId: number,
+    userId: number,
+    startDate: string,
+    endDate: string,
+  ) {
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+
+    try {
+      const result = await queryRunner.query(getAvailableSlotsQuery, [
+        startDate,
+        endDate,
+        studentId,
+        userId,
+        studentId,
+        userId,
+        3,
+      ]);
+      return this.formatSlotResponse(result);
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  async formatSlotResponse(data: any[]) {
+    const result = {};
+
+    for (const row of data) {
+      const date = new Date(row.date).toISOString().split('T')[0];
+
+      if (!result[date]) {
+        result[date] = {
+          date,
+          dateSelected: false,
+          availableCount: 0,
+          slots: [],
+        };
+      }
+
+      const isSelected = Number(row.selected) === 1;
+
+      // push slot
+      result[date].slots.push({
+        slotId: Number(row.slotId),
+        startTime: row.startTime,
+        endTime: row.endTime,
+        selected: isSelected,
+      });
+
+      // if any slot selected → dateSelected = true
+      if (isSelected) {
+        result[date].dateSelected = true;
+      }
+
+      // count only available (not selected)
+      if (!isSelected) {
+        result[date].availableCount++;
+      }
+    }
+
+    return Object.values(result);
   }
 }
