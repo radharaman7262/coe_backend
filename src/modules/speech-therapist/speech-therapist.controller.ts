@@ -8,10 +8,11 @@ import {
   Delete,
   UseGuards,
   Req,
+  Query,
 } from '@nestjs/common';
 import { SpeechTherapistService } from './speech-therapist.service';
 import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
-import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { UpsertGslBehavioralObservationDto } from './dto/upsert-gsl-behavioral-observation.dto';
 import { UpsertGslCommunicationProfileDto } from './dto/upsert-gsl-communication-profile.dto';
 import { UpsertGslAttentionImpulseControlActivityLevelDto } from './dto/upsert-gsl-attention-impulse-control-activity-level.dto';
@@ -58,6 +59,8 @@ import { UpsertVoiceOralPeripheralMechanismExaminationDto } from './dto/upsert-v
 import { UpsertVoiceImpactCommunicationPsychosocialFunctioningDto } from './dto/upsert-voice-impact-communication-psychosocial-functioning.dto';
 import { UpsertVoiceFormalToolsUsedDto } from './dto/upsert-voice-formal-tools-used.dto';
 import { UpsertVoiceDiagnosticImpressionDto } from './dto/upsert-voice-diagnostic-impression.dto';
+import { UpsertVoiceRecommendationsDto } from './dto/upsert-voice-recommendations.dto';
+import { UpsertSsdRecommendationsDto } from './dto/upsert-ssd-recommendations.dto';
 
 @Controller('speech-therapist')
 export class SpeechTherapistController {
@@ -66,7 +69,7 @@ export class SpeechTherapistController {
   ) {}
 
   @UseGuards(JwtAuthGuard)
-  @Post('behavioral-observation')
+  @Post('gsl-behavioral-observation')
   @ApiOperation({ summary: 'Upsert Behavioral Observation' })
   @ApiBody({ type: UpsertGslBehavioralObservationDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -83,7 +86,7 @@ export class SpeechTherapistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('communication-profile')
+  @Post('gsl-communication-profile')
   @ApiOperation({ summary: 'Upsert Communication Profile' })
   @ApiBody({ type: UpsertGslCommunicationProfileDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -99,7 +102,7 @@ export class SpeechTherapistController {
     );
   }
   @UseGuards(JwtAuthGuard)
-  @Post('attention-impulse-control-activity-level')
+  @Post('gsl-attention-impulse-control-activity-level')
   @ApiOperation({
     summary: 'Upsert Attention Impulse Control & Activity Level',
   })
@@ -118,7 +121,7 @@ export class SpeechTherapistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('speech-voice-oro-motor-profile')
+  @Post('gsl-speech-voice-oro-motor-profile')
   @ApiOperation({ summary: 'Upsert Speech Voice Oro Motor Profile' })
   @ApiBody({ type: UpsertGslSpeechVoiceOroMotorProfileDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -135,7 +138,7 @@ export class SpeechTherapistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('sensory-profile-observed')
+  @Post('gsl-sensory-profile-observed')
   @ApiOperation({ summary: 'Upsert Sensory Profile Observed' })
   @ApiBody({ type: UpsertGslSensoryProfileObservedDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -152,7 +155,7 @@ export class SpeechTherapistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('formal-tool-used')
+  @Post('gsl-formal-tool-used')
   @ApiOperation({ summary: 'Upsert Formal Tool Used' })
   @ApiBody({ type: UpsertGslFormalToolUsedDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -166,7 +169,7 @@ export class SpeechTherapistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('diagnostic-formulation')
+  @Post('gsl-diagnostic-formulation')
   @ApiOperation({ summary: 'Upsert Diagnostic Formulation' })
   @ApiBody({ type: UpsertGslDiagnosticFormulationDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -183,7 +186,7 @@ export class SpeechTherapistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('provisional-diagnosis')
+  @Post('gsl-provisional-diagnosis')
   @ApiOperation({ summary: 'Upsert Provisional Diagnosis' })
   @ApiBody({ type: UpsertGslProvisionalDiagnosisDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -200,7 +203,7 @@ export class SpeechTherapistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('recommendations')
+  @Post('gsl-recommendations')
   @ApiOperation({ summary: 'Upsert Recommendations' })
   @ApiBody({ type: UpsertGslRecommendationsDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -816,6 +819,58 @@ export class SpeechTherapistController {
     return this.speechTherapistService.upsertVoiceDiagnosticImpression(
       dto,
       loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-recommendations')
+  async upsertVoiceRecommendations(
+    @Body() dto: UpsertVoiceRecommendationsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceRecommendations(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('ssd-recommendations')
+  async upsertSsdRecommendations(
+    @Body() dto: UpsertSsdRecommendationsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertSsdRecommendations(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('available-slot')
+  @ApiOperation({
+    summary:
+      'Get mutual available slots for OT/Speech Therapist/Special Educator and Student for given date range',
+  })
+  @ApiQuery({ name: 'studentId', example: 23 })
+  @ApiQuery({ name: 'startDate', example: '2026-03-06' })
+  @ApiQuery({ name: 'endDate', example: '2026-03-07' })
+  async getAvailableSlots(
+    @Query('studentId') studentId: number,
+    @Query('startDate') startDate: string,
+    @Query('endDate') endDate: string,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.speechTherapistService.getAvailableSlots(
+      Number(studentId),
+      Number(loginUserId),
+      startDate,
+      endDate,
     );
   }
 }

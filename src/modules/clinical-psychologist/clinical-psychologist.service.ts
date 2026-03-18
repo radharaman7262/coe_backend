@@ -258,8 +258,8 @@ export class ClinicalPsychologistService {
 
       const qb = this.slotBookingMasterRepository
         .createQueryBuilder('sb')
-        .innerJoin('studentMaster', 'student', 'student.id = sb.studentId')
-        .innerJoin('slotTimeMaster', 'slot', 'slot.id = sb.slotId')
+        .innerJoin('studentmaster', 'student', 'student.id = sb.studentId')
+        .innerJoin('slottimemaster', 'slot', 'slot.id = sb.slotId')
         .where('sb.userId = :userId', { userId })
         .andWhere('sb.sessionType = :sessionType', { sessionType: 1 });
       if (status) {
@@ -825,6 +825,7 @@ export class ClinicalPsychologistService {
         {
           student: { id: dto.studentId },
           user: { id: loginUserId },
+          sessionType: 1,
         },
         {
           status: '1',

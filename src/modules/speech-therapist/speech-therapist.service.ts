@@ -4,7 +4,7 @@ import {
   InternalServerErrorException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { QueryRunner, Repository } from 'typeorm';
+import { DataSource, QueryRunner, Repository } from 'typeorm';
 import { GslBehavioralObservation } from './entities/gsl-behavioral-observation.entity';
 import { UpsertGslBehavioralObservationDto } from './dto/upsert-gsl-behavioral-observation.dto';
 import { GslCommunicationProfile } from './entities/gsl-communication-profile.entity';
@@ -99,6 +99,11 @@ import { UpsertVoiceFormalToolsUsedDto } from './dto/upsert-voice-formal-tools-u
 import { VoiceFormalToolsUsed } from './entities/voice-formal-tools-used.entity';
 import { UpsertVoiceDiagnosticImpressionDto } from './dto/upsert-voice-diagnostic-impression.dto';
 import { VoiceDiagnosticImpression } from './entities/voice-diagnostic-impression.entity';
+import { VoiceRecommendations } from './entities/voice-recommendations.entity';
+import { UpsertVoiceRecommendationsDto } from './dto/upsert-voice-recommendations.dto';
+import { SsdRecommendations } from './entities/ssd-recommendations.entity';
+import { UpsertSsdRecommendationsDto } from './dto/upsert-ssd-recommendations.dto';
+import { getAvailableSlotsQuery } from 'src/utils/rawQueries';
 
 @Injectable()
 export class SpeechTherapistService {
@@ -194,6 +199,11 @@ export class SpeechTherapistService {
     private readonly voiceFormalToolsUsedRepository: Repository<VoiceFormalToolsUsed>,
     @InjectRepository(VoiceDiagnosticImpression)
     private readonly voiceDiagnosticImpressionRepository: Repository<VoiceDiagnosticImpression>,
+    @InjectRepository(VoiceRecommendations)
+    private readonly voiceRecommendationsRepository: Repository<VoiceRecommendations>,
+    @InjectRepository(SsdRecommendations)
+    private readonly ssdRecommendationsRepository: Repository<SsdRecommendations>,
+    private dataSource: DataSource,
   ) {}
 
   protected async baseUpsert(
@@ -335,7 +345,69 @@ export class SpeechTherapistService {
     dto: UpsertGslRecommendationsDto,
     loginUserId: number,
   ) {
-    return this.baseUpsert(this.gslRecommendationsRepository, dto, loginUserId);
+    const queryRunner =
+      this.gslRecommendationsRepository.manager.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const { isSame } = await this.checkSameParentFormQR(
+        queryRunner,
+        dto.studentId,
+        loginUserId,
+        dto.parnetFormId,
+      );
+
+      let result;
+
+      if (isSame) {
+        // ✅ always use queryRunner
+        result = await this.baseUpsert(
+          queryRunner.manager.getRepository(GslRecommendations),
+          dto,
+          loginUserId,
+        );
+
+        await queryRunner.manager.update(
+          SlotBookingMaster,
+          {
+            student: { id: dto.studentId },
+            user: { id: loginUserId },
+            sessionType: 1,
+          },
+          { status: '1' },
+        );
+
+        await queryRunner.manager.update(
+          TransferMapping,
+          {
+            student: { id: dto.studentId },
+            toUser: { id: loginUserId },
+            finalSubmit: '0',
+          },
+          {
+            status: '1',
+            finalSubmit: '1',
+          },
+        );
+      } else {
+        // ✅ still inside transaction
+        result = await this.baseUpsert(
+          queryRunner.manager.getRepository(GslRecommendations),
+          dto,
+          loginUserId,
+        );
+      }
+
+      await queryRunner.commitTransaction();
+      return result;
+    } catch (error: any) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(error.message);
+    } finally {
+      await queryRunner.release();
+    }
   }
 
   async upsertClpCleftLipPalateHistory(
@@ -462,7 +534,69 @@ export class SpeechTherapistService {
     dto: UpsertClpRecommendationsDto,
     loginUserId: number,
   ) {
-    return this.baseUpsert(this.clpRecommendationsRepository, dto, loginUserId);
+    const queryRunner =
+      this.clpRecommendationsRepository.manager.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const { isSame } = await this.checkSameParentFormQR(
+        queryRunner,
+        dto.studentId,
+        loginUserId,
+        dto.parnetFormId,
+      );
+
+      let result;
+
+      if (isSame) {
+        // ✅ always use queryRunner
+        result = await this.baseUpsert(
+          queryRunner.manager.getRepository(ClpRecommendations),
+          dto,
+          loginUserId,
+        );
+
+        await queryRunner.manager.update(
+          SlotBookingMaster,
+          {
+            student: { id: dto.studentId },
+            user: { id: loginUserId },
+            sessionType: 1,
+          },
+          { status: '1' },
+        );
+
+        await queryRunner.manager.update(
+          TransferMapping,
+          {
+            student: { id: dto.studentId },
+            toUser: { id: loginUserId },
+            finalSubmit: '0',
+          },
+          {
+            status: '1',
+            finalSubmit: '1',
+          },
+        );
+      } else {
+        // ✅ still inside transaction
+        result = await this.baseUpsert(
+          queryRunner.manager.getRepository(ClpRecommendations),
+          dto,
+          loginUserId,
+        );
+      }
+
+      await queryRunner.commitTransaction();
+      return result;
+    } catch (error: any) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(error.message);
+    } finally {
+      await queryRunner.release();
+    }
   }
 
   async upsertCpCerebralPalsyHistory(
@@ -553,7 +687,69 @@ export class SpeechTherapistService {
     dto: UpsertCpRecommendationsDto,
     loginUserId: number,
   ) {
-    return this.baseUpsert(this.cpRecommendationsRepository, dto, loginUserId);
+    const queryRunner =
+      this.cpRecommendationsRepository.manager.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const { isSame } = await this.checkSameParentFormQR(
+        queryRunner,
+        dto.studentId,
+        loginUserId,
+        dto.parnetFormId,
+      );
+
+      let result;
+
+      if (isSame) {
+        // ✅ always use queryRunner
+        result = await this.baseUpsert(
+          queryRunner.manager.getRepository(CpRecommendations),
+          dto,
+          loginUserId,
+        );
+
+        await queryRunner.manager.update(
+          SlotBookingMaster,
+          {
+            student: { id: dto.studentId },
+            user: { id: loginUserId },
+            sessionType: 1,
+          },
+          { status: '1' },
+        );
+
+        await queryRunner.manager.update(
+          TransferMapping,
+          {
+            student: { id: dto.studentId },
+            toUser: { id: loginUserId },
+            finalSubmit: '0',
+          },
+          {
+            status: '1',
+            finalSubmit: '1',
+          },
+        );
+      } else {
+        // ✅ still inside transaction
+        result = await this.baseUpsert(
+          queryRunner.manager.getRepository(CpRecommendations),
+          dto,
+          loginUserId,
+        );
+      }
+
+      await queryRunner.commitTransaction();
+      return result;
+    } catch (error: any) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(error.message);
+    } finally {
+      await queryRunner.release();
+    }
   }
 
   async upsertFlcCaseHistory(
@@ -649,6 +845,7 @@ export class SpeechTherapistService {
           {
             student: { id: dto.studentId },
             user: { id: loginUserId },
+            sessionType: 1,
           },
           { status: '1' },
         );
@@ -811,5 +1008,207 @@ export class SpeechTherapistService {
       dto,
       loginUserId,
     );
+  }
+
+  async upsertVoiceRecommendations(
+    dto: UpsertVoiceRecommendationsDto,
+    loginUserId: number,
+  ) {
+    const queryRunner =
+      this.voiceRecommendationsRepository.manager.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const { isSame } = await this.checkSameParentFormQR(
+        queryRunner,
+        dto.studentId,
+        loginUserId,
+        dto.parnetFormId,
+      );
+
+      let result;
+
+      if (isSame) {
+        // ✅ always use queryRunner
+        result = await this.baseUpsert(
+          queryRunner.manager.getRepository(VoiceRecommendations),
+          dto,
+          loginUserId,
+        );
+
+        await queryRunner.manager.update(
+          SlotBookingMaster,
+          {
+            student: { id: dto.studentId },
+            user: { id: loginUserId },
+            sessionType: 1,
+          },
+          { status: '1' },
+        );
+
+        await queryRunner.manager.update(
+          TransferMapping,
+          {
+            student: { id: dto.studentId },
+            toUser: { id: loginUserId },
+            finalSubmit: '0',
+          },
+          {
+            status: '1',
+            finalSubmit: '1',
+          },
+        );
+      } else {
+        // ✅ still inside transaction
+        result = await this.baseUpsert(
+          queryRunner.manager.getRepository(VoiceRecommendations),
+          dto,
+          loginUserId,
+        );
+      }
+
+      await queryRunner.commitTransaction();
+      return result;
+    } catch (error: any) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(error.message);
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  async upsertSsdRecommendations(
+    dto: UpsertSsdRecommendationsDto,
+    loginUserId: number,
+  ) {
+    const queryRunner =
+      this.ssdRecommendationsRepository.manager.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const { isSame } = await this.checkSameParentFormQR(
+        queryRunner,
+        dto.studentId,
+        loginUserId,
+        dto.parnetFormId,
+      );
+
+      let result;
+
+      if (isSame) {
+        // ✅ always use queryRunner
+        result = await this.baseUpsert(
+          queryRunner.manager.getRepository(SsdRecommendations),
+          dto,
+          loginUserId,
+        );
+
+        await queryRunner.manager.update(
+          SlotBookingMaster,
+          {
+            student: { id: dto.studentId },
+            user: { id: loginUserId },
+            sessionType: 1,
+          },
+          { status: '1' },
+        );
+
+        await queryRunner.manager.update(
+          TransferMapping,
+          {
+            student: { id: dto.studentId },
+            toUser: { id: loginUserId },
+            finalSubmit: '0',
+          },
+          {
+            status: '1',
+            finalSubmit: '1',
+          },
+        );
+      } else {
+        // ✅ still inside transaction
+        result = await this.baseUpsert(
+          queryRunner.manager.getRepository(SsdRecommendations),
+          dto,
+          loginUserId,
+        );
+      }
+
+      await queryRunner.commitTransaction();
+      return result;
+    } catch (error: any) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(error.message);
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  async getAvailableSlots(
+    studentId: number,
+    userId: number,
+    startDate: string,
+    endDate: string,
+  ) {
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+
+    try {
+      const result = await queryRunner.query(getAvailableSlotsQuery, [
+        startDate,
+        endDate,
+        studentId,
+        userId,
+        studentId,
+        userId,
+        3,
+      ]);
+      return this.formatSlotResponse(result);
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  async formatSlotResponse(data: any[]) {
+    const result = {};
+
+    for (const row of data) {
+      const date = new Date(row.date).toISOString().split('T')[0];
+
+      if (!result[date]) {
+        result[date] = {
+          date,
+          dateSelected: false,
+          availableCount: 0,
+          slots: [],
+        };
+      }
+
+      const isSelected = Number(row.selected) === 1;
+
+      // push slot
+      result[date].slots.push({
+        slotId: Number(row.slotId),
+        startTime: row.startTime,
+        endTime: row.endTime,
+        selected: isSelected,
+      });
+
+      // if any slot selected → dateSelected = true
+      if (isSelected) {
+        result[date].dateSelected = true;
+      }
+
+      // count only available (not selected)
+      if (!isSelected) {
+        result[date].availableCount++;
+      }
+    }
+
+    return Object.values(result);
   }
 }
