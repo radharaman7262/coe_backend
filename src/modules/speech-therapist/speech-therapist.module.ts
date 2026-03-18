@@ -29,6 +29,26 @@ import { CpFormalInformalToolUsed } from './entities/cp-formal-informal-tool-use
 import { CpDiagnosticImpression } from './entities/cp-diagnostic-impression.entity';
 import { CpProvisionalDiagnosis } from './entities/cp-provisional-diagnosis.entity';
 import { CpRecommendations } from './entities/cp-recommendations.entity';
+import { VoiceCaseHistoryVoiceSpecific } from './entities/voice-case-history.entity';
+import { VoiceBehavioralClinicalObservations } from './entities/voice-behavioral-clinical-observations.entity';
+import { VoicePerceptionAnalysis } from './entities/voice-perception-analysis.entity';
+import { VoiceAcousticAnalysis } from './entities/voice-acoustic-analysis.entity';
+import { VoiceAerodynamicPhysiologicalAspects } from './entities/voice-aerodynamic-physiological-aspects.entity';
+import { VoiceOralPeripheralMechanismExamination } from './entities/voice-oral-peripheral-mechanism-examination.entity';
+import { VoiceImpactCommunicationPsychosocialFunctioning } from './entities/voice-impact-communication-psychosocial-functioning.entity';
+import { VoiceFormalToolsUsed } from './entities/voice-formal-tools-used.entity';
+import { VoiceDiagnosticImpression } from './entities/voice-diagnostic-impression.entity';
+import { FlcCaseHistory } from './entities/flc-case-history.entity';
+import { FlcObservationalFindingsAssessment } from './entities/flc-observational-findings.entity';
+import { FlcCharacteristics } from './entities/flc-characteristics.entity';
+import { FlcAssociatedSecondaryBehaviors } from './entities/flc-associated-secondary-behaviors.entity';
+import { FlcImpactFunctionalCommunication } from './entities/flc-impact-functional-communication.entity';
+import { FlcFormalInformalAssessmentsUsed } from './entities/flc-formal-informal-assessments-used.entity';
+import { FlcSeverityRating } from './entities/flc-severity-rating.entity';
+import { FlcClinicalImpression } from './entities/flc-clinical-impression.entity';
+import { FlcRecommendations } from './entities/flc-recommendations.entity';
+import { VoiceRecommendations } from './entities/voice-recommendations.entity';
+import { SsdRecommendations } from './entities/ssd-recommendations.entity';
 
 @Module({
   imports: [
@@ -60,6 +80,26 @@ import { CpRecommendations } from './entities/cp-recommendations.entity';
       CpDiagnosticImpression,
       CpProvisionalDiagnosis,
       CpRecommendations,
+      VoiceCaseHistoryVoiceSpecific,
+      VoiceBehavioralClinicalObservations,
+      VoicePerceptionAnalysis,
+      VoiceAcousticAnalysis,
+      VoiceAerodynamicPhysiologicalAspects,
+      VoiceOralPeripheralMechanismExamination,
+      VoiceImpactCommunicationPsychosocialFunctioning,
+      VoiceFormalToolsUsed,
+      VoiceDiagnosticImpression,
+      FlcCaseHistory,
+      FlcObservationalFindingsAssessment,
+      FlcCharacteristics,
+      FlcAssociatedSecondaryBehaviors,
+      FlcImpactFunctionalCommunication,
+      FlcFormalInformalAssessmentsUsed,
+      FlcSeverityRating,
+      FlcClinicalImpression,
+      FlcRecommendations,
+      VoiceRecommendations,
+      SsdRecommendations,
     ]),
   ],
   controllers: [SpeechTherapistController],

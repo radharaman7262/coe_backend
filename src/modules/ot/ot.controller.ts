@@ -40,6 +40,10 @@ import { UpsertOtEmotionalAwarenessExpressionDto } from './dto/upsert-ot-emotion
 import { UpsertOtSelfRegulationCopingDto } from './dto/upsert-ot-self-regulation-coping.dto';
 import { UpsertOtBehaviorDto } from './dto/upsert-ot-behavior.dto';
 import { UpsertOtSocialSkillsDto } from './dto/upsert-ot-social-skills.dto';
+import { CreateStudentGoalDto } from './dto/create-student-goal.dto';
+import { UpsertOtActivitiesOfDailyLivingDto } from './dto/upsert-ot-activities-of-daily-living.dto';
+import { UpsertOtAssistiveDevicesDto } from './dto/upsert-ot-assistive-devices.dto';
+import { UpsertOtClassroomBehaviourDto } from './dto/upsert-ot-classroom-behaviour.dto';
 
 @Controller('ot')
 export class OtController {
@@ -404,11 +408,12 @@ export class OtController {
   @Get('students')
   async getOtStudents(@Req() request: any) {
     const userId = +request?.user?.userId;
-    return this.otService.getOtStudents(userId);
+    const userSpecializationId = +request?.user?.specializationId;
+    return this.otService.getOtStudents(userId, userSpecializationId);
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get('students-list')
+  @Get('students-assessment-list')
   @ApiQuery({ name: 'page', required: false })
   @ApiQuery({ name: 'limit', required: false })
   @ApiQuery({ name: 'search', required: false })
@@ -421,8 +426,10 @@ export class OtController {
     @Query('status') status?: string,
   ) {
     const userId = +request?.user?.userId;
-    return this.otService.getOtStudentsList(
+    const userSpecializationId = +request?.user?.specializationId;
+    return this.otService.getOtStudentsAssessmentList(
       userId,
+      userSpecializationId,
       Number(page),
       Number(limit),
       search,
@@ -434,10 +441,12 @@ export class OtController {
   @Get('upcoming-session')
   @ApiQuery({ name: 'page', required: false, default: 1 })
   @ApiQuery({ name: 'limit', required: false, default: 10 })
+  @ApiQuery({ name: 'sessionType', required: false, default: 0 })
   async upcomingSession(
     @Req() req: Request,
     @Query('page') page = 1,
     @Query('limit') limit = 10,
+    @Query('sessionType') sessionType = 0,
   ) {
     const userId = (req as any).user?.userId;
     const userSpecializationId = (req as any).user?.specializationId;
@@ -446,6 +455,79 @@ export class OtController {
       +userSpecializationId,
       page,
       limit,
+      sessionType,
     );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('students-goal-list')
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'status', required: false })
+  async getOtStudentsGoalList(
+    @Req() request: any,
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+    @Query('search') search?: string,
+    @Query('status') status?: string,
+  ) {
+    const userId = +request?.user?.userId;
+    const userSpecializationId = +request?.user?.specializationId;
+    return this.otService.getOtStudentsGoalList(
+      userId,
+      userSpecializationId,
+      Number(page),
+      Number(limit),
+      search,
+      status,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('get-level-data')
+  async getLevelData(@Req() request: any) {
+    return this.otService.getLevelData();
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('get-duration-data')
+  async getDurationData(@Req() request: any) {
+    return this.otService.getDurationData();
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('create-goal')
+  @ApiOperation({ summary: 'Create Goal of student' })
+  @ApiBody({ type: CreateStudentGoalDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async createStudentGoal(@Body() dto: CreateStudentGoalDto, @Req() req: any) {
+    const userId = +req.user.userId;
+    return this.otService.createStudentGoal(dto, userId);
+  }
+
+  // Add more endpoints as needed
+  @UseGuards(JwtAuthGuard)
+  @Post('activities-of-daily-living')
+  async upsertOtActivitiesOfDailyLiving(
+    @Body() dto: UpsertOtActivitiesOfDailyLivingDto,
+    @Req() req: any,
+  ) {
+    return this.otService.upsertOtActivitiesOfDailyLiving(dto, req.user.userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('assistive-devices')
+  async upsertOtAssistiveDevices(
+    @Body() dto: UpsertOtAssistiveDevicesDto,
+    @Req() req: any,
+  ) {
+    return this.otService.upsertOtAssistiveDevices(dto, req.user.userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('classroom-behaviour')
+  async upsert(@Body() dto: UpsertOtClassroomBehaviourDto, @Req() req: any) {
+    return this.otService.upsertOtClassroomBehaviour(dto, req.user.userId);
   }
 }

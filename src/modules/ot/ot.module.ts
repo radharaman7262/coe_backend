@@ -23,12 +23,19 @@ import { OtEquilibriumTests } from './entities/ot-equilibrium-tests.entity';
 import { OtSensoryProcessing } from './entities/ot-sensory-processing.entity';
 import { OtCognitivePerceptualSkills } from './entities/ot-cognitive-perceptual-skills.entity';
 import { OtCognitiveSkillsAssessmentChecklist } from './entities/ot-cognitive-skills-assessment-checklist.entity';
+import { LevelMaster } from '../admin/entities/level.entity';
+import { DurationMaster } from '../admin/entities/duration.entity';
 import { OtPerceptualSkillsAssessmentChecklist } from './entities/ot-perceptual-skills-assessment-checklist.entity';
 import { OtCommunicationSkills } from './dto/ot-communication-skills.entity';
 import { OtEmotionalAwarenessExpression } from './entities/ot-emotional-awareness-expression.entity';
 import { OtSelfRegulationCoping } from './entities/ot-self-regulation-coping.entity';
 import { OtBehavior } from '../special-educator/entities/ot-behavior.entity';
 import { OtSocialSkills } from './entities/ot-social-skills.entity';
+import { Goals } from '../clinical-psychologist/entities/goals.entity';
+import { SubGoals } from '../clinical-psychologist/entities/subgoals.entity';
+import { OtActivitiesOfDailyLiving } from './entities/ot-activities-of-daily-living.entity';
+import { OtAssistiveDevices } from './entities/ot-assistive-devices.entity';
+import { OtClassroomBehaviour } from './entities/ot-classroom-behaviour.entity';
 
 @Module({
   imports: [
@@ -54,12 +61,19 @@ import { OtSocialSkills } from './entities/ot-social-skills.entity';
       OtSensoryProcessing,
       OtCognitivePerceptualSkills,
       OtCognitiveSkillsAssessmentChecklist,
+      LevelMaster,
+      DurationMaster,
       OtPerceptualSkillsAssessmentChecklist,
       OtCommunicationSkills,
       OtEmotionalAwarenessExpression,
       OtSelfRegulationCoping,
       OtBehavior,
       OtSocialSkills,
+      Goals,
+      SubGoals,
+      OtActivitiesOfDailyLiving,
+      OtAssistiveDevices,
+      OtClassroomBehaviour,
     ]),
   ],
   controllers: [OtController],

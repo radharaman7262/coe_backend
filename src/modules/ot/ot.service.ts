@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { CreateOtDto } from './dto/create-ot.dto';
 import { UpdateOtDto } from './dto/update-ot.dto';
-import { Repository } from 'typeorm';
+import { Repository, Connection } from 'typeorm';
 import { OtChiefComplaintsObservations } from './entities/ot-chief-complaints-observations.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UpsertOtChiefComplaintsObservationsDto } from './dto/upsert-ot-chief-complaints-observations.dto';
@@ -71,6 +71,16 @@ import { OtBehavior } from '../special-educator/entities/ot-behavior.entity';
 import { UpsertOtBehaviorDto } from './dto/upsert-ot-behavior.dto';
 import { OtSocialSkills } from './entities/ot-social-skills.entity';
 import { UpsertOtSocialSkillsDto } from './dto/upsert-ot-social-skills.dto';
+import { LevelMaster } from '../admin/entities/level.entity';
+import { DurationMaster } from '../admin/entities/duration.entity';
+import { CreateStudentGoalDto } from './dto/create-student-goal.dto';
+import { SubGoals } from '../clinical-psychologist/entities/subgoals.entity';
+import { OtActivitiesOfDailyLiving } from './entities/ot-activities-of-daily-living.entity';
+import { UpsertOtActivitiesOfDailyLivingDto } from './dto/upsert-ot-activities-of-daily-living.dto';
+import { OtAssistiveDevices } from './entities/ot-assistive-devices.entity';
+import { UpsertOtAssistiveDevicesDto } from './dto/upsert-ot-assistive-devices.dto';
+import { OtClassroomBehaviour } from './entities/ot-classroom-behaviour.entity';
+import { UpsertOtClassroomBehaviourDto } from './dto/upsert-ot-classroom-behaviour.dto';
 
 @Injectable()
 export class OtService {
@@ -118,6 +128,10 @@ export class OtService {
     private readonly otCognitivePerceptualSkillsRepository: Repository<OtCognitivePerceptualSkills>,
     @InjectRepository(OtCognitiveSkillsAssessmentChecklist)
     private otCognitiveSkillsAssessmentChecklistRepository: Repository<OtCognitiveSkillsAssessmentChecklist>,
+    @InjectRepository(LevelMaster)
+    private readonly levelMasterRepository: Repository<LevelMaster>,
+    @InjectRepository(DurationMaster)
+    private readonly durationMasterRepository: Repository<DurationMaster>,
     @InjectRepository(OtPerceptualSkillsAssessmentChecklist)
     private otPerceptualSkillsRepository: Repository<OtPerceptualSkillsAssessmentChecklist>,
     @InjectRepository(OtCommunicationSkills)
@@ -130,6 +144,13 @@ export class OtService {
     private otBehaviorRepository: Repository<OtBehavior>,
     @InjectRepository(OtSocialSkills)
     private otSocialSkillsRepository: Repository<OtSocialSkills>,
+    @InjectRepository(OtActivitiesOfDailyLiving)
+    private readonly otActivitiesOfDailyLivingRepository: Repository<OtActivitiesOfDailyLiving>,
+    @InjectRepository(OtAssistiveDevices)
+    private readonly otAssistiveDevicesRepository: Repository<OtAssistiveDevices>,
+    @InjectRepository(OtClassroomBehaviour)
+    private readonly otClassroomBehaviourRepository: Repository<OtClassroomBehaviour>,
+    private connection: Connection,
   ) {}
 
   protected async baseUpsert(
@@ -411,7 +432,7 @@ export class OtService {
     }
   }
 
-  async getOtStudents(userId: number) {
+  async getOtStudents(userId: number, userSpecializationId: number) {
     try {
       const getStudents = await this.transferMappingRepository
         .createQueryBuilder('tm')
@@ -427,9 +448,14 @@ export class OtService {
           'tm.toId = ot.updatedBy AND tm.studentId = ot.studentId',
         )
         .select(
-          'sm.id, sm.name, sm.gender, sm.gradeId, (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus',
+          'sm.id, sm.name, sm.gender, sm.gradeId, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus',
         )
-        .where('usm.specializationId = 2 AND usm.userId = ' + userId)
+        .where(
+          'usm.specializationId = ' +
+            userSpecializationId +
+            ' AND usm.userId = ' +
+            userId,
+        )
         .getRawMany();
 
       return getStudents;
@@ -442,8 +468,9 @@ export class OtService {
     }
   }
 
-  async getOtStudentsList(
+  async getOtStudentsAssessmentList(
     userId: number,
+    userSpecializationId: number,
     page: number,
     limit: number,
     search: any,
@@ -451,6 +478,9 @@ export class OtService {
   ) {
     try {
       const offset = (page - 1) * limit;
+
+      const date = formatDate(new Date());
+      const time = formatTime(new Date());
 
       let query = this.transferMappingRepository
         .createQueryBuilder('tm')
@@ -473,13 +503,29 @@ export class OtService {
         .leftJoin(
           SlotBookingMaster,
           'sbm',
-          'sbm.userId = usm.userId AND sbm.studentId = sm.id AND sbm.toSpecializationId = tm.toSpecializationId',
+          `sbm.userId = usm.userId AND sbm.studentId = sm.id AND sbm.toSpecializationId = tm.toSpecializationId AND sbm.sessionType = 1 AND (sbm.bookingDate > :date
+           OR (
+            sbm.bookingDate = :date
+            AND EXISTS (
+                SELECT 1 
+                FROM slottimemaster stm2
+                WHERE stm2.id = sbm.slotId
+                AND stm2.startTime >= :time
+            )
+            )
+        )`,
+          { date, time },
         )
         .leftJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
         .select(
-          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, concat(um.firstName," ",um.lastName) AS psychologist , (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus, ifnull(sbm.bookingDate,"-") bookingDate, (case when sbm.id IS NULL then "Pending" ELSE "Scheduled" end) sessionStatus, stm.startTime, stm.endTime',
+          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, concat(um.firstName," ",um.lastName) AS psychologist , (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus, ifnull(sbm.bookingDate,"-") bookingDate, (case when sbm.id IS NULL then "Pending" ELSE "Scheduled" end) sessionStatus, stm.startTime, stm.endTime',
         )
-        .where('usm.specializationId = 2 AND usm.userId = ' + userId);
+        .where(
+          'usm.specializationId = ' +
+            userSpecializationId +
+            ' AND usm.userId = ' +
+            userId,
+        );
 
       if (search) {
         query.andWhere(
@@ -519,6 +565,7 @@ export class OtService {
     userSpecializationId: number,
     page: number,
     limit: number,
+    sessionType: number,
   ) {
     try {
       const offset = (page - 1) * limit;
@@ -555,14 +602,298 @@ export class OtService {
             '" and stm.startTime >="' +
             time +
             '"))',
-        )
-        .getRawMany();
+        );
+
+      if (sessionType > 0 && sessionType < 3) {
+        query.andWhere(' sbm.sessionType =:sessionType', { sessionType });
+      }
+
+      const total = await query.getCount();
+
+      const getSessions = await query.offset(offset).limit(limit).getRawMany();
+
+      return {
+        page,
+        limit,
+        total,
+        data: getSessions,
+      };
     } catch (err) {
       if (err.status) throw err;
       if (err.response) {
         throw new HttpException(err.response.data.error, err.response.status);
       }
       throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async getOtStudentsGoalList(
+    userId: number,
+    userSpecializationId: number,
+    page: number,
+    limit: number,
+    search: any,
+    status: string,
+  ) {
+    try {
+      const offset = (page - 1) * limit;
+
+      const date = formatDate(new Date());
+      const time = formatTime(new Date());
+
+      let query = this.transferMappingRepository
+        .createQueryBuilder('tm')
+        .innerJoin(
+          UserSpecializationMapping,
+          'usm',
+          'usm.specializationId = tm.toSpecializationId AND usm.userId = tm.toId',
+        )
+        .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
+        .leftJoin(
+          Goals,
+          'g',
+          'tm.toId = g.createdBy AND tm.studentId = g.studentId',
+        )
+        .leftJoin(
+          UserMaster,
+          'um',
+          'tm.fromId = um.id AND tm.fromSpecializationId = 1',
+        )
+        .leftJoin(
+          SlotBookingMaster,
+          'sbm',
+          `sbm.userId = usm.userId AND sbm.studentId = sm.id AND sbm.toSpecializationId = tm.toSpecializationId AND sbm.sessionType = 2 AND (sbm.bookingDate > :date
+           OR (
+            sbm.bookingDate = :date
+            AND EXISTS (
+                SELECT 1 
+                FROM slottimemaster stm2
+                WHERE stm2.id = sbm.slotId
+                AND stm2.startTime >= :time
+            )
+            )
+        )`,
+          { date, time },
+        )
+        .leftJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
+        .select(
+          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, concat(um.firstName," ",um.lastName) AS psychologist , (case when g.id IS not NULL then 1 ELSE 0 end) isGoalSet, ifnull(sbm.bookingDate,"-") bookingDate, (case when sbm.id IS NULL then "Pending" ELSE "Scheduled" end) sessionStatus, stm.startTime, stm.endTime',
+        )
+        .where(
+          'usm.specializationId = ' +
+            userSpecializationId +
+            ' AND usm.userId = ' +
+            userId,
+        );
+
+      if (search) {
+        query.andWhere(
+          '(sm.id like "%' + search + '%" or sm.name like "%' + search + '%")',
+        );
+      }
+
+      if (status) {
+        if (status == 'Pending') {
+          query.andWhere('sbm.id IS NULL');
+        } else {
+          query.andWhere('sbm.id IS not NULL');
+        }
+      }
+
+      const total = await query.getCount();
+
+      const getStudents = await query.offset(offset).limit(limit).getRawMany();
+
+      return {
+        page,
+        limit,
+        total,
+        data: getStudents,
+      };
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.NOT_FOUND);
+    }
+  }
+
+  async getLevelData() {
+    try {
+      const data = await this.levelMasterRepository.find({
+        where: { status: 1 },
+        select: ['id', 'level'],
+      });
+
+      return data;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.NOT_FOUND);
+    }
+  }
+
+  async getDurationData() {
+    try {
+      const data = await this.durationMasterRepository.find({
+        where: { status: 1 },
+        select: ['id', 'name'],
+      });
+
+      return data;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.NOT_FOUND);
+    }
+  }
+
+  async createStudentGoal(dto: CreateStudentGoalDto, userId: number) {
+    const queryRunner = this.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      //  Check existing student with title
+      const existingGoal = await queryRunner.manager.findOne(Goals, {
+        where: {
+          title: dto.title,
+          studentId: { id: dto.studentId.toString() },
+          createdBy: { id: userId.toString() },
+        },
+      });
+
+      if (existingGoal) {
+        throw new HttpException(
+          `${dto.title} already exists!`,
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      //  Save Goal in Goals
+      const goal = queryRunner.manager.create(Goals, {
+        title: dto.title,
+        behaviour: dto.behavior,
+        accuracy: dto.accuracy,
+        levelId: { id: dto.levelId },
+        durationId: { id: dto.durationId },
+        studentId: { id: dto.studentId.toString() },
+        createdBy: { id: userId.toString() },
+      });
+
+      const savedGoal = await queryRunner.manager.save(Goals, goal);
+
+      // Save Subgoal Mapping
+
+      for (var i = 0; i < dto.subGoals.length; i++) {
+        const subGoalsData = queryRunner.manager.create(SubGoals, {
+          goalId: { id: savedGoal.id } as any,
+          title: dto.subGoals[i].title,
+          createdBy: { id: userId.toString() },
+        });
+
+        await queryRunner.manager.save(SubGoals, subGoalsData);
+      }
+
+      // Commit transaction
+      await queryRunner.commitTransaction();
+
+      return 'Goal successfully created!';
+    } catch (err) {
+      // Rollback on error
+      if (queryRunner.isTransactionActive) {
+        await queryRunner.rollbackTransaction();
+      }
+
+      if (err.status) {
+        throw err;
+      }
+
+      throw new HttpException(
+        err.message || 'Something went wrong',
+        HttpStatus.BAD_REQUEST,
+      );
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  async upsertOtActivitiesOfDailyLiving(
+    dto: UpsertOtActivitiesOfDailyLivingDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otActivitiesOfDailyLivingRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertOtAssistiveDevices(
+    dto: UpsertOtAssistiveDevicesDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otAssistiveDevicesRepository, dto, loginUserId);
+  }
+
+  async upsertOtClassroomBehaviour(
+    dto: UpsertOtClassroomBehaviourDto,
+    loginUserId: number,
+  ) {
+    const queryRunner =
+      this.otClassroomBehaviourRepository.manager.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      // 1️⃣ Save OT Classroom Behaviour
+      const result = await this.baseUpsert(
+        queryRunner.manager.getRepository(OtClassroomBehaviour),
+        dto,
+        loginUserId,
+      );
+
+      // 2️⃣ Slot Booking update
+      await queryRunner.manager.update(
+        SlotBookingMaster,
+        {
+          student: { id: dto.studentId },
+          user: { id: loginUserId },
+          sessionType: 1,
+        },
+        {
+          status: '1',
+        },
+      );
+
+      // 3️⃣ Transfer Mapping update
+      await queryRunner.manager.update(
+        TransferMapping,
+        {
+          student: { id: dto.studentId },
+          toUser: { id: loginUserId },
+          finalSubmit: '0',
+        },
+        {
+          status: '1',
+          finalSubmit: '1',
+        },
+      );
+
+      await queryRunner.commitTransaction();
+
+      return result;
+    } catch (error: any) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(error.message);
+    } finally {
+      await queryRunner.release();
     }
   }
 }

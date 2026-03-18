@@ -12,7 +12,7 @@ import { Student } from 'src/modules/students/entities/student.entity';
 
 /* -------------------- Personal History -------------------- */
 
-@Entity({ name: 'cpsPerenatalBirthHistory' })
+@Entity({ name: 'cpsperenatalbirthhistory' })
 export class CpsPerenatalBirthHistory extends Base {
   @Column({ type: 'varchar', nullable: true }) conceptionType: string;
   @Column({ type: 'varchar', nullable: true })
@@ -75,7 +75,7 @@ export class CpsPerenatalBirthHistory extends Base {
   updatedAt: Date;
 }
 
-@Entity({ name: 'cpsNeonatalHistory' })
+@Entity({ name: 'cpsneonatalhistory' })
 export class CpsNeonatalHistory extends Base {
   @Column({ type: 'varchar', nullable: true }) term: string;
   @Column({ type: 'varchar', nullable: true }) typeOfDelivery: string;
@@ -136,7 +136,7 @@ export class CpsNeonatalHistory extends Base {
   updatedAt: Date;
 }
 
-@Entity({ name: 'cpsPostNatalHistory' })
+@Entity({ name: 'cpspostnatalhistory' })
 export class CpsPostNatalHistory extends Base {
   @Column({ type: 'varchar', nullable: true }) infections: string;
   @Column({ type: 'varchar', nullable: true }) jaundice: string;
@@ -197,7 +197,7 @@ export class CpsPostNatalHistory extends Base {
 
 /* -------------------- Developmental History -------------------- */
 
-@Entity({ name: 'cpsGrossMotor' })
+@Entity({ name: 'cpsgrossmotor' })
 export class CpsGrossMotor extends Base {
   @Column({ type: 'varchar', nullable: true }) neckHolding: string;
   @Column({ type: 'varchar', nullable: true }) standsAlone: string;
@@ -254,7 +254,7 @@ export class CpsGrossMotor extends Base {
   updatedAt: Date;
 }
 
-@Entity({ name: 'cpsFineMotorCognition' })
+@Entity({ name: 'cpsfinemotorcognition' })
 export class CpsFineMotorCognition extends Base {
   @Column({ type: 'varchar', nullable: true }) maturePincerGrasp: string;
   @Column({ type: 'varchar', nullable: true }) scribbles: string;
@@ -311,7 +311,7 @@ export class CpsFineMotorCognition extends Base {
   updatedAt: Date;
 }
 
-@Entity({ name: 'cpsLanguage' })
+@Entity({ name: 'cpslanguage' })
 export class CpsLanguage extends Base {
   @Column({ type: 'varchar', nullable: true }) babbling: string;
   @Column({ type: 'varchar', nullable: true }) disyllables: string;
@@ -371,7 +371,7 @@ export class CpsLanguage extends Base {
 
 /* -------------------- Social & Self-help -------------------- */
 
-@Entity({ name: 'cpsSocialDevelopment' })
+@Entity({ name: 'cpssocialdevelopment' })
 export class CpsSocialDevelopment extends Base {
   @Column({ type: 'varchar', nullable: true }) socialSmile: string;
   @Column({ type: 'varchar', nullable: true }) recognisesMother: string;
@@ -427,7 +427,7 @@ export class CpsSocialDevelopment extends Base {
   updatedAt: Date;
 }
 
-@Entity({ name: 'cpsSelfHelp' })
+@Entity({ name: 'cpsselfhelp' })
 export class CpsSelfHelp extends Base {
   @Column({ type: 'varchar', nullable: true }) feedsIndependently: string;
   @Column({ type: 'varchar', nullable: true }) brushesTeeth: string;
@@ -486,7 +486,7 @@ export class CpsSelfHelp extends Base {
 
 /* -------------------- Medical & Family -------------------- */
 
-@Entity({ name: 'cpsMedicalHistory' })
+@Entity({ name: 'cpsmedicalhistory' })
 export class CpsMedicalHistory extends Base {
   @Column({ type: 'varchar', nullable: true })
   currentPastMedicalConditions: string;
@@ -547,7 +547,7 @@ export class CpsMedicalHistory extends Base {
   updatedAt: Date;
 }
 
-@Entity({ name: 'cpsFamilyHistory' })
+@Entity({ name: 'cpsfamilyhistory' })
 export class CpsFamilyHistory extends Base {
   @Column({ type: 'varchar', nullable: true }) familyType: string;
   @Column({ type: 'varchar', nullable: true }) socioeconomicStatus: string;
@@ -610,7 +610,7 @@ export class CpsFamilyHistory extends Base {
 
 /* -------------------- Social Environment & Scholastic -------------------- */
 
-@Entity({ name: 'cpsSocialEnvironmentalHistory' })
+@Entity({ name: 'cpssocialenvironmentalhistory' })
 export class CpsSocialEnvironmentalHistory extends Base {
   @Column({ type: 'varchar', nullable: true }) peerRelationships: string;
   @Column({ type: 'varchar', nullable: true }) interactionWithAdults: string;
@@ -672,7 +672,7 @@ export class CpsSocialEnvironmentalHistory extends Base {
 
 /* -------------------- Scholastic & Play -------------------- */
 
-@Entity({ name: 'cpsScholasticHistory' })
+@Entity({ name: 'cpsscholastichistory' })
 export class CpsScholasticHistory extends Base {
   @Column({ type: 'varchar', nullable: true }) typeOfSchool: string;
   @Column({ type: 'varchar', nullable: true }) ageOfEntry: string;
@@ -730,7 +730,7 @@ export class CpsScholasticHistory extends Base {
   updatedAt: Date;
 }
 
-@Entity({ name: 'cpsPlayHistory' })
+@Entity({ name: 'cpsplayhistory' })
 export class CpsPlayHistory extends Base {
   @Column({ type: 'varchar', nullable: true }) playBehaviour: string;
   @Column({ type: 'varchar', nullable: true }) playPreference: string;
@@ -790,7 +790,7 @@ export class CpsPlayHistory extends Base {
 
 /* -------------------- General Observation & Diagnosis -------------------- */
 
-@Entity({ name: 'cpsGeneralObservation' })
+@Entity({ name: 'cpsgeneralobservation' })
 export class CpsGeneralObservation extends Base {
   @Column({ type: 'text', nullable: true }) generalAppearanceBehaviour: string;
   @Column({ type: 'text', nullable: true })
@@ -851,7 +851,7 @@ export class CpsGeneralObservation extends Base {
   updatedAt: Date;
 }
 
-@Entity({ name: 'cpsDiagnosis' })
+@Entity({ name: 'cpsdiagnosis' })
 export class CpsDiagnosis extends Base {
   @Column({ type: 'text', nullable: true }) diagnosticFormulation: string;
   @Column({ type: 'text', nullable: true }) diagnosis: string;

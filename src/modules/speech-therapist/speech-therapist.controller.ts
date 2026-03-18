@@ -8,10 +8,11 @@ import {
   Delete,
   UseGuards,
   Req,
+  Query,
 } from '@nestjs/common';
 import { SpeechTherapistService } from './speech-therapist.service';
 import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
-import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { UpsertGslBehavioralObservationDto } from './dto/upsert-gsl-behavioral-observation.dto';
 import { UpsertGslCommunicationProfileDto } from './dto/upsert-gsl-communication-profile.dto';
 import { UpsertGslAttentionImpulseControlActivityLevelDto } from './dto/upsert-gsl-attention-impulse-control-activity-level.dto';
@@ -39,6 +40,27 @@ import { UpsertCpFormalInformalToolUsedDto } from './dto/upsert-cp-formal-inform
 import { UpsertCpDiagnosticImpressionDto } from './dto/upsert-cp-diagnostic-impression.dto';
 import { UpsertCpProvisionalDiagnosisDto } from './dto/upsert-cp-provisional-diagnosis.dto';
 import { UpsertCpRecommendationsDto } from './dto/upsert-cp-recommendations.dto';
+import { UpsertFlcCaseHistoryDto } from './dto/upsert-flc-case-history.dto';
+import { UpsertFlcObservationalFindingsDto } from './dto/upsert-flc-observational-findings.dto';
+import { UpsertFlcCharacteristicsDto } from './dto/upsert-flc-characteristics.dto';
+import { UpsertFlcAssociatedSecondaryBehaviorsDto } from './dto/upsert-flc-associated-secondary-behaviors.dto';
+import { UpsertFlcImpactFunctionalCommunicationDto } from './dto/upsert-flc-impact-functional-communication.dto';
+import { UpsertFlcFormalInformalAssessmentsUsedDto } from './dto/upsert-flc-formal-informal-assessments-used.dto';
+import { UpsertFlcSeverityRatingDto } from './dto/upsert-flc-severity-rating.dto';
+import { UpsertFlcClinicalImpressionDto } from './dto/upsert.flc-clinical-impression.dto';
+import { UpsertFlcRecommendationsDto } from './dto/upsert-flc-recommendations.dto';
+
+import { UpsertVoiceCaseHistoryVoiceSpecificDto } from './dto/upsert-voice-case-history.dto';
+import { UpsertVoiceBehavioralClinicalObservationsDto } from './dto/voice-behavioral-clincal-observations.dto';
+import { UpsertVoicePerceptionAnalysisDto } from './dto/upsert-voice-perception-analysis.dto';
+import { UpsertVoiceAcousticAnalysisDto } from './dto/upsert-voice-acoustic-analysis.dto';
+import { UpsertVoiceAerodynamicPhysiologicalAspectsDto } from './dto/upsert-voice-aerodynamic-physiological-aspects.dto';
+import { UpsertVoiceOralPeripheralMechanismExaminationDto } from './dto/upsert-voice-oral-peripheral-mechanism-examination.dto';
+import { UpsertVoiceImpactCommunicationPsychosocialFunctioningDto } from './dto/upsert-voice-impact-communication-psychosocial-functioning.dto';
+import { UpsertVoiceFormalToolsUsedDto } from './dto/upsert-voice-formal-tools-used.dto';
+import { UpsertVoiceDiagnosticImpressionDto } from './dto/upsert-voice-diagnostic-impression.dto';
+import { UpsertVoiceRecommendationsDto } from './dto/upsert-voice-recommendations.dto';
+import { UpsertSsdRecommendationsDto } from './dto/upsert-ssd-recommendations.dto';
 
 @Controller('speech-therapist')
 export class SpeechTherapistController {
@@ -47,7 +69,7 @@ export class SpeechTherapistController {
   ) {}
 
   @UseGuards(JwtAuthGuard)
-  @Post('behavioral-observation')
+  @Post('gsl-behavioral-observation')
   @ApiOperation({ summary: 'Upsert Behavioral Observation' })
   @ApiBody({ type: UpsertGslBehavioralObservationDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -64,7 +86,7 @@ export class SpeechTherapistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('communication-profile')
+  @Post('gsl-communication-profile')
   @ApiOperation({ summary: 'Upsert Communication Profile' })
   @ApiBody({ type: UpsertGslCommunicationProfileDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -80,7 +102,7 @@ export class SpeechTherapistController {
     );
   }
   @UseGuards(JwtAuthGuard)
-  @Post('attention-impulse-control-activity-level')
+  @Post('gsl-attention-impulse-control-activity-level')
   @ApiOperation({
     summary: 'Upsert Attention Impulse Control & Activity Level',
   })
@@ -99,7 +121,7 @@ export class SpeechTherapistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('speech-voice-oro-motor-profile')
+  @Post('gsl-speech-voice-oro-motor-profile')
   @ApiOperation({ summary: 'Upsert Speech Voice Oro Motor Profile' })
   @ApiBody({ type: UpsertGslSpeechVoiceOroMotorProfileDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -116,7 +138,7 @@ export class SpeechTherapistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('sensory-profile-observed')
+  @Post('gsl-sensory-profile-observed')
   @ApiOperation({ summary: 'Upsert Sensory Profile Observed' })
   @ApiBody({ type: UpsertGslSensoryProfileObservedDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -133,7 +155,7 @@ export class SpeechTherapistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('formal-tool-used')
+  @Post('gsl-formal-tool-used')
   @ApiOperation({ summary: 'Upsert Formal Tool Used' })
   @ApiBody({ type: UpsertGslFormalToolUsedDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -147,7 +169,7 @@ export class SpeechTherapistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('diagnostic-formulation')
+  @Post('gsl-diagnostic-formulation')
   @ApiOperation({ summary: 'Upsert Diagnostic Formulation' })
   @ApiBody({ type: UpsertGslDiagnosticFormulationDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -164,7 +186,7 @@ export class SpeechTherapistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('provisional-diagnosis')
+  @Post('gsl-provisional-diagnosis')
   @ApiOperation({ summary: 'Upsert Provisional Diagnosis' })
   @ApiBody({ type: UpsertGslProvisionalDiagnosisDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -181,7 +203,7 @@ export class SpeechTherapistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('recommendations')
+  @Post('gsl-recommendations')
   @ApiOperation({ summary: 'Upsert Recommendations' })
   @ApiBody({ type: UpsertGslRecommendationsDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -497,6 +519,358 @@ export class SpeechTherapistController {
     return this.speechTherapistService.upsertCpRecommendations(
       dto,
       loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-case-history')
+  @ApiOperation({ summary: 'Upsert Fluency Case History' })
+  @ApiBody({ type: UpsertFlcCaseHistoryDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertFlcCaseHistory(
+    @Body() dto: UpsertFlcCaseHistoryDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertFlcCaseHistory(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-observational-findings')
+  @ApiOperation({ summary: 'Upsert Fluency Observational Findings' })
+  @ApiBody({ type: UpsertFlcObservationalFindingsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertFlcObservationalFindings(
+    @Body() dto: UpsertFlcObservationalFindingsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertFlcObservationalFindings(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-characteristics')
+  @ApiOperation({ summary: 'Upsert Fluency Characteristics' })
+  @ApiBody({ type: UpsertFlcCharacteristicsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertFlcCharacteristics(
+    @Body() dto: UpsertFlcCharacteristicsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertFlcCharacteristics(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-associated-secondary-behaviors')
+  @ApiOperation({ summary: 'Upsert Fluency Associated Secondary Behaviors' })
+  @ApiBody({ type: UpsertFlcAssociatedSecondaryBehaviorsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertFlcAssociatedSecondaryBehaviors(
+    @Body() dto: UpsertFlcAssociatedSecondaryBehaviorsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertFlcAssociatedSecondaryBehaviors(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-impact-functional-communication')
+  @ApiOperation({
+    summary: 'Upsert Fluency Impact on Functional Communication',
+  })
+  @ApiBody({ type: UpsertFlcImpactFunctionalCommunicationDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertFlcImpactFunctionalCommunication(
+    @Body() dto: UpsertFlcImpactFunctionalCommunicationDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertFlcImpactFunctionalCommunication(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-formal-informal-assessments-used')
+  @ApiOperation({ summary: 'Upsert Fluency Formal/Informal Assessments Used' })
+  @ApiBody({ type: UpsertFlcFormalInformalAssessmentsUsedDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertFlcFormalInformalAssessmentsUsed(
+    @Body() dto: UpsertFlcFormalInformalAssessmentsUsedDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertFlcFormalInformalAssessmentsUsed(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-severity-rating')
+  async upsertFlcSeverityRating(
+    @Body() dto: UpsertFlcSeverityRatingDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertFlcSeverityRating(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-clinical-impression')
+  async upsertFlcClinicalImpression(
+    @Body() dto: UpsertFlcClinicalImpressionDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertFlcClinicalImpression(
+      dto,
+      loginUserId,
+    );
+  }
+  @UseGuards(JwtAuthGuard)
+  @Post('flc-recommendations')
+  async upsertFlcRecommendations(
+    @Body() dto: UpsertFlcRecommendationsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertFlcRecommendations(
+      dto,
+      loginUserId,
+    );
+  }
+
+  //===================VOICE===================
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-case-history-voice-specific')
+  @ApiOperation({ summary: 'Upsert Voice Case History Voice Specific' })
+  @ApiBody({ type: UpsertVoiceCaseHistoryVoiceSpecificDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoiceCaseHistoryVoiceSpecific(
+    @Body() dto: UpsertVoiceCaseHistoryVoiceSpecificDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceCaseHistoryVoiceSpecific(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-behavioral-clinical-observations')
+  @ApiOperation({ summary: 'Upsert Voice Behavioral Clinical Observations' })
+  @ApiBody({ type: UpsertVoiceBehavioralClinicalObservationsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoiceBehavioralClinicalObservations(
+    @Body() dto: UpsertVoiceBehavioralClinicalObservationsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceBehavioralClinicalObservations(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-perception-analysis')
+  @ApiOperation({ summary: 'Upsert Voice Perception Analysis' })
+  @ApiBody({ type: UpsertVoicePerceptionAnalysisDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoicePerceptionAnalysis(
+    @Body() dto: UpsertVoicePerceptionAnalysisDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoicePerceptionAnalysis(
+      dto,
+      loginUserId,
+    );
+  }
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-acoustic-analysis')
+  @ApiOperation({ summary: 'Upsert Voice Acoustic Analysis' })
+  @ApiBody({ type: UpsertVoiceAcousticAnalysisDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoiceAcousticAnalysis(
+    @Body() dto: UpsertVoiceAcousticAnalysisDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceAcousticAnalysis(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-aerodynamic-physiological-aspects')
+  @ApiOperation({ summary: 'Upsert Voice Aerodynamic Physiological Aspects' })
+  @ApiBody({ type: UpsertVoiceAerodynamicPhysiologicalAspectsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoiceAerodynamicPhysiologicalAspects(
+    @Body() dto: UpsertVoiceAerodynamicPhysiologicalAspectsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceAerodynamicPhysiologicalAspects(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-oral-peripheral-mechanism-examination')
+  @ApiOperation({
+    summary: 'Upsert Voice Oral Peripheral Mechanism Examination',
+  })
+  @ApiBody({ type: UpsertVoiceOralPeripheralMechanismExaminationDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoiceOralPeripheralMechanismExamination(
+    @Body() dto: UpsertVoiceOralPeripheralMechanismExaminationDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceOralPeripheralMechanismExamination(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-impact-communication-psychosocial-functioning')
+  @ApiOperation({
+    summary: 'Upsert Voice Impact Communication Psychosocial Functioning',
+  })
+  @ApiBody({ type: UpsertVoiceImpactCommunicationPsychosocialFunctioningDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoiceImpactCommunicationPsychosocialFunctioning(
+    @Body() dto: UpsertVoiceImpactCommunicationPsychosocialFunctioningDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceImpactCommunicationPsychosocialFunctioning(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-formal-tools-used')
+  @ApiOperation({ summary: 'Upsert Voice Formal Tools Used' })
+  @ApiBody({ type: UpsertVoiceFormalToolsUsedDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoiceFormalToolsUsed(
+    @Body() dto: UpsertVoiceFormalToolsUsedDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceFormalToolsUsed(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-diagnostic-impression')
+  @ApiOperation({ summary: 'Upsert Voice Diagnostic Impression' })
+  @ApiBody({ type: UpsertVoiceDiagnosticImpressionDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertVoiceDiagnosticImpression(
+    @Body() dto: UpsertVoiceDiagnosticImpressionDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceDiagnosticImpression(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('voice-recommendations')
+  async upsertVoiceRecommendations(
+    @Body() dto: UpsertVoiceRecommendationsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertVoiceRecommendations(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('ssd-recommendations')
+  async upsertSsdRecommendations(
+    @Body() dto: UpsertSsdRecommendationsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.speechTherapistService.upsertSsdRecommendations(
+      dto,
+      loginUserId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('available-slot')
+  @ApiOperation({
+    summary:
+      'Get mutual available slots for OT/Speech Therapist/Special Educator and Student for given date range',
+  })
+  @ApiQuery({ name: 'studentId', example: 23 })
+  @ApiQuery({ name: 'startDate', example: '2026-03-06' })
+  @ApiQuery({ name: 'endDate', example: '2026-03-07' })
+  async getAvailableSlots(
+    @Query('studentId') studentId: number,
+    @Query('startDate') startDate: string,
+    @Query('endDate') endDate: string,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.speechTherapistService.getAvailableSlots(
+      Number(studentId),
+      Number(loginUserId),
+      startDate,
+      endDate,
     );
   }
 }
