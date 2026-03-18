@@ -6,6 +6,7 @@ import {
   IsDateString,
   IsArray,
   Matches,
+  IsIn,
 } from 'class-validator';
 
 export class CreateStudentDto {
@@ -28,13 +29,13 @@ export class CreateStudentDto {
   @IsString()
   udiseCode?: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   schoolName?: string;
 
-  @IsNotEmpty()
-  @IsNumber()
-  gradeId?: number;
+  @IsOptional()
+  @IsString()
+  gradeId?: string;
 
   @IsOptional()
   @IsNumber()
@@ -83,4 +84,8 @@ export class CreateStudentDto {
   @IsOptional()
   @IsString()
   motherPhone?: string;
+
+  @IsOptional()
+  @IsIn(['1', '2', '3', '4', '5'])
+  schoolType?: string;
 }

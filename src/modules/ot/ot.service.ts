@@ -67,7 +67,7 @@ import { UpsertOtEmotionalAwarenessExpressionDto } from './dto/upsert-ot-emotion
 import { OtSelfRegulationCoping } from './entities/ot-self-regulation-coping.entity';
 import { UpsertOtSelfRegulationCopingDto } from './dto/upsert-ot-self-regulation-coping.dto';
 import { formatDate, formatTime } from 'src/utils/formatDate';
-import { OtBehavior } from './entities/ot-behavior.entity';
+import { OtBehavior } from '../special-educator/entities/ot-behavior.entity';
 import { UpsertOtBehaviorDto } from './dto/upsert-ot-behavior.dto';
 import { OtSocialSkills } from './entities/ot-social-skills.entity';
 import { UpsertOtSocialSkillsDto } from './dto/upsert-ot-social-skills.dto';
