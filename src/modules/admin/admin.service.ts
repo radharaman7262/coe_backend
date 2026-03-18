@@ -45,6 +45,7 @@ import { EducatorMaster } from '../special-educator/entities/educator.entity';
 import { UpdateStaffDto } from './dto/update-staff.dto';
 import { cache } from 'src/utils/cache';
 import { calculateOffset } from 'src/utils/utils';
+import { CenterMaster } from '../center/entities/center.entity';
 const isSameOrBefore = require('dayjs/plugin/isSameOrBefore');
 
 dayjs.extend(isSameOrBefore);
@@ -79,6 +80,8 @@ export class AdminService {
     private readonly transferMappingRepo: Repository<TransferMapping>,
     private readonly cache: cache,
     private connection: DataSource,
+    @InjectRepository(CenterMaster)
+    private readonly centerRepository: Repository<CenterMaster>,
   ) {}
 
   async createStudent(
@@ -167,6 +170,7 @@ export class AdminService {
     try {
       const qb = this.userRepository
         .createQueryBuilder('u')
+        .innerJoin('educatormaster', 'em', 'em.userId = u.id')
         .leftJoin('userspecializationmapping', 'usm', 'usm.userId = u.id')
         .leftJoin('specializationmaster', 's', 's.id = usm.specializationId')
         .leftJoin('slotbookingmaster', 'sb', 'sb.userId = u.id')
@@ -182,8 +186,9 @@ export class AdminService {
       const data = await qb
         .select([
           'u.id AS id',
-          'u.firstName AS firstName',
-          'u.lastName AS lastName',
+          // 'u.firstName AS firstName',
+          // 'u.lastName AS lastName',
+          'em.name as name',
           'u.email AS email',
           'u.phone AS phone',
           "GROUP_CONCAT(DISTINCT CONCAT(s.id, ':', s.name)) AS specializations",
@@ -194,7 +199,8 @@ export class AdminService {
 
       return data.map((row) => ({
         id: row.id,
-        name: `${row.firstName} ${row.lastName}`,
+        // name: `${row.firstName} ${row.lastName}`,
+        name: row.name,
         email: row.email,
         phone: row.phone,
         specializations: row.specializations
@@ -555,6 +561,14 @@ export class AdminService {
 
   async createStaff(adminId: number, dto: CreateStaffDto) {
     try {
+      const centerDetails = await this.centerRepository.findOne({
+        where: { user: { id: adminId.toString() } },
+      });
+
+      if (centerDetails) {
+        throw new HttpException('First Assign Center', HttpStatus.BAD_REQUEST);
+      }
+
       const existing = await this.userRepository.findOne({
         where: { email: dto.email },
       });
@@ -584,6 +598,7 @@ export class AdminService {
 
         userType: { id: role.userType.id } as any,
         createdBy: { id: adminId } as any,
+        centerId: { id: centerDetails.id } as any,
       });
 
       const savedUser = await this.userRepository.save(user);

@@ -481,14 +481,23 @@ export class CenterService {
     try {
       const center = await this.centerMasterRepository.findOne({
         where: { id: id },
+        relations: ['user'],
       });
       if (!center) {
         throw new HttpException('No Center Found', HttpStatus.NOT_FOUND);
       }
 
+      if (center.user && updateCenterDto.adminId != center.user.id) {
+        throw new HttpException(
+          'You, can not update this center. Please, contact to super admin',
+          HttpStatus.NOT_FOUND,
+        );
+      }
+
       const adminAssignedExists = await this.centerMasterRepository.findOne({
         where: {
           user: { id: updateCenterDto.adminId },
+          id: Not(id),
         },
       });
 
@@ -609,11 +618,21 @@ export class CenterService {
       // 1. Find existing user
       const existingUser = await queryRunner.manager.findOne(UserMaster, {
         where: { id: userId },
-        relations: ['role', 'userType'],
+        relations: ['role', 'userType', 'centerId'],
       });
 
       if (!existingUser) {
         throw new HttpException('Center Admin not found', HttpStatus.NOT_FOUND);
+      }
+      console.log(existingUser);
+      if (
+        existingUser?.centerId &&
+        updateCenterAdminDto.centerId != existingUser?.centerId?.id
+      ) {
+        throw new HttpException(
+          'You, can not update this center admin. Please, contact to super admin',
+          HttpStatus.NOT_FOUND,
+        );
       }
 
       // 2. Email uniqueness check (exclude current user)
