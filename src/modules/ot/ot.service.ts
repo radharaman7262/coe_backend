@@ -67,10 +67,20 @@ import { UpsertOtEmotionalAwarenessExpressionDto } from './dto/upsert-ot-emotion
 import { OtSelfRegulationCoping } from './entities/ot-self-regulation-coping.entity';
 import { UpsertOtSelfRegulationCopingDto } from './dto/upsert-ot-self-regulation-coping.dto';
 import { formatDate, formatTime } from 'src/utils/formatDate';
+import { OtBehavior } from '../special-educator/entities/ot-behavior.entity';
+import { UpsertOtBehaviorDto } from './dto/upsert-ot-behavior.dto';
+import { OtSocialSkills } from './entities/ot-social-skills.entity';
+import { UpsertOtSocialSkillsDto } from './dto/upsert-ot-social-skills.dto';
 import { LevelMaster } from '../admin/entities/level.entity';
 import { DurationMaster } from '../admin/entities/duration.entity';
 import { CreateStudentGoalDto } from './dto/create-student-goal.dto';
 import { SubGoals } from '../clinical-psychologist/entities/subgoals.entity';
+import { OtActivitiesOfDailyLiving } from './entities/ot-activities-of-daily-living.entity';
+import { UpsertOtActivitiesOfDailyLivingDto } from './dto/upsert-ot-activities-of-daily-living.dto';
+import { OtAssistiveDevices } from './entities/ot-assistive-devices.entity';
+import { UpsertOtAssistiveDevicesDto } from './dto/upsert-ot-assistive-devices.dto';
+import { OtClassroomBehaviour } from './entities/ot-classroom-behaviour.entity';
+import { UpsertOtClassroomBehaviourDto } from './dto/upsert-ot-classroom-behaviour.dto';
 
 @Injectable()
 export class OtService {
@@ -130,6 +140,16 @@ export class OtService {
     private otEmotionalAwarenessExpressionRepository: Repository<OtEmotionalAwarenessExpression>,
     @InjectRepository(OtSelfRegulationCoping)
     private otSelfRegulationCopingRepository: Repository<OtSelfRegulationCoping>,
+    @InjectRepository(OtBehavior)
+    private otBehaviorRepository: Repository<OtBehavior>,
+    @InjectRepository(OtSocialSkills)
+    private otSocialSkillsRepository: Repository<OtSocialSkills>,
+    @InjectRepository(OtActivitiesOfDailyLiving)
+    private readonly otActivitiesOfDailyLivingRepository: Repository<OtActivitiesOfDailyLiving>,
+    @InjectRepository(OtAssistiveDevices)
+    private readonly otAssistiveDevicesRepository: Repository<OtAssistiveDevices>,
+    @InjectRepository(OtClassroomBehaviour)
+    private readonly otClassroomBehaviourRepository: Repository<OtClassroomBehaviour>,
     private connection: Connection,
   ) {}
 
@@ -366,6 +386,17 @@ export class OtService {
       dto,
       loginUserId,
     );
+  }
+
+  async upsertOtBehavior(dto: UpsertOtBehaviorDto, loginUserId: number) {
+    return this.baseUpsert(this.otBehaviorRepository, dto, loginUserId);
+  }
+
+  async upsertOtSocialSkills(
+    dto: UpsertOtSocialSkillsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otSocialSkillsRepository, dto, loginUserId);
   }
 
   async dashboardStats(userId: number) {
@@ -787,6 +818,80 @@ export class OtService {
         err.message || 'Something went wrong',
         HttpStatus.BAD_REQUEST,
       );
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  async upsertOtActivitiesOfDailyLiving(
+    dto: UpsertOtActivitiesOfDailyLivingDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otActivitiesOfDailyLivingRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertOtAssistiveDevices(
+    dto: UpsertOtAssistiveDevicesDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.otAssistiveDevicesRepository, dto, loginUserId);
+  }
+
+  async upsertOtClassroomBehaviour(
+    dto: UpsertOtClassroomBehaviourDto,
+    loginUserId: number,
+  ) {
+    const queryRunner =
+      this.otClassroomBehaviourRepository.manager.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      // 1️⃣ Save OT Classroom Behaviour
+      const result = await this.baseUpsert(
+        queryRunner.manager.getRepository(OtClassroomBehaviour),
+        dto,
+        loginUserId,
+      );
+
+      // 2️⃣ Slot Booking update
+      await queryRunner.manager.update(
+        SlotBookingMaster,
+        {
+          student: { id: dto.studentId },
+          user: { id: loginUserId },
+          sessionType: 1,
+        },
+        {
+          status: '1',
+        },
+      );
+
+      // 3️⃣ Transfer Mapping update
+      await queryRunner.manager.update(
+        TransferMapping,
+        {
+          student: { id: dto.studentId },
+          toUser: { id: loginUserId },
+          finalSubmit: '0',
+        },
+        {
+          status: '1',
+          finalSubmit: '1',
+        },
+      );
+
+      await queryRunner.commitTransaction();
+
+      return result;
+    } catch (error: any) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(error.message);
     } finally {
       await queryRunner.release();
     }
