@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsNumber } from 'class-validator';
+import { IsOptional, IsNumber, IsNotEmpty } from 'class-validator';
 
 export class UpsertCpRecommendationsDto {
   @ApiProperty()
@@ -17,4 +17,8 @@ export class UpsertCpRecommendationsDto {
   @ApiProperty({ required: false })
   @IsOptional()
   percentage?: number;
+
+  @ApiProperty({ required: false })
+  @IsNotEmpty()
+  parnetFormId: number;
 }

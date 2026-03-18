@@ -258,8 +258,8 @@ export class ClinicalPsychologistService {
 
       const qb = this.slotBookingMasterRepository
         .createQueryBuilder('sb')
-        .innerJoin('studentMaster', 'student', 'student.id = sb.studentId')
-        .innerJoin('slotTimeMaster', 'slot', 'slot.id = sb.slotId')
+        .innerJoin('studentmaster', 'student', 'student.id = sb.studentId')
+        .innerJoin('slottimemaster', 'slot', 'slot.id = sb.slotId')
         .where('sb.userId = :userId', { userId })
         .andWhere('sb.sessionType = :sessionType', { sessionType: 1 });
       if (status) {
@@ -825,6 +825,7 @@ export class ClinicalPsychologistService {
         {
           student: { id: dto.studentId },
           user: { id: loginUserId },
+          sessionType: 1,
         },
         {
           status: '1',
@@ -1247,9 +1248,12 @@ export class ClinicalPsychologistService {
 
       const baseQuery = this.userRepository
         .createQueryBuilder('user')
-        .where('user.createdBy = :loginUserId', { loginUserId })
+        .where(
+          `user.createdBy = (SELECT u.createdBy FROM usermaster u WHERE u.id = :loginUserId )`,
+          { loginUserId },
+        )
         .andWhere('user.roleId NOT IN (:...excludedRoles)', {
-          excludedRoles: [1, 2, 3],
+          excludedRoles: [1, 2],
         });
 
       // 🔎 Filter Users FIRST
