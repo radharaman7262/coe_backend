@@ -199,6 +199,7 @@ export class SpecialEducatorService {
         {
           student: { id: dto.studentId },
           user: { id: loginUserId },
+          sessionType: 1,
         },
         {
           status: '1',
