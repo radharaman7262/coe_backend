@@ -851,7 +851,7 @@ export class SpeechTherapistController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get('available')
+  @Get('available-slot')
   @ApiOperation({
     summary:
       'Get mutual available slots for OT/Speech Therapist/Special Educator and Student for given date range',
