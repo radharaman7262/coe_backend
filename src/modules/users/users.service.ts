@@ -42,7 +42,7 @@ export class UsersService {
         .createQueryBuilder('user')
         .innerJoinAndSelect('user.userType', 'utm')
         .innerJoinAndSelect('user.role', 'rm')
-        .leftJoinAndSelect('user.userSpecializations', 'usm')
+        .leftJoinAndSelect('user.userpecializations', 'usm')
         .leftJoinAndSelect('usm.specialization', 's')
         .where('user.email = :email', { email })
         .getOne();
