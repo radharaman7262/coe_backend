@@ -418,7 +418,7 @@ export class ClinicalPsychologistController {
     @Query('search') search?: string,
     @Query('role') role?: string,
   ) {
-    const userId = (req as any).user?.id;
+    const userId = (req as any).user?.userId;
 
     return this.clinicalPsychologistService.getSpecialistList(
       userId,
