@@ -96,7 +96,13 @@ export class AdminService {
       if (!center) {
         throw new HttpException(
           'You cannot create a student. Please contact the Super Admin to assign a center first.',
-          HttpStatus.NOT_FOUND,
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      if (center.status != 1) {
+        throw new HttpException(
+          'Center is deactivated. Please contact to Super Admin',
+          HttpStatus.BAD_REQUEST,
         );
       }
 
@@ -693,7 +699,7 @@ export class AdminService {
         .leftJoin('languagemaster', 'lm', 'lm.id = ulm.languageId')
         .leftJoin('slotbookingmaster', 'sb', 'sb.userId = u.id')
         .where('u.roleId NOT IN (:...excludedRoles)', {
-          excludedRoles: [1, 2],
+          excludedRoles: [1],
         })
         .andWhere('u.status IN (0,1)')
         .andWhere('edu.createdBy = :adminId', { adminId });
