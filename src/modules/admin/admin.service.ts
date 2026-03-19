@@ -166,19 +166,22 @@ export class AdminService {
     }
   }
 
-  async findAllPsychologist(search?: string) {
+  async findAllPsychologist(userId: number, search?: string) {
     try {
       const qb = this.userRepository
         .createQueryBuilder('u')
         .innerJoin('educatormaster', 'em', 'em.userId = u.id')
-        .leftJoin('userspecializationmapping', 'usm', 'usm.userId = u.id')
+        .innerJoin('userspecializationmapping', 'usm', 'usm.userId = u.id')
         .leftJoin('specializationmaster', 's', 's.id = usm.specializationId')
         .leftJoin('slotbookingmaster', 'sb', 'sb.userId = u.id')
         .where('u.status = :status', { status: 1 })
-        .andWhere('u.roleId = :roleId', { roleId: 3 });
+        .andWhere('usm.specializationId = :specializationId', {
+          specializationId: 1,
+        })
+        .andWhere('u.createdBy = :createdBy', { createdBy: userId });
 
       if (search) {
-        qb.andWhere('(u.firstName LIKE :search OR u.lastName LIKE :search)', {
+        qb.andWhere('em.name LIKE :search', {
           search: `%${search}%`,
         });
       }

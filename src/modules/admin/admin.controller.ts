@@ -56,8 +56,12 @@ export class AdminController {
     type: String,
     description: 'Search psychologist by first or last name',
   })
-  async findAllPsychologist(@Query('search') search?: string) {
-    return await this.adminService.findAllPsychologist(search);
+  async findAllPsychologist(
+    @Req() req: Request,
+    @Query('search') search?: string,
+  ) {
+    const uid = (req as any).user?.userId;
+    return await this.adminService.findAllPsychologist(uid, search);
   }
 
   @Get('psychologist/:userId')
