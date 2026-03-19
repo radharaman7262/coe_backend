@@ -565,10 +565,9 @@ export class AdminService {
         where: { user: { id: adminId.toString() } },
       });
 
-      if (centerDetails) {
+      if (!centerDetails) {
         throw new HttpException('First Assign Center', HttpStatus.BAD_REQUEST);
       }
-
       const existing = await this.userRepository.findOne({
         where: { email: dto.email },
       });
@@ -1430,6 +1429,7 @@ export class AdminService {
                               INNER JOIN usermaster um ON um.id = sbm.userId
                               INNER JOIN slottimemaster stm ON stm.id = sbm.slotId 
                               INNER JOIN studentmaster sm ON sm.id = sbm.studentId
+                              Inner Join educatormaster em on em.userId = um.id
                               WHERE sbm.createdBy = ? 
                               AND sbm.STATUS = 2 `;
       // ✅ TOTAL COUNT QUERY
@@ -1439,7 +1439,8 @@ export class AdminService {
 
       // ✅ DATA QUERY WITH PAGINATION
       const dataQuery = `SELECT 
-            TRIM(CONCAT(COALESCE(um.firstName,''),' ',COALESCE(um.lastName,''))) AS userName,
+            -- TRIM(CONCAT(COALESCE(um.firstName,''),' ',COALESCE(um.lastName,''))) AS userName,
+            em.name as userName,
             sm.id AS studentId, 
             sm.name AS studentName,
             stm.startTime, 
