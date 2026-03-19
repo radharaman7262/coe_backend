@@ -1181,10 +1181,26 @@ export class AdminService {
         throw new BadRequestException('Invalid status value.');
       }
 
-      const staff = await this.userRepository.findOneBy({ id });
-
+      const staff = await this.userRepository.findOne({
+        where: { id: id },
+        relations: ['role'],
+      });
       if (!staff) {
         throw new NotFoundException('Staff not found.');
+      }
+      const educatorStaff = await this.educatorRepo.findOne({
+        where: { user: { id: id } },
+      });
+      if (staff.role.id == '2') {
+        if (educatorStaff.status === status) {
+          throw new BadRequestException(
+            status === 1 ? 'Staff already enabled.' : 'Staff already disabled.',
+          );
+        }
+        educatorStaff.updatedBy = uid;
+        educatorStaff.status = status;
+        await this.educatorRepo.save(educatorStaff);
+        return 'Successfully status updated';
       }
 
       if (staff.status === status) {
@@ -1193,9 +1209,13 @@ export class AdminService {
         );
       }
 
-      staff.status = status;
+      // Update in educator master table
+      educatorStaff.status = status;
       staff.updatedBy = uid;
+      await this.educatorRepo.save(educatorStaff);
 
+      // update in user master table
+      staff.status = status;
       await this.userRepository.save(staff);
       return 'Successfully status updated';
     } catch (error) {
