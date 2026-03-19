@@ -96,7 +96,13 @@ export class AdminService {
       if (!center) {
         throw new HttpException(
           'You cannot create a student. Please contact the Super Admin to assign a center first.',
-          HttpStatus.NOT_FOUND,
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      if (center.status != 1) {
+        throw new HttpException(
+          'Center is deactivated. Please contact to Super Admin',
+          HttpStatus.BAD_REQUEST,
         );
       }
 
