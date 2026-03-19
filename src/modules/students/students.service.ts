@@ -34,6 +34,9 @@ export class StudentsService {
 
     @InjectRepository(TransferMapping)
     private readonly transferMappingRepository: Repository<TransferMapping>,
+
+    @InjectRepository(SlotGoalMapping)
+    private readonly slotGoalMappingRepository: Repository<SlotGoalMapping>,
   ) {}
 
   create(createStudentDto: CreateStudentDto) {
@@ -111,7 +114,7 @@ export class StudentsService {
         .leftJoin(SubGoals, 'sg', 'sgm.subGoalId = sg.id')
         .leftJoin(Goals, 'g', 'sg.goalId = g.id')
         .select(
-          'sbm.userId, sbm.bookingDate, sbm.attendance, sbm.toSpecializationId, stm.startTime, ifnull(g.title,"-") goal, IFNULL(GROUP_CONCAT(sg.title SEPARATOR ","), "-") subGoal',
+          'sbm.userId, DATE_FORMAT(sbm.bookingDate, "%M %d, %Y") bookingDate, sbm.attendance, sbm.toSpecializationId, stm.startTime, ifnull(g.title,"-") goal, IFNULL(GROUP_CONCAT(sg.title SEPARATOR ","), "-") subGoal',
         )
         .where('sbm.studentId = ' + id + ' AND sbm.sessionType = 2');
 
@@ -144,9 +147,32 @@ export class StudentsService {
         .createQueryBuilder('tm')
         .innerJoin(UserMaster, 'um', 'tm.toId = um.id')
         .select(
-          '(case when tm.toSpecializationId = 1 then "Case Histroy" when tm.toSpecializationId = 2 then "OT Assessment" when tm.toSpecializationId = 3 then "Speech Assessment" when tm.toSpecializationId = 4 then "Special Educator Assessment" ELSE "" END) assessmentType, tm.createdAt AS assessmentDate, ifnull(concat(um.firstName," ",um.lastName),"") AS user',
+          '(case when tm.toSpecializationId = 1 then "Case Histroy" when tm.toSpecializationId = 2 then "OT Assessment" when tm.toSpecializationId = 3 then "Speech Assessment" when tm.toSpecializationId = 4 then "Special Educator Assessment" ELSE "" END) assessmentType, DATE_FORMAT(tm.createdAt, "%M %d, %Y") AS assessmentDate, ifnull(concat(um.firstName," ",um.lastName),"") AS user',
         )
         .where('tm.studentId = ' + id)
+        .getRawMany();
+
+      return studentAssessment;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async getStudentRemarksById(id: number) {
+    try {
+      const studentAssessment = await this.slotBookingMasterRepository
+        .createQueryBuilder('sbm')
+        .innerJoin(SlotGoalMapping, 'sgm', 'sgm.slotBookingId = sbm.id')
+        .innerJoin(UserMaster, 'um', 'sbm.userId = um.id')
+        .select(
+          'sbm.id,sbm.userId, DATE_FORMAT(sgm.createdAt, "%M %d, %Y") createdDate, sbm.remarks, ifnull(concat(um.firstName," ",um.lastName),"") AS user',
+        )
+        .where('sbm.studentId = ' + id)
+        .groupBy('sbm.id')
         .getRawMany();
 
       return studentAssessment;
