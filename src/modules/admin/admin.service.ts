@@ -449,9 +449,11 @@ export class AdminService {
         .leftJoin('slotbookingmaster', 'sb', 'sb.studentId = s.id')
         .leftJoin('slottimemaster', 'st', 'st.id = sb.slotId')
         .leftJoin('usermaster', 'u', 'u.id = sb.userId')
-        .where('s.status = :status', { status: status ?? 1 })
-        .andWhere('s.createdBy = :createdBy', { createdBy: userId });
+        .where('s.createdBy = :createdBy', { createdBy: userId });
 
+      if (status !== undefined && status !== null) {
+        qb.andWhere('sb.status = :status', { status });
+      }
       if (search) {
         qb.andWhere('(s.name LIKE :search OR s.id LIKE :search)', {
           search: `%${search}%`,
