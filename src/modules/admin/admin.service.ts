@@ -178,7 +178,7 @@ export class AdminService {
         .andWhere('usm.specializationId = :specializationId', {
           specializationId: 1,
         })
-        .andWhere('u.createdBy = :createdBy', { createdBy: userId });
+        .andWhere('em.createdBy = :createdBy', { createdBy: userId });
 
       if (search) {
         qb.andWhere('em.name LIKE :search', {
@@ -456,8 +456,8 @@ export class AdminService {
           's.dob AS dob',
 
           'sb.bookingDate AS sessionDate',
-          'sb.status AS sessionStatus',
-
+          // 'sb.status AS sessionStatus',
+          'COALESCE(sb.status, 0) AS sessionStatus',
           'st.startTime AS startTime',
           'st.endTime AS endTime',
 
