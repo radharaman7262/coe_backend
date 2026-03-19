@@ -701,7 +701,6 @@ export class AdminService {
         .where('u.roleId NOT IN (:...excludedRoles)', {
           excludedRoles: [1],
         })
-        .andWhere('u.status IN (0,1)')
         .andWhere('edu.createdBy = :adminId', { adminId });
 
       qb.select([
@@ -712,7 +711,7 @@ export class AdminService {
         "GROUP_CONCAT(DISTINCT CONCAT(lm.id, ':', lm.name)) AS languages",
         'u.email AS email',
         'u.phone AS phone',
-        'u.status AS status',
+        'edu.status AS status',
         'r.name AS roleName',
         'spec.id AS specializationId',
         'spec.name AS specializationName',
