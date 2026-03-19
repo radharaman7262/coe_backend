@@ -425,6 +425,7 @@ export class AdminService {
   }
 
   async getStudentList(
+    userId: number,
     page: number,
     limit: number,
     search?: string,
@@ -438,7 +439,8 @@ export class AdminService {
         .leftJoin('slotbookingmaster', 'sb', 'sb.studentId = s.id')
         .leftJoin('slottimemaster', 'st', 'st.id = sb.slotId')
         .leftJoin('usermaster', 'u', 'u.id = sb.userId')
-        .where('s.status = :status', { status: status ?? 1 });
+        .where('s.status = :status', { status: status ?? 1 })
+        .andWhere('s.createdBy = :createdBy', { createdBy: userId });
 
       if (search) {
         qb.andWhere('(s.name LIKE :search OR s.id LIKE :search)', {
@@ -1394,23 +1396,41 @@ export class AdminService {
 
   async stats(userId: number) {
     try {
-      const sql = `
-  SELECT 
+      //       const sql = `
+      //   SELECT
+      //         COALESCE(um.TotalStaff, 0) AS TotalStaff,
+      //         COALESCE(sb.TotalStudents, 0) AS TotalStudents,
+      //         COALESCE(sb.SessionConducted, 0) AS SessionConducted
+      //       FROM
+      //         (SELECT COUNT(id) AS TotalStaff
+      //          FROM usermaster
+      //          WHERE createdBy = ? AND status = 1) um,
+      //         (SELECT
+      //             COUNT(DISTINCT studentId) AS TotalStudents,
+      //             COUNT(slotId) AS SessionConducted
+      //          FROM slotbookingmaster as s
+      //           INNER JOIN usermaster AS u ON s.createdBy = u.id
+      //          WHERE  (s.createdBy = ? or s.createdBy = u.id) AND s.status = 1) sb
+      // `;
+      const sql = ` SELECT 
         COALESCE(um.TotalStaff, 0) AS TotalStaff,
-        COALESCE(sb.TotalStudents, 0) AS TotalStudents,
+        COALESCE(sm.TotalStudents, 0) AS TotalStudents,
         COALESCE(sb.SessionConducted, 0) AS SessionConducted
       FROM
         (SELECT COUNT(id) AS TotalStaff
          FROM usermaster 
          WHERE createdBy = ? AND status = 1) um,
-        (SELECT 
-            COUNT(DISTINCT studentId) AS TotalStudents,
-            COUNT(slotId) AS SessionConducted
-         FROM slotbookingmaster as s
-          INNER JOIN usermaster AS u ON s.createdBy = u.id
-         WHERE  (s.createdBy = ? or s.createdBy = u.id) AND s.status = 1) sb
-`;
-      const [result] = await this.connection.query(sql, [userId, userId]);
+			(SELECT COUNT(id) AS TotalStudents
+         FROM studentmaster sm 
+			WHERE sm.createdBy = ? AND status = 1) sm,
+        (SELECT COUNT(sbm.id) AS SessionConducted  FROM studentmaster sm 
+					INNER JOIN slotbookingmaster sbm ON sbm.studentId = sm.id AND sbm.status = 1
+					WHERE sm.createdBy = ?) sb;`;
+      const [result] = await this.connection.query(sql, [
+        userId,
+        userId,
+        userId,
+      ]);
       return {
         staff: result?.TotalStaff,
         students: result?.TotalStudents,
