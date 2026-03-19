@@ -293,7 +293,7 @@ export class ClinicalPsychologistService {
       const studentList = await qb.getRawMany();
       const transferMapping = await this.transferMappingRepository
         .createQueryBuilder('tm')
-        .innerJoin('educatorMaster', 'em', 'em.userId = tm.toId')
+        .innerJoin('educatormaster', 'em', 'em.userId = tm.toId')
         .select([
           'tm.id AS transferId',
           'tm.fromId AS fromId',
