@@ -17,6 +17,7 @@ import {
   SlotGoalMapping,
   SlotTimeMaster,
 } from '../slots/entities/slot.entity';
+import { Student } from './entities/student.entity';
 
 @Injectable()
 export class StudentsService {
@@ -26,6 +27,9 @@ export class StudentsService {
 
     @InjectRepository(SlotBookingMaster)
     private readonly slotBookingMasterRepository: Repository<SlotBookingMaster>,
+
+    @InjectRepository(Student)
+    private readonly studentRepository: Repository<Student>,
   ) {}
 
   create(createStudentDto: CreateStudentDto) {
@@ -36,8 +40,24 @@ export class StudentsService {
     return `This action returns all students`;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} student`;
+  async findOne(id: number) {
+    try {
+      const student = await this.studentRepository
+        .createQueryBuilder('s')
+        .select(
+          's.id as id, s.name as name, s.grade, s.gender, s.fatherName, s.dob, s.fatherPhone',
+        )
+        .where('s.id = ' + id)
+        .getRawOne();
+
+      return student;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
   }
 
   update(id: number, updateStudentDto: UpdateStudentDto) {
@@ -89,7 +109,7 @@ export class StudentsService {
         .select(
           'sbm.userId, sbm.bookingDate, sbm.attendance, sbm.toSpecializationId, stm.startTime, ifnull(g.title,"-") goal, IFNULL(GROUP_CONCAT(sg.title SEPARATOR ","), "-") subGoal',
         )
-        .where('sbm.studentId = ' + id + ' AND sbm.sessionType = ' + 2);
+        .where('sbm.studentId = ' + id + ' AND sbm.sessionType = 2');
 
       if (userSpecializationId > 1) {
         query.andWhere('sbm.userId = ' + userId);

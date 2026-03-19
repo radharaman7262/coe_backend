@@ -7,10 +7,16 @@ import {
   SlotBookingMaster,
   SlotGoalMapping,
 } from '../slots/entities/slot.entity';
+import { Student } from './entities/student.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Goals, SlotBookingMaster, SlotGoalMapping]),
+    TypeOrmModule.forFeature([
+      Goals,
+      SlotBookingMaster,
+      SlotGoalMapping,
+      Student,
+    ]),
   ],
   controllers: [StudentsController],
   providers: [StudentsService],
