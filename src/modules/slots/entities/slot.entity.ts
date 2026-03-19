@@ -1,4 +1,5 @@
 import { Base } from 'src/modules/base';
+import { SubGoals } from 'src/modules/clinical-psychologist/entities/subgoals.entity';
 import {
   RoleMaster,
   SpecializationMaster,
@@ -81,6 +82,16 @@ export class SlotBookingMaster extends Base {
     default: 1,
   })
   sessionType: number;
+
+  @Column({
+    type: 'tinyint',
+    nullable: true,
+    default: 1,
+  })
+  attendance: number;
+
+  @Column({ type: 'text', nullable: true, default: null })
+  remarks: string | null;
 }
 
 @Entity({ name: 'transfermapping' })
@@ -201,6 +212,25 @@ export class FinalSubmitStatusMapping extends Base {
    */
   @Column({ type: 'tinyint', default: 1 })
   status: number;
+
+  @ManyToOne(() => UserMaster, { nullable: true })
+  @JoinColumn({ name: 'createdBy' })
+  createdBy: UserMaster | null;
+
+  @ManyToOne(() => UserMaster, { nullable: true })
+  @JoinColumn({ name: 'updatedBy' })
+  updatedBy: UserMaster | null;
+}
+
+@Entity({ name: 'slotgoalmapping' })
+export class SlotGoalMapping extends Base {
+  @ManyToOne(() => SlotBookingMaster, { nullable: true })
+  @JoinColumn({ name: 'slotBookingId' })
+  slotBookingId: SlotBookingMaster | null;
+
+  @ManyToOne(() => SubGoals, { nullable: true })
+  @JoinColumn({ name: 'subGoalId' })
+  subGoalId: SubGoals | null;
 
   @ManyToOne(() => UserMaster, { nullable: true })
   @JoinColumn({ name: 'createdBy' })

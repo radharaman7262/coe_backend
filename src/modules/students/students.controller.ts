@@ -1,7 +1,18 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Req,
+} from '@nestjs/common';
 import { StudentsService } from './students.service';
 import { CreateStudentDto } from './dto/create-student.dto';
 import { UpdateStudentDto } from './dto/update-student.dto';
+import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 
 @Controller('students')
 export class StudentsController {
@@ -30,5 +41,23 @@ export class StudentsController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.studentsService.remove(+id);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('goals/:id')
+  async getStudentGoalsById(@Param('id') id: number) {
+    return this.studentsService.getStudentGoalsById(Number(id));
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('sessions/:id')
+  async getStudentSessionById(@Req() request: any, @Param('id') id: number) {
+    const userId = +request?.user?.userId;
+    const userSpecializationId = +request?.user?.specializationId;
+    return this.studentsService.getStudentSessionById(
+      +id,
+      userId,
+      userSpecializationId,
+    );
   }
 }
