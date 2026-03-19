@@ -61,6 +61,7 @@ import { UpsertVoiceFormalToolsUsedDto } from './dto/upsert-voice-formal-tools-u
 import { UpsertVoiceDiagnosticImpressionDto } from './dto/upsert-voice-diagnostic-impression.dto';
 import { UpsertVoiceRecommendationsDto } from './dto/upsert-voice-recommendations.dto';
 import { UpsertSsdRecommendationsDto } from './dto/upsert-ssd-recommendations.dto';
+import { AssignMultiSlotDto } from './dto/assign-session.dto';
 
 @Controller('speech-therapist')
 export class SpeechTherapistController {
@@ -871,6 +872,19 @@ export class SpeechTherapistController {
       Number(loginUserId),
       startDate,
       endDate,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('assign-session')
+  async assignMultiSlot(@Body() dto: AssignMultiSlotDto, @Req() req: any) {
+    const loginUserId = req.user.userId;
+    const loginUserSpecializationId = req.user.specializationId;
+
+    return this.speechTherapistService.assignSlots(
+      dto,
+      loginUserId,
+      loginUserSpecializationId,
     );
   }
 }

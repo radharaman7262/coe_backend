@@ -30,6 +30,7 @@ import {
   centerAdminListCountQuery,
   centerAdminListQuery,
 } from 'src/utils/rawQueries';
+import { EducatorMaster } from '../special-educator/entities/educator.entity';
 
 @Injectable()
 export class CenterService {
@@ -42,6 +43,8 @@ export class CenterService {
     private readonly userSpecializationMappingRepository: Repository<UserSpecializationMapping>,
     @InjectRepository(RoleMaster)
     private readonly roleMasterRepository: Repository<RoleMaster>,
+    @InjectRepository(EducatorMaster)
+    private readonly educatorMasterRepository: Repository<EducatorMaster>,
     private connection: Connection,
   ) {}
 
@@ -255,15 +258,15 @@ export class CenterService {
       const existingCenter = await this.centerMasterRepository.findOne({
         where: { name: createCenterDto.name },
       });
-
-      const adminAssignedExists = await this.centerMasterRepository.findOne({
-        where: {
-          user: { id: createCenterDto.adminId },
-        },
-      });
-
-      if (adminAssignedExists) {
-        throw new BadRequestException('Admin already assigned');
+      if (createCenterDto.adminId) {
+        const adminAssignedExists = await this.centerMasterRepository.findOne({
+          where: {
+            user: { id: createCenterDto.adminId },
+          },
+        });
+        if (adminAssignedExists) {
+          throw new BadRequestException('Admin already assigned');
+        }
       }
 
       if (existingCenter) {
@@ -370,21 +373,31 @@ export class CenterService {
       const savedUser = await queryRunner.manager.save(UserMaster, user);
 
       // Save specialization mapping
+      if (createCenterAdminDto.specializationId) {
+        const specializationEntities = queryRunner.manager.create(
+          UserSpecializationMapping,
+          {
+            user: { id: savedUser.id } as any,
+            specialization: {
+              id: createCenterAdminDto.specializationId,
+            } as any,
+            createdBy: uid,
+          },
+        );
+        const educator = queryRunner.manager.create(EducatorMaster, {
+          name: `${createCenterAdminDto.firstName} ${createCenterAdminDto.lastName || ''}`.trim(),
+          status: 1,
+          user: { id: savedUser.id },
+          createdBy: { id: savedUser.id },
+        });
 
-      const specializationEntities = queryRunner.manager.create(
-        UserSpecializationMapping,
-        {
-          user: { id: savedUser.id } as any,
-          specialization: { id: createCenterAdminDto.specializationId } as any,
-          createdBy: uid,
-        },
-      );
+        await queryRunner.manager.save(EducatorMaster, educator);
 
-      await queryRunner.manager.save(
-        UserSpecializationMapping,
-        specializationEntities,
-      );
-
+        await queryRunner.manager.save(
+          UserSpecializationMapping,
+          specializationEntities,
+        );
+      }
       //  Center mapping validation & update
       if (createCenterAdminDto.centerId) {
         const center: any = await queryRunner.manager.findOne(CenterMaster, {
@@ -481,14 +494,23 @@ export class CenterService {
     try {
       const center = await this.centerMasterRepository.findOne({
         where: { id: id },
+        relations: ['user'],
       });
       if (!center) {
         throw new HttpException('No Center Found', HttpStatus.NOT_FOUND);
       }
 
+      if (center.user && updateCenterDto.adminId != center.user.id) {
+        throw new HttpException(
+          'You, can not update this center. Please, contact to super admin',
+          HttpStatus.NOT_FOUND,
+        );
+      }
+
       const adminAssignedExists = await this.centerMasterRepository.findOne({
         where: {
           user: { id: updateCenterDto.adminId },
+          id: Not(id),
         },
       });
 
@@ -609,11 +631,20 @@ export class CenterService {
       // 1. Find existing user
       const existingUser = await queryRunner.manager.findOne(UserMaster, {
         where: { id: userId },
-        relations: ['role', 'userType'],
+        relations: ['role', 'userType', 'centerId'],
       });
 
       if (!existingUser) {
         throw new HttpException('Center Admin not found', HttpStatus.NOT_FOUND);
+      }
+      if (
+        existingUser?.centerId &&
+        updateCenterAdminDto.centerId != existingUser?.centerId?.id
+      ) {
+        throw new HttpException(
+          'You, can not update this center admin. Please, contact to super admin',
+          HttpStatus.NOT_FOUND,
+        );
       }
 
       // 2. Email uniqueness check (exclude current user)

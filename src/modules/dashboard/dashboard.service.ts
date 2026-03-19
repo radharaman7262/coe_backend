@@ -82,6 +82,7 @@ export class DashboardService {
           this.slotBookingMasterRepo
             .createQueryBuilder('sb')
             .select('COUNT(sb.slotId)', 'sessionConducted')
+            .where('sb.status = :status', { status: 1 })
             .getRawOne(),
         ]);
 
