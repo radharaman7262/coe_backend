@@ -90,6 +90,16 @@ export class AdminService {
     files: Express.Multer.File[],
   ) {
     try {
+      const center = await this.centerRepository.findOne({
+        where: { user: { id: uid } as any },
+      });
+      if (!center) {
+        throw new HttpException(
+          'You cannot create a student. Please contact the Super Admin to assign a center first.',
+          HttpStatus.NOT_FOUND,
+        );
+      }
+
       const existingStudent = await this.studentRepository.findOne({
         where: { name: createStudentDto.name },
       });

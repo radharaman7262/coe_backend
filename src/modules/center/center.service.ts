@@ -637,7 +637,6 @@ export class CenterService {
       if (!existingUser) {
         throw new HttpException('Center Admin not found', HttpStatus.NOT_FOUND);
       }
-      console.log(existingUser);
       if (
         existingUser?.centerId &&
         updateCenterAdminDto.centerId != existingUser?.centerId?.id
