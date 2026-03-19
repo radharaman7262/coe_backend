@@ -1268,6 +1268,14 @@ export class SpeechTherapistService {
 
       const baseEntry = existingEntries[0]; // first entry
 
+      /* -------- DELETE OLD EXTRA ENTRIES -------- */
+
+      if (existingEntries.length > 1) {
+        const idsToDelete = existingEntries.slice(1).map((e) => e.id);
+
+        await queryRunner.manager.delete(SlotBookingMaster, idsToDelete);
+      }
+
       /* -------- FLATTEN ALL REQUEST SLOTS -------- */
 
       const allSlots: { slotId: number; bookingDate: string }[] = [];
@@ -1289,7 +1297,7 @@ export class SpeechTherapistService {
 
       const bookingsToSave: SlotBookingMaster[] = [];
 
-      // ✅ FIRST SLOT → UPDATE BASE ENTRY
+      // FIRST SLOT → UPDATE BASE ENTRY
       const first = allSlots[0];
 
       baseEntry.slot = { id: first.slotId } as any;
