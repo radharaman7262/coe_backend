@@ -16,6 +16,7 @@ import {
   SlotBookingMaster,
   SlotGoalMapping,
   SlotTimeMaster,
+  TransferMapping,
 } from '../slots/entities/slot.entity';
 import { Student } from './entities/student.entity';
 
@@ -30,6 +31,9 @@ export class StudentsService {
 
     @InjectRepository(Student)
     private readonly studentRepository: Repository<Student>,
+
+    @InjectRepository(TransferMapping)
+    private readonly transferMappingRepository: Repository<TransferMapping>,
   ) {}
 
   create(createStudentDto: CreateStudentDto) {
@@ -125,6 +129,27 @@ export class StudentsService {
       });
 
       return studentSessions;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async getStudentAssessmentsById(id: number) {
+    try {
+      const studentAssessment = await this.transferMappingRepository
+        .createQueryBuilder('tm')
+        .innerJoin(UserMaster, 'um', 'tm.toId = um.id')
+        .select(
+          '(case when tm.toSpecializationId = 1 then "Case Histroy" when tm.toSpecializationId = 2 then "OT Assessment" when tm.toSpecializationId = 3 then "Speech Assessment" when tm.toSpecializationId = 4 then "Special Educator Assessment" ELSE "" END) assessmentType, tm.createdAt AS assessmentDate, ifnull(concat(um.firstName," ",um.lastName),"") AS user',
+        )
+        .where('tm.studentId = ' + id)
+        .getRawMany();
+
+      return studentAssessment;
     } catch (err) {
       if (err.status) throw err;
       if (err.response) {
