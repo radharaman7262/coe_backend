@@ -14,19 +14,20 @@ import { CreateDashboardDto } from './dto/create-dashboard.dto';
 import { UpdateDashboardDto } from './dto/update-dashboard.dto';
 import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 
-// @UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard)
 @Controller('dashboard')
 export class DashboardController {
   constructor(private readonly dashboardService: DashboardService) {}
 
   @Get('stats')
   async stats() {
-    return {
-      center: '12',
-      users: '21',
-      activeStudents: '23',
-      sessionConducted: '31',
-    };
+    return this.dashboardService.dashboardStats();
+    // return {
+    //   center: '12',
+    //   users: '21',
+    //   activeStudents: '23',
+    //   sessionConducted: '31',
+    // };
   }
 
   @Get('compliance-tracker')
