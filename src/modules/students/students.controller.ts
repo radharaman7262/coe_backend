@@ -44,13 +44,13 @@ export class StudentsController {
     return this.studentsService.remove(+id);
   }
 
-  @UseGuards(JwtAuthGuard)
+  //@UseGuards(JwtAuthGuard)
   @Get('goals/:id')
   async getStudentGoalsById(@Param('id') id: number) {
     return this.studentsService.getStudentGoalsById(Number(id));
   }
 
-  @UseGuards(JwtAuthGuard)
+  //@UseGuards(JwtAuthGuard)
   @Get('sessions/:id')
   async getStudentSessionById(@Req() request: any, @Param('id') id: number) {
     const userId = +request?.user?.userId;
@@ -60,5 +60,11 @@ export class StudentsController {
       userId,
       userSpecializationId,
     );
+  }
+
+  //@UseGuards(JwtAuthGuard)
+  @Get('assessmentData/:id')
+  async getStudentAssessmentsById(@Param('id') id: number) {
+    return this.studentsService.getStudentAssessmentsById(Number(id));
   }
 }

@@ -6,6 +6,7 @@ import { Goals } from '../clinical-psychologist/entities/goals.entity';
 import {
   SlotBookingMaster,
   SlotGoalMapping,
+  TransferMapping,
 } from '../slots/entities/slot.entity';
 import { Student } from './entities/student.entity';
 
@@ -16,6 +17,7 @@ import { Student } from './entities/student.entity';
       SlotBookingMaster,
       SlotGoalMapping,
       Student,
+      TransferMapping,
     ]),
   ],
   controllers: [StudentsController],
