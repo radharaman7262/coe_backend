@@ -61,6 +61,12 @@ import { UpsertVoiceFormalToolsUsedDto } from './dto/upsert-voice-formal-tools-u
 import { UpsertVoiceDiagnosticImpressionDto } from './dto/upsert-voice-diagnostic-impression.dto';
 import { UpsertVoiceRecommendationsDto } from './dto/upsert-voice-recommendations.dto';
 import { UpsertSsdRecommendationsDto } from './dto/upsert-ssd-recommendations.dto';
+import { UpsertSsdCommunicationProfileDto } from './dto/upsert-ssd-communication-profile.dto';
+import { UpsertSsdSpeechPhonologyDto } from './dto/upsert-ssd-speech-phonology.dto';
+import { UpsertSsdOralPeripheralMechanismExaminationDto } from './dto/upsert-ssd-oral-peripheral-mechanism-examination.dto';
+import { use } from 'passport';
+import { UpsertSsdFormalInformalToolsDto } from './dto/upsert-ssd-formal-informal-tools.dto';
+import { UpsertSsdDiagnosticImpressionDto } from './dto/upsert-ssd-diagnostic-impression.dto';
 import { AssignMultiSlotDto } from './dto/assign-session.dto';
 
 @Controller('speech-therapist')
@@ -872,6 +878,64 @@ export class SpeechTherapistController {
       Number(loginUserId),
       startDate,
       endDate,
+    );
+  }
+  @UseGuards(JwtAuthGuard)
+  @Post('ssd-communication-profile')
+  async upsertSsdCommunicationProfile(
+    @Body() dto: UpsertSsdCommunicationProfileDto,
+    @Req() req: any,
+  ) {
+    return this.speechTherapistService.upsertSsdCommunicationProfile(
+      dto,
+      req.user.userId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('ssd-speech-phonology')
+  async upsertSsdSpeechPhonology(
+    @Body() dto: UpsertSsdSpeechPhonologyDto,
+    @Req() req: any,
+  ) {
+    return this.speechTherapistService.upsertSsdSpeechPhonology(
+      dto,
+      req.user.userId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('ssd-oral-peripheral-mechanism-examination')
+  async upsertSsdOralPeripheralMechanismExamination(
+    @Body() dto: UpsertSsdOralPeripheralMechanismExaminationDto,
+    @Req() req: any,
+  ) {
+    return this.speechTherapistService.upsertSsdOralPeripheralMechanismExamination(
+      dto,
+      req.user.userId,
+    );
+  }
+  @UseGuards(JwtAuthGuard)
+  @Post('ssd-formal-informal-tools')
+  async upsertSsdFormalInformalTools(
+    @Body() dto: UpsertSsdFormalInformalToolsDto,
+    @Req() req: any,
+  ) {
+    return this.speechTherapistService.upsertSsdFormalInformalTools(
+      dto,
+      req.user.userId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('ssd-diagnostic-impression')
+  async upsertSsdDiagnosticImpression(
+    @Body() dto: UpsertSsdDiagnosticImpressionDto,
+    @Req() req: any,
+  ) {
+    return this.speechTherapistService.upsertSsdDiagnosticImpression(
+      dto,
+      req.user.userId,
     );
   }
 
