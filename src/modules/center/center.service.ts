@@ -698,7 +698,7 @@ export class CenterService {
       );
 
       // 6. Update center mapping
-      if (updateCenterAdminDto.centerId) {
+      if (updateCenterAdminDto.centerId && +updateCenterAdminDto.centerId > 0) {
         const center = await queryRunner.manager.findOne(CenterMaster, {
           where: { id: updateCenterAdminDto.centerId },
           relations: ['user'],

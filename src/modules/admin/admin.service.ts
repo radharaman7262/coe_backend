@@ -454,7 +454,8 @@ export class AdminService {
         .createQueryBuilder('s')
         .leftJoin('slotbookingmaster', 'sb', 'sb.studentId = s.id')
         .leftJoin('slottimemaster', 'st', 'st.id = sb.slotId')
-        .leftJoin('usermaster', 'u', 'u.id = sb.userId')
+        // .leftJoin('usermaster', 'u', 'u.id = sb.userId')
+        .leftJoin('educatormaster', 'em', 'em.userid = sb.userId')
         .where('s.createdBy = :createdBy', { createdBy: userId });
 
       if (status !== undefined && status !== null) {
@@ -479,8 +480,9 @@ export class AdminService {
           'st.startTime AS startTime',
           'st.endTime AS endTime',
 
-          'u.firstName AS psyFirstName',
-          'u.lastName AS psyLastName',
+          // 'u.firstName AS psyFirstName',
+          // 'u.lastName AS psyLastName',
+          'em.name as name',
         ])
         .orderBy('sb.bookingDate', 'DESC')
         .limit(limit)
@@ -508,9 +510,10 @@ export class AdminService {
               }
             : null,
 
-          assignedPsychologist: row.psyFirstName
-            ? `${row.psyFirstName} ${row.psyLastName}`
-            : null,
+          // assignedPsychologist: row.psyFirstName
+          //   ? `${row.psyFirstName} ${row.psyLastName}`
+          //   : null,
+          assignedPsychologist: row.name,
 
           sessionStatus: row.sessionStatus,
         };
@@ -701,7 +704,6 @@ export class AdminService {
         .where('u.roleId NOT IN (:...excludedRoles)', {
           excludedRoles: [1],
         })
-        .andWhere('u.status IN (0,1)')
         .andWhere('edu.createdBy = :adminId', { adminId });
 
       qb.select([
@@ -712,7 +714,7 @@ export class AdminService {
         "GROUP_CONCAT(DISTINCT CONCAT(lm.id, ':', lm.name)) AS languages",
         'u.email AS email',
         'u.phone AS phone',
-        'u.status AS status',
+        'edu.status AS status',
         'r.name AS roleName',
         'spec.id AS specializationId',
         'spec.name AS specializationName',
@@ -807,6 +809,7 @@ export class AdminService {
         .createQueryBuilder('sb')
         .leftJoin('studentmaster', 'student', 'student.id = sb.studentId')
         .leftJoin('usermaster', 'staff', 'staff.id = sb.userId')
+        .leftJoin('educatormaster', 'em', 'em.userId = sb.userId')
         .leftJoin('userspecializationmapping', 'usm', 'usm.userId = staff.id')
         .leftJoin('specializationmaster', 'sm', 'sm.id = usm.specializationId')
         .leftJoin('slottimemaster', 'slot', 'slot.id = sb.slotId')
@@ -838,8 +841,9 @@ export class AdminService {
         'student.name AS studentName',
         'student.dob AS dob',
         'student.gender AS gender',
-        'staff.firstName AS staffFirstName',
-        'staff.lastName AS staffLastName',
+        'em.name as name',
+        // 'staff.firstName AS staffFirstName',
+        // 'staff.lastName AS staffLastName',
         'slot.startTime AS startTime',
         'slot.endTime AS endTime',
         'GROUP_CONCAT(DISTINCT sm.name) AS specializations',
@@ -857,8 +861,9 @@ export class AdminService {
         studentName: item.studentName,
         age: item.dob ? this.calculateAge(item.dob) : null,
         gender: item.gender,
-        staffName:
-          `${item.staffFirstName ?? ''} ${item.staffLastName ?? ''}`.trim(),
+        staffName: item.name,
+        // staffName:
+        //   `${item.staffFirstName ?? ''} ${item.staffLastName ?? ''}`.trim(),
         specializations: item.specializations
           ? item.specializations.split(',')
           : [],
@@ -1187,10 +1192,26 @@ export class AdminService {
         throw new BadRequestException('Invalid status value.');
       }
 
-      const staff = await this.userRepository.findOneBy({ id });
-
+      const staff = await this.userRepository.findOne({
+        where: { id: id },
+        relations: ['role'],
+      });
       if (!staff) {
         throw new NotFoundException('Staff not found.');
+      }
+      const educatorStaff = await this.educatorRepo.findOne({
+        where: { user: { id: id } },
+      });
+      if (staff.role.id == '2') {
+        if (educatorStaff.status === status) {
+          throw new BadRequestException(
+            status === 1 ? 'Staff already enabled.' : 'Staff already disabled.',
+          );
+        }
+        educatorStaff.updatedBy = uid;
+        educatorStaff.status = status;
+        await this.educatorRepo.save(educatorStaff);
+        return 'Successfully status updated';
       }
 
       if (staff.status === status) {
@@ -1199,9 +1220,13 @@ export class AdminService {
         );
       }
 
-      staff.status = status;
+      // Update in educator master table
+      educatorStaff.status = status;
       staff.updatedBy = uid;
+      await this.educatorRepo.save(educatorStaff);
 
+      // update in user master table
+      staff.status = status;
       await this.userRepository.save(staff);
       return 'Successfully status updated';
     } catch (error) {
