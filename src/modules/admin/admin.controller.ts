@@ -102,8 +102,7 @@ export class AdminController {
   ) {
     const userId = (req as any).user?.userId;
     return this.adminService.getStudentList(
-      // userId,
-      175,
+      userId,
       Number(page),
       Number(limit),
       search,
