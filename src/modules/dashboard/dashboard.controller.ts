@@ -22,12 +22,6 @@ export class DashboardController {
   @Get('stats')
   async stats() {
     return this.dashboardService.dashboardStats();
-    // return {
-    //   center: '12',
-    //   users: '21',
-    //   activeStudents: '23',
-    //   sessionConducted: '31',
-    // };
   }
 
   @Get('compliance-tracker')
