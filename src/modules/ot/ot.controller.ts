@@ -38,7 +38,12 @@ import { UpsertOtPerceptualSkillsAssessmentChecklistDto } from './dto/upsert-ot-
 import { UpsertOtCommunicationSkillsDto } from './entities/upsert-ot-communication-skills.dto';
 import { UpsertOtEmotionalAwarenessExpressionDto } from './dto/upsert-ot-emotional-awareness-expression.dto';
 import { UpsertOtSelfRegulationCopingDto } from './dto/upsert-ot-self-regulation-coping.dto';
+import { UpsertOtBehaviorDto } from './dto/upsert-ot-behavior.dto';
+import { UpsertOtSocialSkillsDto } from './dto/upsert-ot-social-skills.dto';
 import { CreateStudentGoalDto } from './dto/create-student-goal.dto';
+import { UpsertOtActivitiesOfDailyLivingDto } from './dto/upsert-ot-activities-of-daily-living.dto';
+import { UpsertOtAssistiveDevicesDto } from './dto/upsert-ot-assistive-devices.dto';
+import { UpsertOtClassroomBehaviourDto } from './dto/upsert-ot-classroom-behaviour.dto';
 
 @Controller('ot')
 export class OtController {
@@ -365,6 +370,31 @@ export class OtController {
     return this.otService.upsertOtSelfRegulationCoping(dto, loginUserId);
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Post('behavior')
+  @ApiOperation({ summary: 'Upsert OT Behavior' })
+  @ApiBody({ type: UpsertOtBehaviorDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtBehavior(@Body() dto: UpsertOtBehaviorDto, @Req() req: any) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtBehavior(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('social-skills')
+  @ApiOperation({ summary: 'Upsert OT Social Skills' })
+  @ApiBody({ type: UpsertOtSocialSkillsDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertOtSocialSkills(
+    @Body() dto: UpsertOtSocialSkillsDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+
+    return this.otService.upsertOtSocialSkills(dto, loginUserId);
+  }
+
   constructor(private readonly otService: OtService) {}
 
   @UseGuards(JwtAuthGuard)
@@ -474,5 +504,30 @@ export class OtController {
   async createStudentGoal(@Body() dto: CreateStudentGoalDto, @Req() req: any) {
     const userId = +req.user.userId;
     return this.otService.createStudentGoal(dto, userId);
+  }
+
+  // Add more endpoints as needed
+  @UseGuards(JwtAuthGuard)
+  @Post('activities-of-daily-living')
+  async upsertOtActivitiesOfDailyLiving(
+    @Body() dto: UpsertOtActivitiesOfDailyLivingDto,
+    @Req() req: any,
+  ) {
+    return this.otService.upsertOtActivitiesOfDailyLiving(dto, req.user.userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('assistive-devices')
+  async upsertOtAssistiveDevices(
+    @Body() dto: UpsertOtAssistiveDevicesDto,
+    @Req() req: any,
+  ) {
+    return this.otService.upsertOtAssistiveDevices(dto, req.user.userId);
+  }
+  // New endpoint for OT Classroom Behaviour
+  @UseGuards(JwtAuthGuard)
+  @Post('classroom-behaviour')
+  async upsert(@Body() dto: UpsertOtClassroomBehaviourDto, @Req() req: any) {
+    return this.otService.upsertOtClassroomBehaviour(dto, req.user.userId);
   }
 }

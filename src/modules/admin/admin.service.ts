@@ -166,19 +166,22 @@ export class AdminService {
     }
   }
 
-  async findAllPsychologist(search?: string) {
+  async findAllPsychologist(userId: number, search?: string) {
     try {
       const qb = this.userRepository
         .createQueryBuilder('u')
         .innerJoin('educatormaster', 'em', 'em.userId = u.id')
-        .leftJoin('userspecializationmapping', 'usm', 'usm.userId = u.id')
+        .innerJoin('userspecializationmapping', 'usm', 'usm.userId = u.id')
         .leftJoin('specializationmaster', 's', 's.id = usm.specializationId')
         .leftJoin('slotbookingmaster', 'sb', 'sb.userId = u.id')
         .where('u.status = :status', { status: 1 })
-        .andWhere('u.roleId = :roleId', { roleId: 3 });
+        .andWhere('usm.specializationId = :specializationId', {
+          specializationId: 1,
+        })
+        .andWhere('em.createdBy = :createdBy', { createdBy: userId });
 
       if (search) {
-        qb.andWhere('(u.firstName LIKE :search OR u.lastName LIKE :search)', {
+        qb.andWhere('em.name LIKE :search', {
           search: `%${search}%`,
         });
       }
@@ -422,6 +425,7 @@ export class AdminService {
   }
 
   async getStudentList(
+    userId: number,
     page: number,
     limit: number,
     search?: string,
@@ -435,7 +439,8 @@ export class AdminService {
         .leftJoin('slotbookingmaster', 'sb', 'sb.studentId = s.id')
         .leftJoin('slottimemaster', 'st', 'st.id = sb.slotId')
         .leftJoin('usermaster', 'u', 'u.id = sb.userId')
-        .where('s.status = :status', { status: status ?? 1 });
+        .where('s.status = :status', { status: status ?? 1 })
+        .andWhere('s.createdBy = :createdBy', { createdBy: userId });
 
       if (search) {
         qb.andWhere('(s.name LIKE :search OR s.id LIKE :search)', {
@@ -451,8 +456,8 @@ export class AdminService {
           's.dob AS dob',
 
           'sb.bookingDate AS sessionDate',
-          'sb.status AS sessionStatus',
-
+          // 'sb.status AS sessionStatus',
+          'COALESCE(sb.status, 0) AS sessionStatus',
           'st.startTime AS startTime',
           'st.endTime AS endTime',
 
@@ -565,10 +570,9 @@ export class AdminService {
         where: { user: { id: adminId.toString() } },
       });
 
-      if (centerDetails) {
+      if (!centerDetails) {
         throw new HttpException('First Assign Center', HttpStatus.BAD_REQUEST);
       }
-
       const existing = await this.userRepository.findOne({
         where: { email: dto.email },
       });
@@ -1392,23 +1396,41 @@ export class AdminService {
 
   async stats(userId: number) {
     try {
-      const sql = `
-  SELECT 
+      //       const sql = `
+      //   SELECT
+      //         COALESCE(um.TotalStaff, 0) AS TotalStaff,
+      //         COALESCE(sb.TotalStudents, 0) AS TotalStudents,
+      //         COALESCE(sb.SessionConducted, 0) AS SessionConducted
+      //       FROM
+      //         (SELECT COUNT(id) AS TotalStaff
+      //          FROM usermaster
+      //          WHERE createdBy = ? AND status = 1) um,
+      //         (SELECT
+      //             COUNT(DISTINCT studentId) AS TotalStudents,
+      //             COUNT(slotId) AS SessionConducted
+      //          FROM slotbookingmaster as s
+      //           INNER JOIN usermaster AS u ON s.createdBy = u.id
+      //          WHERE  (s.createdBy = ? or s.createdBy = u.id) AND s.status = 1) sb
+      // `;
+      const sql = ` SELECT 
         COALESCE(um.TotalStaff, 0) AS TotalStaff,
-        COALESCE(sb.TotalStudents, 0) AS TotalStudents,
+        COALESCE(sm.TotalStudents, 0) AS TotalStudents,
         COALESCE(sb.SessionConducted, 0) AS SessionConducted
       FROM
         (SELECT COUNT(id) AS TotalStaff
          FROM usermaster 
          WHERE createdBy = ? AND status = 1) um,
-        (SELECT 
-            COUNT(DISTINCT studentId) AS TotalStudents,
-            COUNT(slotId) AS SessionConducted
-         FROM slotbookingmaster as s
-          INNER JOIN usermaster AS u ON s.createdBy = u.id
-         WHERE  (s.createdBy = ? or s.createdBy = u.id) AND s.status = 1) sb
-`;
-      const [result] = await this.connection.query(sql, [userId, userId]);
+			(SELECT COUNT(id) AS TotalStudents
+         FROM studentmaster sm 
+			WHERE sm.createdBy = ? AND status = 1) sm,
+        (SELECT COUNT(sbm.id) AS SessionConducted  FROM studentmaster sm 
+					INNER JOIN slotbookingmaster sbm ON sbm.studentId = sm.id AND sbm.status = 1
+					WHERE sm.createdBy = ?) sb;`;
+      const [result] = await this.connection.query(sql, [
+        userId,
+        userId,
+        userId,
+      ]);
       return {
         staff: result?.TotalStaff,
         students: result?.TotalStudents,
@@ -1430,9 +1452,9 @@ export class AdminService {
                               INNER JOIN usermaster um ON um.id = sbm.userId
                               INNER JOIN slottimemaster stm ON stm.id = sbm.slotId 
                               INNER JOIN studentmaster sm ON sm.id = sbm.studentId
+                              Inner Join educatormaster em on em.userId = um.id
                               WHERE sbm.createdBy = ? 
-                              AND sbm.STATUS = 0 `;
-
+                              AND sbm.STATUS = 2 `;
       // ✅ TOTAL COUNT QUERY
       const countQuery = `SELECT COUNT(*) AS total ${baseFrom}`;
       const totalResult = await this.connection.query(countQuery, [userId]);
@@ -1440,7 +1462,8 @@ export class AdminService {
 
       // ✅ DATA QUERY WITH PAGINATION
       const dataQuery = `SELECT 
-            TRIM(CONCAT(COALESCE(um.firstName,''),' ',COALESCE(um.lastName,''))) AS userName,
+            -- TRIM(CONCAT(COALESCE(um.firstName,''),' ',COALESCE(um.lastName,''))) AS userName,
+            em.name as userName,
             sm.id AS studentId, 
             sm.name AS studentName,
             stm.startTime, 
