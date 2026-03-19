@@ -67,4 +67,10 @@ export class StudentsController {
   async getStudentAssessmentsById(@Param('id') id: number) {
     return this.studentsService.getStudentAssessmentsById(Number(id));
   }
+
+  //@UseGuards(JwtAuthGuard)
+  @Get('remarks/:id')
+  async getStudentRemarksById(@Param('id') id: number) {
+    return this.studentsService.getStudentRemarksById(Number(id));
+  }
 }
