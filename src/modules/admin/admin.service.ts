@@ -701,7 +701,6 @@ export class AdminService {
         .where('u.roleId NOT IN (:...excludedRoles)', {
           excludedRoles: [1],
         })
-        .andWhere('u.status IN (0,1)')
         .andWhere('edu.createdBy = :adminId', { adminId });
 
       qb.select([
@@ -712,7 +711,7 @@ export class AdminService {
         "GROUP_CONCAT(DISTINCT CONCAT(lm.id, ':', lm.name)) AS languages",
         'u.email AS email',
         'u.phone AS phone',
-        'u.status AS status',
+        'edu.status AS status',
         'r.name AS roleName',
         'spec.id AS specializationId',
         'spec.name AS specializationName',
@@ -1187,10 +1186,26 @@ export class AdminService {
         throw new BadRequestException('Invalid status value.');
       }
 
-      const staff = await this.userRepository.findOneBy({ id });
-
+      const staff = await this.userRepository.findOne({
+        where: { id: id },
+        relations: ['role'],
+      });
       if (!staff) {
         throw new NotFoundException('Staff not found.');
+      }
+      const educatorStaff = await this.educatorRepo.findOne({
+        where: { user: { id: id } },
+      });
+      if (staff.role.id == '2') {
+        if (educatorStaff.status === status) {
+          throw new BadRequestException(
+            status === 1 ? 'Staff already enabled.' : 'Staff already disabled.',
+          );
+        }
+        educatorStaff.updatedBy = uid;
+        educatorStaff.status = status;
+        await this.educatorRepo.save(educatorStaff);
+        return 'Successfully status updated';
       }
 
       if (staff.status === status) {
@@ -1199,9 +1214,13 @@ export class AdminService {
         );
       }
 
-      staff.status = status;
+      // Update in educator master table
+      educatorStaff.status = status;
       staff.updatedBy = uid;
+      await this.educatorRepo.save(educatorStaff);
 
+      // update in user master table
+      staff.status = status;
       await this.userRepository.save(staff);
       return 'Successfully status updated';
     } catch (error) {
