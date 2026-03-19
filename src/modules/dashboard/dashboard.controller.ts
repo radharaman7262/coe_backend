@@ -51,40 +51,6 @@ export class DashboardController {
   @Get('recent-activity')
   async recentActivity() {
     return this.dashboardService.recentActivity();
-    // return [
-    //   {
-    //     date: '12-01-2026',
-    //     newUser: [
-    //       {
-    //         id: '1',
-    //         name: 'Aman Sharma',
-    //         specialization: [
-    //           {
-    //             id: '1',
-    //             name: 'Clinical Pschyologist',
-    //           },
-    //         ],
-    //         center: 'Mother Grace Delhi',
-    //         time: '2026-01-03 10:54:37',
-    //       },
-    //     ],
-    //     studentCaseAssigned: [
-    //       {
-    //         studentId: '1',
-    //         studentName: 'Aarav Sharma',
-    //         user: 'Dr. Kapoor',
-    //         specialization: [
-    //           {
-    //             id: '1',
-    //             name: 'Clinical Pschyologist',
-    //           },
-    //         ],
-    //         center: 'Mother Grace Delhi',
-    //         time: '2026-01-03 10:54:37',
-    //       },
-    //     ],
-    //   },
-    // ];
   }
 
   @Post('center-setup/status-change/:id/:status')
