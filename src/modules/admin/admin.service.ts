@@ -809,6 +809,7 @@ export class AdminService {
         .createQueryBuilder('sb')
         .leftJoin('studentmaster', 'student', 'student.id = sb.studentId')
         .leftJoin('usermaster', 'staff', 'staff.id = sb.userId')
+        .leftJoin('educatormaster', 'em', 'em.userId = sb.userId')
         .leftJoin('userspecializationmapping', 'usm', 'usm.userId = staff.id')
         .leftJoin('specializationmaster', 'sm', 'sm.id = usm.specializationId')
         .leftJoin('slottimemaster', 'slot', 'slot.id = sb.slotId')
@@ -840,8 +841,9 @@ export class AdminService {
         'student.name AS studentName',
         'student.dob AS dob',
         'student.gender AS gender',
-        'staff.firstName AS staffFirstName',
-        'staff.lastName AS staffLastName',
+        'em.name as name',
+        // 'staff.firstName AS staffFirstName',
+        // 'staff.lastName AS staffLastName',
         'slot.startTime AS startTime',
         'slot.endTime AS endTime',
         'GROUP_CONCAT(DISTINCT sm.name) AS specializations',
@@ -859,8 +861,9 @@ export class AdminService {
         studentName: item.studentName,
         age: item.dob ? this.calculateAge(item.dob) : null,
         gender: item.gender,
-        staffName:
-          `${item.staffFirstName ?? ''} ${item.staffLastName ?? ''}`.trim(),
+        staffName: item.name,
+        // staffName:
+        //   `${item.staffFirstName ?? ''} ${item.staffLastName ?? ''}`.trim(),
         specializations: item.specializations
           ? item.specializations.split(',')
           : [],
