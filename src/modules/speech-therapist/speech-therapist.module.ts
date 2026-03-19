@@ -49,6 +49,11 @@ import { FlcClinicalImpression } from './entities/flc-clinical-impression.entity
 import { FlcRecommendations } from './entities/flc-recommendations.entity';
 import { VoiceRecommendations } from './entities/voice-recommendations.entity';
 import { SsdRecommendations } from './entities/ssd-recommendations.entity';
+import { SsdCommunicationProfile } from './entities/ssd-communication-profile.entity';
+import { SsdSpeechPhonology } from './entities/ssd-speech-phonology.entity';
+import { SsdOralPeripheralMechanismExamination } from './entities/ssd-oral-peripheral-mechanism-examination.entity';
+import { SsdFormalInformalTools } from './entities/ssd-formal-informal-tools.entity';
+import { SsdDiagnosticImpression } from './entities/ssd-diagnostic-impression.entity';
 
 @Module({
   imports: [
@@ -100,6 +105,11 @@ import { SsdRecommendations } from './entities/ssd-recommendations.entity';
       FlcRecommendations,
       VoiceRecommendations,
       SsdRecommendations,
+      SsdCommunicationProfile,
+      SsdSpeechPhonology,
+      SsdOralPeripheralMechanismExamination,
+      SsdFormalInformalTools,
+      SsdDiagnosticImpression,
     ]),
   ],
   controllers: [SpeechTherapistController],

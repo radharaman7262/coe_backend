@@ -104,6 +104,16 @@ import { UpsertVoiceRecommendationsDto } from './dto/upsert-voice-recommendation
 import { SsdRecommendations } from './entities/ssd-recommendations.entity';
 import { UpsertSsdRecommendationsDto } from './dto/upsert-ssd-recommendations.dto';
 import { getAvailableSlotsQuery } from 'src/utils/rawQueries';
+import { SsdCommunicationProfile } from './entities/ssd-communication-profile.entity';
+import { UpsertSsdCommunicationProfileDto } from './dto/upsert-ssd-communication-profile.dto';
+import { SsdSpeechPhonology } from './entities/ssd-speech-phonology.entity';
+import { UpsertSsdSpeechPhonologyDto } from './dto/upsert-ssd-speech-phonology.dto';
+import { SsdOralPeripheralMechanismExamination } from './entities/ssd-oral-peripheral-mechanism-examination.entity';
+import { UpsertSsdOralPeripheralMechanismExaminationDto } from './dto/upsert-ssd-oral-peripheral-mechanism-examination.dto';
+import { SsdFormalInformalTools } from './entities/ssd-formal-informal-tools.entity';
+import { UpsertSsdFormalInformalToolsDto } from './dto/upsert-ssd-formal-informal-tools.dto';
+import { SsdDiagnosticImpression } from './entities/ssd-diagnostic-impression.entity';
+import { UpsertSsdDiagnosticImpressionDto } from './dto/upsert-ssd-diagnostic-impression.dto';
 
 @Injectable()
 export class SpeechTherapistService {
@@ -203,6 +213,16 @@ export class SpeechTherapistService {
     private readonly voiceRecommendationsRepository: Repository<VoiceRecommendations>,
     @InjectRepository(SsdRecommendations)
     private readonly ssdRecommendationsRepository: Repository<SsdRecommendations>,
+    @InjectRepository(SsdCommunicationProfile)
+    private readonly ssdCommunicationProfileRepository: Repository<SsdCommunicationProfile>,
+    @InjectRepository(SsdSpeechPhonology)
+    private readonly ssdSpeechPhonologyRepository: Repository<SsdSpeechPhonology>,
+    @InjectRepository(SsdOralPeripheralMechanismExamination)
+    private readonly ssdOralPeripheralMechanismExaminationRepository: Repository<SsdOralPeripheralMechanismExamination>,
+    @InjectRepository(SsdFormalInformalTools)
+    private readonly ssdFormalInformalToolsRepository: Repository<SsdFormalInformalTools>,
+    @InjectRepository(SsdDiagnosticImpression)
+    private readonly repo: Repository<SsdDiagnosticImpression>,
     private dataSource: DataSource,
   ) {}
 
@@ -1210,5 +1230,51 @@ export class SpeechTherapistService {
     }
 
     return Object.values(result);
+  }
+
+  async upsertSsdCommunicationProfile(
+    dto: UpsertSsdCommunicationProfileDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.ssdCommunicationProfileRepository,
+      dto,
+      loginUserId,
+    );
+  }
+  async upsertSsdSpeechPhonology(
+    dto: UpsertSsdSpeechPhonologyDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.ssdSpeechPhonologyRepository, dto, loginUserId);
+  }
+
+  async upsertSsdOralPeripheralMechanismExamination(
+    dto: UpsertSsdOralPeripheralMechanismExaminationDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.ssdOralPeripheralMechanismExaminationRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertSsdFormalInformalTools(
+    dto: UpsertSsdFormalInformalToolsDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.ssdFormalInformalToolsRepository,
+      dto,
+      loginUserId,
+    );
+  }
+
+  async upsertSsdDiagnosticImpression(
+    dto: UpsertSsdDiagnosticImpressionDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.repo, dto, loginUserId);
   }
 }
