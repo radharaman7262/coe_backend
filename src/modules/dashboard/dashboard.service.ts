@@ -82,6 +82,7 @@ export class DashboardService {
           this.slotBookingMasterRepo
             .createQueryBuilder('sb')
             .select('COUNT(sb.slotId)', 'sessionConducted')
+            .where('sb.status = :status', { status: 1 })
             .getRawOne(),
         ]);
 
@@ -193,7 +194,8 @@ export class DashboardService {
           'um.id as id',
           'em.name as name',
           'cm.name as center',
-          'um.createdAt as time',
+          // 'um.createdAt as time',
+          "TIME_FORMAT(um.createdAt, '%h:%i %p') as time",
         ])
         .where('DATE(um.createdAt) = :today', { today })
         .orderBy('um.id', 'DESC')
@@ -213,7 +215,8 @@ export class DashboardService {
           'um.id as id',
           'em.name as name',
           'cm.name as center',
-          'um.createdAt as time',
+          // 'um.createdAt as time',
+          "TIME_FORMAT(um.createdAt, '%h:%i %p') as time",
         ])
         .where('DATE(um.createdAt) = :yesterdayDate', { yesterdayDate })
         .orderBy('um.id', 'DESC')
@@ -237,7 +240,8 @@ export class DashboardService {
           'um.id as id',
           'em.name as user',
           'cm.name as center',
-          'tm.createdAt as time',
+          // 'tm.createdAt as time',
+          "TIME_FORMAT(tm.createdAt, '%h:%i %p') as time",
         ])
         .where('DATE(tm.createdAt) = :today', { today })
         .orderBy('tm.id', 'DESC')
@@ -262,7 +266,8 @@ export class DashboardService {
             'um.id as id',
             'em.name as user',
             'cm.name as center',
-            'tm.createdAt as time',
+            // 'tm.createdAt as time',
+            "TIME_FORMAT(tm.createdAt, '%h:%i %p') as time",
           ])
           .where('DATE(tm.createdAt) = :yesterdayDate', { yesterdayDate })
           .orderBy('tm.id', 'DESC')

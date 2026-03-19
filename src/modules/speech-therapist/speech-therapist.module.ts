@@ -54,6 +54,12 @@ import { SsdSpeechPhonology } from './entities/ssd-speech-phonology.entity';
 import { SsdOralPeripheralMechanismExamination } from './entities/ssd-oral-peripheral-mechanism-examination.entity';
 import { SsdFormalInformalTools } from './entities/ssd-formal-informal-tools.entity';
 import { SsdDiagnosticImpression } from './entities/ssd-diagnostic-impression.entity';
+import { Student } from '../students/entities/student.entity';
+import { UserMaster } from '../users/entities/user.entity';
+import {
+  SlotBookingMaster,
+  SlotTimeMaster,
+} from '../slots/entities/slot.entity';
 
 @Module({
   imports: [
@@ -110,6 +116,10 @@ import { SsdDiagnosticImpression } from './entities/ssd-diagnostic-impression.en
       SsdOralPeripheralMechanismExamination,
       SsdFormalInformalTools,
       SsdDiagnosticImpression,
+      UserMaster,
+      Student,
+      SlotTimeMaster,
+      SlotBookingMaster,
     ]),
   ],
   controllers: [SpeechTherapistController],

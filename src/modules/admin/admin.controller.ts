@@ -56,8 +56,12 @@ export class AdminController {
     type: String,
     description: 'Search psychologist by first or last name',
   })
-  async findAllPsychologist(@Query('search') search?: string) {
-    return await this.adminService.findAllPsychologist(search);
+  async findAllPsychologist(
+    @Req() req: Request,
+    @Query('search') search?: string,
+  ) {
+    const uid = (req as any).user?.userId;
+    return await this.adminService.findAllPsychologist(uid, search);
   }
 
   @Get('psychologist/:userId')
@@ -90,12 +94,15 @@ export class AdminController {
   @ApiQuery({ name: 'search', required: false })
   @ApiQuery({ name: 'status', required: false })
   async getStudentList(
+    @Req() req: Request,
     @Query('page') page = 1,
     @Query('limit') limit = 10,
     @Query('search') search?: string,
     @Query('status') status?: number,
   ) {
+    const userId = (req as any).user?.userId;
     return this.adminService.getStudentList(
+      userId,
       Number(page),
       Number(limit),
       search,

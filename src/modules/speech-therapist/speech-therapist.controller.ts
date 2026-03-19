@@ -67,6 +67,7 @@ import { UpsertSsdOralPeripheralMechanismExaminationDto } from './dto/upsert-ssd
 import { use } from 'passport';
 import { UpsertSsdFormalInformalToolsDto } from './dto/upsert-ssd-formal-informal-tools.dto';
 import { UpsertSsdDiagnosticImpressionDto } from './dto/upsert-ssd-diagnostic-impression.dto';
+import { AssignMultiSlotDto } from './dto/assign-session.dto';
 
 @Controller('speech-therapist')
 export class SpeechTherapistController {
@@ -935,6 +936,19 @@ export class SpeechTherapistController {
     return this.speechTherapistService.upsertSsdDiagnosticImpression(
       dto,
       req.user.userId,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('assign-session')
+  async assignMultiSlot(@Body() dto: AssignMultiSlotDto, @Req() req: any) {
+    const loginUserId = req.user.userId;
+    const loginUserSpecializationId = req.user.specializationId;
+
+    return this.speechTherapistService.assignSlots(
+      dto,
+      loginUserId,
+      loginUserSpecializationId,
     );
   }
 }
