@@ -1,9 +1,37 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { CreateStudentDto } from './dto/create-student.dto';
 import { UpdateStudentDto } from './dto/update-student.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Goals } from '../clinical-psychologist/entities/goals.entity';
+import { SubGoals } from '../clinical-psychologist/entities/subgoals.entity';
+import { LevelMaster } from '../admin/entities/level.entity';
+import { DurationMaster } from '../admin/entities/duration.entity';
+import {
+  UserMaster,
+  UserSpecializationMapping,
+} from '../users/entities/user.entity';
+import { SpecializationMaster } from '../roles/entities/role.entity';
+import {
+  SlotBookingMaster,
+  SlotGoalMapping,
+  SlotTimeMaster,
+} from '../slots/entities/slot.entity';
+import { Student } from './entities/student.entity';
 
 @Injectable()
 export class StudentsService {
+  constructor(
+    @InjectRepository(Goals)
+    private readonly goalsRepository: Repository<Goals>,
+
+    @InjectRepository(SlotBookingMaster)
+    private readonly slotBookingMasterRepository: Repository<SlotBookingMaster>,
+
+    @InjectRepository(Student)
+    private readonly studentRepository: Repository<Student>,
+  ) {}
+
   create(createStudentDto: CreateStudentDto) {
     return 'This action adds a new student';
   }
@@ -12,8 +40,24 @@ export class StudentsService {
     return `This action returns all students`;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} student`;
+  async findOne(id: number) {
+    try {
+      const student = await this.studentRepository
+        .createQueryBuilder('s')
+        .select(
+          's.id as id, s.name as name, s.grade, s.gender, s.fatherName, s.dob, s.fatherPhone',
+        )
+        .where('s.id = ' + id)
+        .getRawOne();
+
+      return student;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
   }
 
   update(id: number, updateStudentDto: UpdateStudentDto) {
@@ -22,5 +66,71 @@ export class StudentsService {
 
   remove(id: number) {
     return `This action removes a #${id} student`;
+  }
+
+  async getStudentGoalsById(id: number) {
+    try {
+      const studentGoals = await this.goalsRepository
+        .createQueryBuilder('g')
+        .innerJoin(SubGoals, 'sg', 'g.id = sg.goalId')
+        .innerJoin(LevelMaster, 'lm', 'g.levelId = lm.id')
+        .innerJoin(DurationMaster, 'dm', 'g.durationId = dm.id')
+        .innerJoin(UserSpecializationMapping, 'usm', 'usm.userId = g.createdBy')
+        .innerJoin(SpecializationMaster, 'spm', 'spm.id = usm.specializationId')
+        .innerJoin(UserMaster, 'um', 'um.id = g.createdBy')
+        .select(
+          'g.title AS goalTitle, g.behaviour,g.accuracy, lm.purpose AS support, dm.name AS duration, sg.title AS subGoal, usm.specializationId, spm.name AS specialization, concat(um.firstName," ",um.lastName) AS user',
+        )
+        .where('g.studentId = ' + id)
+        .getRawMany();
+
+      return studentGoals;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async getStudentSessionById(
+    id: number,
+    userId: number,
+    userSpecializationId: number,
+  ) {
+    try {
+      let query = this.slotBookingMasterRepository
+        .createQueryBuilder('sbm')
+        .innerJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
+        .leftJoin(SlotGoalMapping, 'sgm', 'sbm.id = sgm.slotBookingId')
+        .leftJoin(SubGoals, 'sg', 'sgm.subGoalId = sg.id')
+        .leftJoin(Goals, 'g', 'sg.goalId = g.id')
+        .select(
+          'sbm.userId, sbm.bookingDate, sbm.attendance, sbm.toSpecializationId, stm.startTime, ifnull(g.title,"-") goal, IFNULL(GROUP_CONCAT(sg.title SEPARATOR ","), "-") subGoal',
+        )
+        .where('sbm.studentId = ' + id + ' AND sbm.sessionType = 2');
+
+      if (userSpecializationId > 1) {
+        query.andWhere('sbm.userId = ' + userId);
+      }
+
+      const studentSessions = await query.groupBy('sbm.id').getRawMany();
+
+      studentSessions.map((item) => {
+        item.isEdit = 0;
+        if (userSpecializationId > 1) {
+          item.isEdit = 1;
+        }
+      });
+
+      return studentSessions;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
   }
 }
