@@ -1431,8 +1431,7 @@ export class AdminService {
                               INNER JOIN slottimemaster stm ON stm.id = sbm.slotId 
                               INNER JOIN studentmaster sm ON sm.id = sbm.studentId
                               WHERE sbm.createdBy = ? 
-                              AND sbm.STATUS = 0 `;
-
+                              AND sbm.STATUS = 2 `;
       // ✅ TOTAL COUNT QUERY
       const countQuery = `SELECT COUNT(*) AS total ${baseFrom}`;
       const totalResult = await this.connection.query(countQuery, [userId]);
