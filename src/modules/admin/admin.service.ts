@@ -693,7 +693,7 @@ export class AdminService {
         .leftJoin('languagemaster', 'lm', 'lm.id = ulm.languageId')
         .leftJoin('slotbookingmaster', 'sb', 'sb.userId = u.id')
         .where('u.roleId NOT IN (:...excludedRoles)', {
-          excludedRoles: [1, 2],
+          excludedRoles: [1],
         })
         .andWhere('u.status IN (0,1)')
         .andWhere('edu.createdBy = :adminId', { adminId });
