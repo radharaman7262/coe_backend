@@ -1,5 +1,7 @@
 import {
   BadRequestException,
+  HttpException,
+  HttpStatus,
   Injectable,
   InternalServerErrorException,
 } from '@nestjs/common';
@@ -78,6 +80,7 @@ import { FlcRecommendations } from './entities/flc-recommendations.entity';
 import { UpsertFlcRecommendationsDto } from './dto/upsert-flc-recommendations.dto';
 import {
   SlotBookingMaster,
+  SlotTimeMaster,
   TransferMapping,
 } from '../slots/entities/slot.entity';
 
@@ -104,6 +107,9 @@ import { UpsertVoiceRecommendationsDto } from './dto/upsert-voice-recommendation
 import { SsdRecommendations } from './entities/ssd-recommendations.entity';
 import { UpsertSsdRecommendationsDto } from './dto/upsert-ssd-recommendations.dto';
 import { getAvailableSlotsQuery } from 'src/utils/rawQueries';
+import { AssignMultiSlotDto } from './dto/assign-session.dto';
+import { UserMaster } from '../users/entities/user.entity';
+import { Student } from '../students/entities/student.entity';
 
 @Injectable()
 export class SpeechTherapistService {
@@ -204,6 +210,17 @@ export class SpeechTherapistService {
     @InjectRepository(SsdRecommendations)
     private readonly ssdRecommendationsRepository: Repository<SsdRecommendations>,
     private dataSource: DataSource,
+    @InjectRepository(UserMaster)
+    private readonly userRepository: Repository<UserMaster>,
+
+    @InjectRepository(Student)
+    private readonly studentRepository: Repository<Student>,
+
+    @InjectRepository(SlotTimeMaster)
+    private readonly slotTimeMasterRepo: Repository<SlotTimeMaster>,
+
+    @InjectRepository(SlotBookingMaster)
+    private readonly slotBookingRepo: Repository<SlotBookingMaster>,
   ) {}
 
   protected async baseUpsert(
@@ -249,7 +266,7 @@ export class SpeechTherapistService {
         operation,
         data: record,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('BaseUpsert Error:', error);
       throw new InternalServerErrorException(
         error?.message || 'Internal Server Error',
@@ -1210,5 +1227,133 @@ export class SpeechTherapistService {
     }
 
     return Object.values(result);
+  }
+
+  async assignSlots(
+    dto: AssignMultiSlotDto,
+    loginUserId: number,
+    loginUserSpecializationId: number,
+  ) {
+    const queryRunner = this.dataSource.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      /* -------- VALIDATION -------- */
+
+      const student = await this.studentRepository.findOne({
+        where: { id: String(dto.studentId) },
+      });
+      if (!student) throw new BadRequestException('Student not found');
+
+      const user = await this.userRepository.findOne({
+        where: { id: String(dto.userId) },
+      });
+      if (!user) throw new BadRequestException('User not found');
+
+      /* -------- GET ALL EXISTING ENTRIES -------- */
+
+      const existingEntries = await this.slotBookingRepo.find({
+        where: {
+          student: { id: dto.studentId } as any,
+          user: { id: dto.userId } as any,
+        },
+        order: { id: 'ASC' },
+      });
+
+      if (!existingEntries.length) {
+        throw new BadRequestException('Mapping entry not found');
+      }
+
+      const baseEntry = existingEntries[0]; // first entry
+
+      /* -------- DELETE OLD EXTRA ENTRIES -------- */
+
+      if (existingEntries.length > 1) {
+        const idsToDelete = existingEntries.slice(1).map((e) => e.id);
+
+        await queryRunner.manager.delete(SlotBookingMaster, idsToDelete);
+      }
+
+      /* -------- FLATTEN ALL REQUEST SLOTS -------- */
+
+      const allSlots: { slotId: number; bookingDate: string }[] = [];
+
+      for (const booking of dto.bookings) {
+        for (const slotId of booking.slotIds) {
+          allSlots.push({
+            slotId,
+            bookingDate: booking.bookingDate,
+          });
+        }
+      }
+
+      if (!allSlots.length) {
+        throw new BadRequestException('No slots provided');
+      }
+
+      /* -------- UPSERT LOGIC -------- */
+
+      const bookingsToSave: SlotBookingMaster[] = [];
+
+      // FIRST SLOT → UPDATE BASE ENTRY
+      const first = allSlots[0];
+
+      baseEntry.slot = { id: first.slotId } as any;
+      baseEntry.bookingDate = first.bookingDate;
+      baseEntry.notes = dto.notes ?? '';
+      baseEntry.goal = dto.goal ?? '';
+      baseEntry.subGoal = dto.subGoal ?? '';
+      baseEntry.status = '2';
+      baseEntry.sessionType = 1;
+      baseEntry.updatedBy = { id: loginUserId } as any;
+
+      bookingsToSave.push(baseEntry);
+
+      // REMAINING → CREATE NEW
+      for (let i = 1; i < allSlots.length; i++) {
+        const s = allSlots[i];
+
+        const newEntry = this.slotBookingRepo.create({
+          slot: { id: s.slotId } as any,
+          user: { id: dto.userId } as any,
+          student: { id: dto.studentId } as any,
+          bookingDate: s.bookingDate,
+          notes: dto.notes ?? '',
+          goal: dto.goal ?? '',
+          subGoal: dto.subGoal ?? '',
+          status: '2',
+          sessionType: 1,
+          createdBy: { id: loginUserId } as any,
+          fromSpecializationId: loginUserSpecializationId,
+          toSpecializationId: dto.toSpecializationId,
+        });
+
+        bookingsToSave.push(newEntry);
+      }
+
+      /* -------- SAVE -------- */
+
+      await queryRunner.manager.save(SlotBookingMaster, bookingsToSave);
+
+      await queryRunner.commitTransaction();
+
+      return {
+        success: true,
+        message: 'Slots assigned successfully',
+        total: bookingsToSave.length,
+      };
+    } catch (error: any) {
+      await queryRunner.rollbackTransaction();
+
+      console.error('Assign Slot Error:', error);
+
+      throw new InternalServerErrorException(
+        error?.message || 'Failed to assign slots',
+      );
+    } finally {
+      await queryRunner.release();
+    }
   }
 }
