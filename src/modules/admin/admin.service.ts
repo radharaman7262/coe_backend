@@ -454,7 +454,8 @@ export class AdminService {
         .createQueryBuilder('s')
         .leftJoin('slotbookingmaster', 'sb', 'sb.studentId = s.id')
         .leftJoin('slottimemaster', 'st', 'st.id = sb.slotId')
-        .leftJoin('usermaster', 'u', 'u.id = sb.userId')
+        // .leftJoin('usermaster', 'u', 'u.id = sb.userId')
+        .leftJoin('educatormaster', 'em', 'em.userid = sb.userId')
         .where('s.createdBy = :createdBy', { createdBy: userId });
 
       if (status !== undefined && status !== null) {
@@ -479,8 +480,9 @@ export class AdminService {
           'st.startTime AS startTime',
           'st.endTime AS endTime',
 
-          'u.firstName AS psyFirstName',
-          'u.lastName AS psyLastName',
+          // 'u.firstName AS psyFirstName',
+          // 'u.lastName AS psyLastName',
+          'em.name as name',
         ])
         .orderBy('sb.bookingDate', 'DESC')
         .limit(limit)
@@ -508,9 +510,10 @@ export class AdminService {
               }
             : null,
 
-          assignedPsychologist: row.psyFirstName
-            ? `${row.psyFirstName} ${row.psyLastName}`
-            : null,
+          // assignedPsychologist: row.psyFirstName
+          //   ? `${row.psyFirstName} ${row.psyLastName}`
+          //   : null,
+          assignedPsychologist: row.name,
 
           sessionStatus: row.sessionStatus,
         };
