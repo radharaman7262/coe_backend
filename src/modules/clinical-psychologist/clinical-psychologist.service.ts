@@ -1302,7 +1302,8 @@ export class ClinicalPsychologistService {
           'user.firstName AS firstName',
           'user.lastName AS lastName',
           'role.name AS roleName',
-          'GROUP_CONCAT(DISTINCT spec.name) AS specializationNames',
+          // 'GROUP_CONCAT(DISTINCT spec.name) AS specializationNames',
+          `GROUP_CONCAT(DISTINCT CONCAT(spec.id, ':', spec.name)) AS specializations`,
           'COUNT(DISTINCT sb.studentId) AS studentCount',
         ])
         .groupBy('user.id')
@@ -1316,8 +1317,17 @@ export class ClinicalPsychologistService {
         name:
           [item.firstName, item.lastName].filter(Boolean).join(' ') || 'N/A',
         role: item.roleName,
-        specializations: item.specializationNames
-          ? item.specializationNames.split(',')
+        // specializations: item.specializationNames
+        //   ? item.specializationNames.split(',')
+        //   : [],
+        specializations: item.specializations
+          ? item.specializations.split(',').map((sp: string) => {
+              const [id, name] = sp.split(':');
+              return {
+                specializationId: Number(id),
+                specialization: name,
+              };
+            })
           : [],
         studentsAssigned: Number(item.studentCount) || 0,
       }));
