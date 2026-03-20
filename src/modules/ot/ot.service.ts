@@ -654,6 +654,7 @@ export class OtService {
           'g',
           'tm.toId = g.createdBy AND tm.studentId = g.studentId',
         )
+        .leftJoin(SubGoals, 'sg', 'g.id = sg.goalId')
         .leftJoin(
           UserMaster,
           'um',
@@ -677,7 +678,7 @@ export class OtService {
         )
         .leftJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
         .select(
-          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, concat(um.firstName," ",um.lastName) AS psychologist , (case when g.id IS not NULL then 1 ELSE 0 end) isGoalSet, ifnull(sbm.bookingDate,"-") bookingDate, (case when sbm.id IS NULL then "Pending" ELSE "Scheduled" end) sessionStatus, stm.startTime, stm.endTime',
+          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, count(sg.id) as activeGoals, concat(um.firstName," ",um.lastName) AS psychologist , (case when g.id IS not NULL then 1 ELSE 0 end) isGoalSet, ifnull(sbm.bookingDate,"-") bookingDate, (case when sbm.id IS NULL then "Pending" ELSE "Scheduled" end) sessionStatus, stm.startTime, stm.endTime',
         )
         .where(
           'usm.specializationId = ' +
@@ -702,7 +703,11 @@ export class OtService {
 
       const total = await query.getCount();
 
-      const getStudents = await query.offset(offset).limit(limit).getRawMany();
+      const getStudents = await query
+        .groupBy('tm.id')
+        .offset(offset)
+        .limit(limit)
+        .getRawMany();
 
       return {
         page,
