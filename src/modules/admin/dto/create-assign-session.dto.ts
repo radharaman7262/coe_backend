@@ -45,4 +45,9 @@ export class AssignSessionDto {
   @IsNumber()
   @IsNotEmpty()
   toSpecializationId: number;
+
+  @ApiProperty({ default: 1 })
+  @IsNumber()
+  @IsOptional()
+  sessionType: number;
 }
