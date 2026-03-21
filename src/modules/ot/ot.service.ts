@@ -27,6 +27,7 @@ import { OtSpeedAgility } from './entities/ot-speed-agility.entity';
 import { UpsertOtSpeedAgilityDto } from './dto/upsert-ot-speed-agility.dto';
 import {
   SlotBookingMaster,
+  SlotGoalMapping,
   SlotTimeMaster,
   TransferMapping,
 } from '../slots/entities/slot.entity';
@@ -81,6 +82,7 @@ import { OtAssistiveDevices } from './entities/ot-assistive-devices.entity';
 import { UpsertOtAssistiveDevicesDto } from './dto/upsert-ot-assistive-devices.dto';
 import { OtClassroomBehaviour } from './entities/ot-classroom-behaviour.entity';
 import { UpsertOtClassroomBehaviourDto } from './dto/upsert-ot-classroom-behaviour.dto';
+import { MarkAttendanceDto } from './dto/mark-attendance.dto';
 
 @Injectable()
 export class OtService {
@@ -150,6 +152,10 @@ export class OtService {
     private readonly otAssistiveDevicesRepository: Repository<OtAssistiveDevices>,
     @InjectRepository(OtClassroomBehaviour)
     private readonly otClassroomBehaviourRepository: Repository<OtClassroomBehaviour>,
+    @InjectRepository(SlotGoalMapping)
+    private readonly slotGoalMappingRepository: Repository<SlotGoalMapping>,
+    @InjectRepository(SlotBookingMaster)
+    private readonly slotBookingRepository: Repository<SlotBookingMaster>,
     private connection: Connection,
   ) {}
 
@@ -899,6 +905,85 @@ export class OtService {
       throw new InternalServerErrorException(error.message);
     } finally {
       await queryRunner.release();
+    }
+  }
+
+  async markStudentAttendance(dto: MarkAttendanceDto, userId: number) {
+    const queryRunner = this.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      // 2️⃣ Slot Booking update
+      await queryRunner.manager.update(
+        SlotBookingMaster,
+        {
+          id: dto.slotBookingId,
+        },
+        {
+          remarks: dto.remarks,
+          attendance: dto.attendance,
+        },
+
+        // UPDATE LANGUAGES
+      );
+
+      if (dto.slotBookingId > 0) {
+        await this.slotGoalMappingRepository.delete({
+          slotBookingId: { id: dto.slotBookingId.toString() },
+        });
+
+        for (var i = 0; i < dto.subGoalId.length; i++) {
+          const subGoalsData = queryRunner.manager.create(SlotGoalMapping, {
+            slotBookingId: { id: dto.slotBookingId.toString() } as any,
+            subGoalId: { id: dto.subGoalId[i].id.toString() } as any,
+            createdBy: { id: userId.toString() },
+          });
+
+          await queryRunner.manager.save(SlotGoalMapping, subGoalsData);
+        }
+      }
+
+      // Commit transaction
+      await queryRunner.commitTransaction();
+      return 'Attendance Updated!';
+    } catch (error: any) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(error.message);
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  async getAttendanceDetails(slotBookingId: number, userId: number) {
+    try {
+      const result = await this.slotBookingRepository
+        .createQueryBuilder('sbm')
+        .innerJoin(
+          Goals,
+          'g',
+          'sbm.studentId = g.studentId AND sbm.userId = g.createdBy',
+        )
+        .innerJoin(SubGoals, 'sg', 'g.id = sg.goalId')
+        .leftJoin(
+          SlotGoalMapping,
+          'sgm',
+          'sg.id = sgm.subGoalId AND sbm.id =sgm.slotBookingId',
+        )
+        .select(
+          'sbm.id AS slotBookingId, sbm.remarks, sbm.attendance, sg.id AS subGoalId, sg.title AS subGoalTitle,g.title AS goalTitle, (case when sgm.id IS NULL then 0 ELSE 1 END) slotGoalMappingStatus',
+        )
+        .where('sbm.id = ' + slotBookingId)
+        .getRawMany();
+
+      return result;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.NOT_FOUND);
     }
   }
 }
