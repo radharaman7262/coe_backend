@@ -1354,7 +1354,7 @@ export class ClinicalPsychologistService {
       const forms = await this.formMasterRepository
         .createQueryBuilder('fm')
         .leftJoin(
-          'formStepTracking',
+          'formsteptracking',
           'fst',
           'fst.formId = fm.id AND fst.studentId = :studentId AND fst.createdBy = :createdBy',
           {
@@ -1431,7 +1431,7 @@ export class ClinicalPsychologistService {
         await this.formStepTrackingRepository
           .createQueryBuilder()
           .delete()
-          .from('formStepTracking')
+          .from('formsteptracking')
           .where('studentId = :studentId', { studentId })
           .andWhere('createdBy = :createdBy', { createdBy: userId })
           .andWhere('formId IN (:...deleteIds)', { deleteIds })
