@@ -44,6 +44,7 @@ import { CreateStudentGoalDto } from './dto/create-student-goal.dto';
 import { UpsertOtActivitiesOfDailyLivingDto } from './dto/upsert-ot-activities-of-daily-living.dto';
 import { UpsertOtAssistiveDevicesDto } from './dto/upsert-ot-assistive-devices.dto';
 import { UpsertOtClassroomBehaviourDto } from './dto/upsert-ot-classroom-behaviour.dto';
+import { MarkAttendanceDto } from './dto/mark-attendance.dto';
 
 @Controller('ot')
 export class OtController {
@@ -529,5 +530,25 @@ export class OtController {
   @Post('classroom-behaviour')
   async upsert(@Body() dto: UpsertOtClassroomBehaviourDto, @Req() req: any) {
     return this.otService.upsertOtClassroomBehaviour(dto, req.user.userId);
+  }
+
+  // Mark attendance OT
+  @UseGuards(JwtAuthGuard)
+  @Post('mark-attendance')
+  async markStudentAttendance(@Body() dto: MarkAttendanceDto, @Req() req: any) {
+    return this.otService.markStudentAttendance(dto, +req.user.userId);
+  }
+
+  // Get attendance OT
+  @UseGuards(JwtAuthGuard)
+  @Get('get-attendance-details/:slotBookingid')
+  async getAttendanceDetails(
+    @Param('slotBookingid') slotBookingid: number,
+    @Req() req: any,
+  ) {
+    return this.otService.getAttendanceDetails(
+      +slotBookingid,
+      +req.user.userId,
+    );
   }
 }

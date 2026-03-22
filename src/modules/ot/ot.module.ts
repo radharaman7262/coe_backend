@@ -10,7 +10,11 @@ import { OtMuscleStrength } from './entities/ot-muscle-strength.entity';
 import { OtRom } from './entities/ot-rom.entity';
 import { OtBalance } from './entities/ot-balance.entity';
 import { OtSpeedAgility } from './entities/ot-speed-agility.entity';
-import { TransferMapping } from '../slots/entities/slot.entity';
+import {
+  SlotBookingMaster,
+  SlotGoalMapping,
+  TransferMapping,
+} from '../slots/entities/slot.entity';
 import { OtEndurance } from './entities/ot-endurance.entity';
 import { OtReflexes } from './entities/ot-reflexes.entity';
 import { OtFineMotorSkills } from './entities/ot-fine-motor-skills.entity';
@@ -74,6 +78,8 @@ import { OtClassroomBehaviour } from './entities/ot-classroom-behaviour.entity';
       OtActivitiesOfDailyLiving,
       OtAssistiveDevices,
       OtClassroomBehaviour,
+      SlotGoalMapping,
+      SlotBookingMaster,
     ]),
   ],
   controllers: [OtController],

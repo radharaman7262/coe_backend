@@ -1302,7 +1302,8 @@ export class ClinicalPsychologistService {
           'user.firstName AS firstName',
           'user.lastName AS lastName',
           'role.name AS roleName',
-          'GROUP_CONCAT(DISTINCT spec.name) AS specializationNames',
+          // 'GROUP_CONCAT(DISTINCT spec.name) AS specializationNames',
+          `GROUP_CONCAT(DISTINCT CONCAT(spec.id, ':', spec.name)) AS specializations`,
           'COUNT(DISTINCT sb.studentId) AS studentCount',
         ])
         .groupBy('user.id')
@@ -1316,8 +1317,17 @@ export class ClinicalPsychologistService {
         name:
           [item.firstName, item.lastName].filter(Boolean).join(' ') || 'N/A',
         role: item.roleName,
-        specializations: item.specializationNames
-          ? item.specializationNames.split(',')
+        // specializations: item.specializationNames
+        //   ? item.specializationNames.split(',')
+        //   : [],
+        specializations: item.specializations
+          ? item.specializations.split(',').map((sp: string) => {
+              const [id, name] = sp.split(':');
+              return {
+                specializationId: Number(id),
+                specialization: name,
+              };
+            })
           : [],
         studentsAssigned: Number(item.studentCount) || 0,
       }));
@@ -1344,7 +1354,7 @@ export class ClinicalPsychologistService {
       const forms = await this.formMasterRepository
         .createQueryBuilder('fm')
         .leftJoin(
-          'formStepTracking',
+          'formsteptracking',
           'fst',
           'fst.formId = fm.id AND fst.studentId = :studentId AND fst.createdBy = :createdBy',
           {
@@ -1421,7 +1431,7 @@ export class ClinicalPsychologistService {
         await this.formStepTrackingRepository
           .createQueryBuilder()
           .delete()
-          .from('formStepTracking')
+          .from('formsteptracking')
           .where('studentId = :studentId', { studentId })
           .andWhere('createdBy = :createdBy', { createdBy: userId })
           .andWhere('formId IN (:...deleteIds)', { deleteIds })

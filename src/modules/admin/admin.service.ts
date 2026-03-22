@@ -396,6 +396,7 @@ export class AdminService {
         notes: dto.notes ?? null,
         goal: dto.goal ?? null,
         subGoal: dto.subGoal ?? null,
+        sessionType: dto.sessionType ?? 1,
         status: '2',
         createdBy: { id: adminId } as any,
         fromSpecializationId: fromSpecializationId,

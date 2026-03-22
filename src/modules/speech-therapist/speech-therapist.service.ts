@@ -1371,7 +1371,7 @@ export class SpeechTherapistService {
       baseEntry.goal = dto.goal ?? '';
       baseEntry.subGoal = dto.subGoal ?? '';
       baseEntry.status = '2';
-      baseEntry.sessionType = 1;
+      baseEntry.sessionType = dto.sessionType ?? 1;
       baseEntry.updatedBy = { id: loginUserId } as any;
 
       bookingsToSave.push(baseEntry);
