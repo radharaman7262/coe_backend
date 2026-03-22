@@ -220,7 +220,7 @@ export class UsersService {
       const users = await this.userRepository
         .createQueryBuilder('u')
         .leftJoin('u.specialization', 's')
-        .leftJoin('educatorMaster', 'e', 'e.userId = u.id')
+        .leftJoin('educatormaster', 'e', 'e.userId = u.id')
         .select([
           'u.id as id',
           'u.email as email',
