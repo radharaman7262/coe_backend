@@ -8,7 +8,7 @@ export class UpsertOtSpeedAgilityDto {
 
   @ApiProperty({ required: false })
   @IsOptional()
-  data?: any;
+  description?: string;
 
   @ApiProperty({ required: false })
   @IsOptional()

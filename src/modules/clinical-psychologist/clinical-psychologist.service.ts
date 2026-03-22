@@ -289,7 +289,7 @@ export class ClinicalPsychologistService {
       ])
         .limit(limit)
         .offset(skip);
-
+      //fixes
       const studentList = await qb.getRawMany();
       const transferMapping = await this.transferMappingRepository
         .createQueryBuilder('tm')
