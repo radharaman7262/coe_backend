@@ -501,10 +501,18 @@ export class ClinicalPsychologistService {
   // GET BY STUDENT ID
   async findByStudentId(studentId: number) {
     try {
-      const record = await this.cpChildInformationRepository.findOne({
-        where: { studentId },
-        relations: ['student', 'createdByUser', 'updatedByUser'],
-      });
+      // const record = await this.cpChildInformationRepository.findOne({
+      //   where: { studentId },
+      //   relations: ['student', 'createdByUser', 'updatedByUser'],
+      // });
+
+      const record = await this.studentRepository
+        .createQueryBuilder('s')
+        .leftJoinAndSelect('s.cpChildInformation', 'cp') // relation required
+        .leftJoinAndSelect('cp.createdByUser', 'createdByUser')
+        .leftJoinAndSelect('cp.updatedByUser', 'updatedByUser')
+        .where('s.id = :studentId', { studentId })
+        .getOne();
 
       if (!record) {
         return {
@@ -513,50 +521,59 @@ export class ClinicalPsychologistService {
           data: null,
         };
       }
-
       // Flatten response
       const flatData = {
-        id: record.id,
+        id: record?.id ?? null,
 
-        // Child Information fields
-        referredBy: record.referredBy,
-        dateOfVisit: record.dateOfVisit,
-        informantNameRelationship: record.informantNameRelationship,
-        reliabilityOfInformant: record.reliabilityOfInformant,
-        chiefComplaints: record.chiefComplaints,
-        ageWhenProblemRecognized: record.ageWhenProblemRecognized,
-        onset: record.onset,
-        course: record.course,
-        progress: record.progress,
-        predisposingFactors: record.predisposingFactors,
-        precipitatingFactors: record.precipitatingFactors,
-        perpetuatingFactors: record.perpetuatingFactors,
+        // ✅ Child Information
+        referredBy: record?.cpChildInformation?.referredBy ?? null,
+        dateOfVisit: record?.cpChildInformation?.dateOfVisit ?? null,
+        informantNameRelationship:
+          record?.cpChildInformation?.informantNameRelationship ?? null,
+        reliabilityOfInformant:
+          record?.cpChildInformation?.reliabilityOfInformant ?? null,
+        chiefComplaints: record?.cpChildInformation?.chiefComplaints ?? null,
+        ageWhenProblemRecognized:
+          record?.cpChildInformation?.ageWhenProblemRecognized ?? null,
+        onset: record?.cpChildInformation?.onset ?? null,
+        course: record?.cpChildInformation?.course ?? null,
+        progress: record?.cpChildInformation?.progress ?? null,
+        predisposingFactors:
+          record?.cpChildInformation?.predisposingFactors ?? null,
+        precipitatingFactors:
+          record?.cpChildInformation?.precipitatingFactors ?? null,
+        perpetuatingFactors:
+          record?.cpChildInformation?.perpetuatingFactors ?? null,
 
-        // Student fields
-        studentId: record.student?.id,
-        studentName: record.student?.name,
-        gender: record.student?.gender,
-        dob: record.student?.dob,
-        fatherName: record.student?.fatherName,
-        motherName: record.student?.motherName,
-        fatherOccupation: record.student?.fatherOccupation,
-        motherOccupation: record.student?.motherOccupation,
-        schoolName: record.student?.schoolName,
+        // ✅ Student fields (FIXED)
+        studentId: record?.id ?? null,
+        studentName: record?.name ?? null,
+        gender: record?.gender ?? null,
+        dob: record?.dob ?? null,
+        fatherName: record?.fatherName ?? null,
+        motherName: record?.motherName ?? null,
+        fatherOccupation: record?.fatherOccupation ?? null,
+        motherOccupation: record?.motherOccupation ?? null,
+        schoolName: record?.schoolName ?? null,
 
-        // Created By
-        createdBy: record.createdByUser?.id,
-        createdByName: record.createdByUser
-          ? `${record.createdByUser.firstName} ${record.createdByUser.lastName}`
+        // ✅ Created By
+        createdBy: record?.cpChildInformation?.createdByUser?.id ?? null,
+        createdByName: record?.cpChildInformation?.createdByUser
+          ? `${record.cpChildInformation.createdByUser.firstName || ''} ${
+              record.cpChildInformation.createdByUser.lastName || ''
+            }`.trim()
           : null,
 
-        // Updated By
-        updatedBy: record.updatedByUser?.id,
-        updatedByName: record.updatedByUser
-          ? `${record.updatedByUser.firstName} ${record.updatedByUser.lastName}`
+        // ✅ Updated By
+        updatedBy: record?.cpChildInformation?.updatedByUser?.id ?? null,
+        updatedByName: record?.cpChildInformation?.updatedByUser
+          ? `${record.cpChildInformation.updatedByUser.firstName || ''} ${
+              record.cpChildInformation.updatedByUser.lastName || ''
+            }`.trim()
           : null,
 
-        createdAt: record.createdAt,
-        updatedAt: record.updatedAt,
+        createdAt: record?.cpChildInformation?.createdAt ?? null,
+        updatedAt: record?.cpChildInformation?.updatedAt ?? null,
       };
 
       return {
