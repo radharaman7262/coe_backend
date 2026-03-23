@@ -365,32 +365,39 @@ export class SpecialEducatorService {
 
     return age;
   }
+
   async findByStudentIdSec(studentId: number) {
     try {
-      const student = await this.studentRepository.findOne({
-        where: { id: String(studentId) },
-        select: ['id', 'name', 'gender', 'dob'],
-      });
+      const result = await this.studentRepository
+        .createQueryBuilder('student')
+        .leftJoin('secchildinformation', 'sec', 'sec.studentId = student.id')
+        .select([
+          'student.id AS studentId',
+          'student.name AS name',
+          'student.gender AS gender',
+          'student.dob AS dob',
+          'sec.areaOfConcern AS areaOfConcern',
+        ])
+        .where('student.id = :studentId', { studentId })
+        .getRawOne();
 
-      if (!student) {
+      if (!result) {
         return {
-          success: false,
           message: 'Student not found',
           data: null,
         };
       }
 
       const data = {
-        studentId: student.id,
-        name: student.name,
-        gender: student.gender,
-        dob: student.dob,
-        age: this.calculateAge(student.dob),
+        studentId: result.studentId,
+        name: result.name,
+        gender: result.gender,
+        dob: result.dob,
+        age: this.calculateAge(result.dob),
+        areaOfConcern: result.areaOfConcern || null,
       };
 
       return {
-        success: true,
-        message: 'Success',
         data,
       };
     } catch (error: any) {
@@ -404,36 +411,48 @@ export class SpecialEducatorService {
 
   async findByStudentIdOt(studentId: number) {
     try {
-      const student = await this.studentRepository.findOne({
-        where: { id: String(studentId) },
-        select: ['id', 'name', 'gender', 'dob'],
-      });
+      const result = await this.studentRepository
+        .createQueryBuilder('student')
+        .leftJoin('otchildinformation', 'ot', 'ot.studentId = student.id')
+        .leftJoin('cpsdiagnosis', 'diag', 'diag.studentId = student.id')
+        .select([
+          'student.id AS studentId',
+          'student.name AS name',
+          'student.gender AS gender',
+          'student.dob AS dob',
 
-      if (!student) {
+          'ot.referralSource AS referralSource',
+          'ot.informant AS informant',
+          'ot.modeOfAssessment AS modeOfAssessment',
+
+          'diag.diagnosis AS diagnosis',
+        ])
+
+        .where('student.id = :studentId', { studentId })
+        .getRawOne();
+
+      if (!result) {
         return {
-          success: false,
           message: 'Student not found',
           data: null,
         };
       }
 
-      const diagnosis = await this.cpsDiagnosisRepository.findOne({
-        where: { studentId },
-      });
-
       const data = {
-        studentId: student.id,
-        name: student.name,
-        gender: student.gender,
-        dob: student.dob,
-        age: this.calculateAge(student.dob),
+        studentId: result.studentId,
+        name: result.name,
+        gender: result.gender,
+        dob: result.dob,
+        age: this.calculateAge(result.dob),
 
-        diagnosis: diagnosis?.diagnosis ?? null,
+        referralSource: result.referralSource || null,
+        informant: result.informant || null,
+        modeOfAssessment: result.modeOfAssessment || null,
+
+        diagnosis: result.diagnosis || null,
       };
 
       return {
-        success: true,
-        message: 'Success',
         data,
       };
     } catch (error: any) {
@@ -447,36 +466,51 @@ export class SpecialEducatorService {
 
   async findByStudentIdSpeech(studentId: number) {
     try {
-      const student = await this.studentRepository.findOne({
-        where: { id: String(studentId) },
-        select: ['id', 'name', 'gender', 'dob'],
-      });
+      const result = await this.studentRepository
+        .createQueryBuilder('student')
+        .leftJoin(
+          'speechchildinformation',
+          'speech',
+          'speech.studentId = student.id',
+        )
+        .leftJoin('cpsdiagnosis', 'diag', 'diag.studentId = student.id')
+        .select([
+          'student.id AS studentId',
+          'student.name AS name',
+          'student.gender AS gender',
+          'student.dob AS dob',
 
-      if (!student) {
+          'speech.primaryConcern AS primaryConcern',
+          'speech.languageAtHome AS languageAtHome',
+          'speech.diagnosis AS speechDiagnosis',
+
+          'diag.diagnosis AS diagnosis',
+        ])
+
+        .where('student.id = :studentId', { studentId })
+        .getRawOne();
+
+      if (!result) {
         return {
-          success: false,
           message: 'Student not found',
           data: null,
         };
       }
 
-      const diagnosis = await this.cpsDiagnosisRepository.findOne({
-        where: { studentId },
-      });
-
       const data = {
-        studentId: student.id,
-        name: student.name,
-        gender: student.gender,
-        dob: student.dob,
-        age: this.calculateAge(student.dob),
+        studentId: result.studentId,
+        name: result.name,
+        gender: result.gender,
+        dob: result.dob,
+        age: this.calculateAge(result.dob),
+        primaryConcern: result.primaryConcern || null,
+        languageAtHome: result.languageAtHome || null,
+        speechDiagnosis: result.speechDiagnosis || null,
 
-        diagnosis: diagnosis?.diagnosis ?? null,
+        diagnosis: result.diagnosis || null,
       };
 
       return {
-        success: true,
-        message: 'Success',
         data,
       };
     } catch (error: any) {
