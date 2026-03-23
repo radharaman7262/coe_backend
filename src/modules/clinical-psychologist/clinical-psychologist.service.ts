@@ -194,8 +194,8 @@ export class ClinicalPsychologistService {
     try {
       const sql = `SELECT
                     (SELECT COUNT(*) 
-                    FROM casestudystudentmapping csm 
-                    WHERE csm.createdBy = ?) AS historyForm,
+                    FROM transfermapping tm 
+                    WHERE tm.toId = ? AND tm.finalSubmit = 0) AS historyForm,
 
                     (SELECT COUNT(DISTINCT sb.studentId) 
                     FROM slotbookingmaster sb 
