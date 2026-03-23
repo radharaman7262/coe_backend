@@ -16,8 +16,7 @@ export class SecFunctionalReading {
 
   @Column({ type: 'json', nullable: true })
   scores: any;
-
-  @Column({ name: 'percantage', type: 'float', nullable: true })
+  @Column({ name: 'percentage', type: 'float', nullable: true })
   percentage: number;
 
   @Column({
