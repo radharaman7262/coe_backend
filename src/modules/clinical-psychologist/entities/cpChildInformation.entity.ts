@@ -113,4 +113,19 @@ export class CpChildInformation {
     onUpdate: 'CURRENT_TIMESTAMP',
   })
   updatedAt: Date;
+
+  @Column({ type: 'varchar', length: 250, nullable: true })
+  address: string;
+
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  contact: string;
+
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  fatherQualification: string;
+
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  motherQualification: string;
+
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  languageSpoken: string;
 }
