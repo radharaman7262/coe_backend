@@ -486,7 +486,7 @@ export class ClinicalPsychologistService {
         updatedBy: userId,
       });
 
-      record = await this.caseStudyRepository.save(record);
+      record = await this.cpChildInformationRepository.save(record);
 
       return {
         success: true,
