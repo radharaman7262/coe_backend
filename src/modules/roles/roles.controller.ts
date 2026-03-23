@@ -59,7 +59,11 @@ export class RolesController {
   }
 
   @Get('specialization/:roleId')
-  async specializationByRoleId(@Param('roleId') roleId: string) {
-    return this.rolesService.specializationByRoleId(roleId);
+  async specializationByRoleId(
+    @Param('roleId') roleId: string,
+    @Req() request: any,
+  ) {
+    const uid = request?.user?.userId;
+    return this.rolesService.specializationByRoleId(roleId, uid);
   }
 }
