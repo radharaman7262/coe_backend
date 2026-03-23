@@ -95,6 +95,7 @@ export class CenterService {
     try {
       const query = this.centerMasterRepository
         .createQueryBuilder('cm')
+        .where('cm.status = :status', { status: 1 })
         .select(['cm.id AS centerId', 'cm.name AS name']);
 
       // Search by center name

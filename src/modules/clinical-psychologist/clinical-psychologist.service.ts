@@ -589,6 +589,13 @@ export class ClinicalPsychologistService {
           record?.cpChildInformation?.precipitatingFactors ?? null,
         perpetuatingFactors:
           record?.cpChildInformation?.perpetuatingFactors ?? null,
+        address: record?.cpChildInformation?.address ?? null,
+        contact: record?.cpChildInformation?.contact ?? null,
+        fatherQualification:
+          record?.cpChildInformation?.fatherQualification ?? null,
+        motherQualification:
+          record?.cpChildInformation?.motherQualification ?? null,
+        languageSpoken: record?.cpChildInformation?.languageSpoken ?? null,
 
         // ✅ Student fields (FIXED)
         studentId: record?.id ?? null,
@@ -1359,15 +1366,15 @@ export class ClinicalPsychologistService {
           'spec',
           'spec.id = usm.specializationId',
         )
+        .leftJoin('educatormaster', 'e', 'e.userId = user.id')
         .leftJoin('slotbookingmaster', 'sb', 'sb.userId = user.id')
         //.where('user.id IN (:...userIds)', { userIds })
         .where('user.id IN (:...userIds)', { userIds })
+        .andWhere('spec.id != 1')
         .select([
           'user.id AS userId',
-          'user.firstName AS firstName',
-          'user.lastName AS lastName',
+          'e.name as name',
           'role.name AS roleName',
-          // 'GROUP_CONCAT(DISTINCT spec.name) AS specializationNames',
           `GROUP_CONCAT(DISTINCT CONCAT(spec.id, ':', spec.name)) AS specializations`,
           'COUNT(DISTINCT sb.studentId) AS studentCount',
         ])
@@ -1381,12 +1388,8 @@ export class ClinicalPsychologistService {
 
       const finalData = rawData.map((item) => ({
         userId: item.userId,
-        name:
-          [item.firstName, item.lastName].filter(Boolean).join(' ') || 'N/A',
+        name: item.name || null,
         role: item.roleName,
-        // specializations: item.specializationNames
-        //   ? item.specializationNames.split(',')
-        //   : [],
         specializations: item.specializations
           ? item.specializations.split(',').map((sp: string) => {
               const [id, name] = sp.split(':');
