@@ -589,6 +589,13 @@ export class ClinicalPsychologistService {
           record?.cpChildInformation?.precipitatingFactors ?? null,
         perpetuatingFactors:
           record?.cpChildInformation?.perpetuatingFactors ?? null,
+        address: record?.cpChildInformation?.address ?? null,
+        contact: record?.cpChildInformation?.contact ?? null,
+        fatherQualification:
+          record?.cpChildInformation?.fatherQualification ?? null,
+        motherQualification:
+          record?.cpChildInformation?.motherQualification ?? null,
+        languageSpoken: record?.cpChildInformation?.languageSpoken ?? null,
 
         // ✅ Student fields (FIXED)
         studentId: record?.id ?? null,
