@@ -83,6 +83,8 @@ import { UpsertOtAssistiveDevicesDto } from './dto/upsert-ot-assistive-devices.d
 import { OtClassroomBehaviour } from './entities/ot-classroom-behaviour.entity';
 import { UpsertOtClassroomBehaviourDto } from './dto/upsert-ot-classroom-behaviour.dto';
 import { MarkAttendanceDto } from './dto/mark-attendance.dto';
+import { OtPlaySkills } from './entities/ot-play-skills.entity';
+import { UpsertOtPlaySkillsDto } from './dto/upsert-ot-play-skills.dto';
 
 @Injectable()
 export class OtService {
@@ -156,6 +158,8 @@ export class OtService {
     private readonly slotGoalMappingRepository: Repository<SlotGoalMapping>,
     @InjectRepository(SlotBookingMaster)
     private readonly slotBookingRepository: Repository<SlotBookingMaster>,
+    @InjectRepository(OtPlaySkills)
+    private readonly repo: Repository<OtPlaySkills>,
     private connection: Connection,
   ) {}
 
@@ -985,5 +989,9 @@ export class OtService {
       }
       throw new HttpException(err, HttpStatus.NOT_FOUND);
     }
+  }
+
+  async upsertplayskills(dto: UpsertOtPlaySkillsDto, loginUserId: number) {
+    return this.baseUpsert(this.repo, dto, loginUserId);
   }
 }

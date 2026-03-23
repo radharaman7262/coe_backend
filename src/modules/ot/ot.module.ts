@@ -40,6 +40,7 @@ import { SubGoals } from '../clinical-psychologist/entities/subgoals.entity';
 import { OtActivitiesOfDailyLiving } from './entities/ot-activities-of-daily-living.entity';
 import { OtAssistiveDevices } from './entities/ot-assistive-devices.entity';
 import { OtClassroomBehaviour } from './entities/ot-classroom-behaviour.entity';
+import { OtPlaySkills } from './entities/ot-play-skills.entity';
 
 @Module({
   imports: [
@@ -80,6 +81,7 @@ import { OtClassroomBehaviour } from './entities/ot-classroom-behaviour.entity';
       OtClassroomBehaviour,
       SlotGoalMapping,
       SlotBookingMaster,
+      OtPlaySkills,
     ]),
   ],
   controllers: [OtController],
