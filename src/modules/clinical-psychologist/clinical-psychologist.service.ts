@@ -1141,6 +1141,7 @@ export class ClinicalPsychologistService {
         'spec',
         'spec.id = usm.specializationId',
       )
+      .leftJoin('educatormaster', 'e', 'e.userId = slotBooking.userId')
       .leftJoin(
         'slottimemaster',
         'slotTime',
@@ -1175,8 +1176,7 @@ export class ClinicalPsychologistService {
         'student.dob AS dob',
         'student.gender AS gender',
         'user.id AS userId',
-        'user.firstName AS firstName',
-        'user.lastName AS lastName',
+        'e.name AS name',
         'slotBooking.bookingDate AS slotDate',
         'slotBooking.status AS slotStatus',
         'slotTime.startTime AS startTime',
@@ -1196,7 +1196,7 @@ export class ClinicalPsychologistService {
           gender: item.gender,
           user: {
             id: item.userId,
-            name: `${item.firstName} ${item.lastName}`,
+            name: item.name,
             specializations: item.specializationName
               ? [item.specializationName]
               : [],
