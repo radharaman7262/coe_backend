@@ -134,6 +134,7 @@ export class ClinicalPsychologistService {
           WHERE usm.userId = ?`,
         [userId],
       );
+
       const offset = calculateOffset(page, limit);
 
       const baseFrom = ` FROM slotbookingmaster sbm
@@ -141,7 +142,7 @@ export class ClinicalPsychologistService {
                           INNER JOIN slottimemaster stm ON stm.id = sbm.slotId 
                           INNER JOIN studentmaster sm ON sm.id = sbm.studentId
                           WHERE sbm.userId = ? 
-                          AND sbm.STATUS = 0 `;
+                          AND sbm.STATUS = 2 `;
 
       // ✅ TOTAL COUNT QUERY
       const countQuery = `SELECT COUNT(*) AS total ${baseFrom}`;
@@ -165,6 +166,7 @@ export class ClinicalPsychologistService {
         +limit,
         offset,
       ]);
+
       // ✅ Convert specialization to comma string
       const specializationNames = specialization.map((s) => s.name).join(', ');
 
@@ -201,7 +203,7 @@ export class ClinicalPsychologistService {
 
                     (SELECT COUNT(*) 
                     FROM transfermapping tm 
-                    WHERE tm.fromId = ?) AS completedAssessment `;
+                    WHERE tm.fromId = ? AND tm.finalSubmit = 1) AS completedAssessment `;
       const result = await this.connection.query(sql, [userId, userId, userId]);
       return {
         assignedStudents: result[0]?.assignedStudents,
