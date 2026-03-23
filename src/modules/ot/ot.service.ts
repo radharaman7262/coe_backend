@@ -413,7 +413,7 @@ export class OtService {
     try {
       const result = await this.transferMappingRepository
         .createQueryBuilder('tm')
-        .innerJoin(UserMaster, 'um', 'um.id=tm.toId AND um.roleId=4') //4 role id for therapist
+        .innerJoin(UserMaster, 'um', 'um.id=tm.toId AND um.roleId=3') //4 role id for therapist
         .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
         .leftJoin(Goals, 'gm', 'gm.studentId = sm.id')
         .select([
