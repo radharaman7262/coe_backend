@@ -521,6 +521,51 @@ export class ClinicalPsychologistService {
           data: null,
         };
       }
+      // // Flatten response
+      // const flatData = {
+      //   id: record.id,
+
+      //   // Child Information fields
+      //   referredBy: record.referredBy,
+      //   dateOfVisit: record.dateOfVisit,
+      //   informantNameRelationship: record.informantNameRelationship,
+      //   reliabilityOfInformant: record.reliabilityOfInformant,
+      //   chiefComplaints: record.chiefComplaints,
+      //   ageWhenProblemRecognized: record.ageWhenProblemRecognized,
+      //   onset: record.onset,
+      //   course: record.course,
+      //   progress: record.progress,
+      //   predisposingFactors: record.predisposingFactors,
+      //   precipitatingFactors: record.precipitatingFactors,
+      //   perpetuatingFactors: record.perpetuatingFactors,
+
+      //   // Student fields
+      //   studentId: record.student?.id,
+      //   studentName: record.student?.name,
+      //   gender: record.student?.gender,
+      //   dob: record.student?.dob,
+      //   fatherName: record.student?.fatherName,
+      //   motherName: record.student?.motherName,
+      //   fatherOccupation: record.student?.fatherOccupation,
+      //   motherOccupation: record.student?.motherOccupation,
+      //   schoolName: record.student?.schoolName,
+
+      //   // Created By
+      //   createdBy: record.createdByUser?.id,
+      //   createdByName: record.createdByUser
+      //     ? `${record.createdByUser.firstName} ${record.createdByUser.lastName}`
+      //     : null,
+
+      //   // Updated By
+      //   updatedBy: record.updatedByUser?.id,
+      //   updatedByName: record.updatedByUser
+      //     ? `${record.updatedByUser.firstName} ${record.updatedByUser.lastName}`
+      //     : null,
+
+      //   createdAt: record.createdAt,
+      //   updatedAt: record.updatedAt,
+      // };
+
       // Flatten response
       const flatData = {
         id: record?.id ?? null,
