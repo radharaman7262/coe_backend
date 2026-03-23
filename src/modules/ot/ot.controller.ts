@@ -45,6 +45,7 @@ import { UpsertOtActivitiesOfDailyLivingDto } from './dto/upsert-ot-activities-o
 import { UpsertOtAssistiveDevicesDto } from './dto/upsert-ot-assistive-devices.dto';
 import { UpsertOtClassroomBehaviourDto } from './dto/upsert-ot-classroom-behaviour.dto';
 import { MarkAttendanceDto } from './dto/mark-attendance.dto';
+import { UpsertOtPlaySkillsDto } from './dto/upsert-ot-play-skills.dto';
 
 @Controller('ot')
 export class OtController {
@@ -550,5 +551,11 @@ export class OtController {
       +slotBookingid,
       +req.user.userId,
     );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('play-skills')
+  async upsertplayskills(@Body() dto: UpsertOtPlaySkillsDto, @Req() req: any) {
+    return this.otService.upsertplayskills(dto, req.user.userId);
   }
 }
