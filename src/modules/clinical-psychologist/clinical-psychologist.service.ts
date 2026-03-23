@@ -1330,8 +1330,8 @@ export class ClinicalPsychologistService {
       // 🔎 Filter Users FIRST
       if (search) {
         baseQuery
-          .innerJoin('userspecializationmapping', 'usm', 'usm.userId = user.id')
-          .innerJoin(
+          .leftJoin('userspecializationmapping', 'usm', 'usm.userId = user.id')
+          .leftJoin(
             'specializationmaster',
             'spec',
             'spec.id = usm.specializationId',
@@ -1368,7 +1368,6 @@ export class ClinicalPsychologistService {
         )
         .leftJoin('educatormaster', 'e', 'e.userId = user.id')
         .leftJoin('slotbookingmaster', 'sb', 'sb.userId = user.id')
-        //.where('user.id IN (:...userIds)', { userIds })
         .where('user.id IN (:...userIds)', { userIds })
         .andWhere('spec.id != 1')
         .select([
@@ -1383,8 +1382,6 @@ export class ClinicalPsychologistService {
         .offset(skip)
         .limit(limit)
         .getRawMany();
-
-      // return rawData;
 
       const finalData = rawData.map((item) => ({
         userId: item.userId,
