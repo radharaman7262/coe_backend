@@ -237,7 +237,7 @@ export class OtController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post(' non-equilibrium-tests')
+  @Post('non-equilibrium-tests')
   @ApiOperation({ summary: 'Upsert OT Non Equilibrium Tests' })
   @ApiBody({ type: UpsertOtNonEquilibriumTestsDto })
   @ApiResponse({ status: 200, description: 'Success' })
