@@ -105,12 +105,12 @@ export class UsersService {
         .innerJoinAndSelect('user.role', 'rm')
         .leftJoinAndSelect('user.userSpecializations', 'usm')
         .leftJoinAndSelect('usm.specialization', 's')
+        .leftJoinAndSelect('user.EducatorMaster', 'em')
         .where('user.email = :email', { email })
         .getOne();
       if (!user) {
         throw new HttpException('User Not Found', HttpStatus.NOT_FOUND);
       }
-
       if (user.status !== 1 && user.status !== 3) {
         throw new HttpException('Inactive user', HttpStatus.UNAUTHORIZED);
       }
@@ -201,7 +201,6 @@ export class UsersService {
           user.userSpecializations.id ?? user.userSpecializations[0].id,
         userTypeId: user.userType.id,
       });
-      console.log(user);
       return {
         token: token,
         Message: 'Login Successfully',
