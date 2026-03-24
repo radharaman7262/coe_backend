@@ -85,7 +85,7 @@ export class RoleMenuMappingService {
     }
   }
 
-  async findAll(page: number = 1, limit: number = 10) {
+  async findAllb(page: number = 1, limit: number = 10) {
     const allSpecialization = await this.specializationMasterRepository.find();
     const allMenus = await this.menuMasterRepository
       .createQueryBuilder('menu')
@@ -119,6 +119,66 @@ export class RoleMenuMappingService {
         permissions: mappedMenus.length ? mappedMenus : [],
       };
     });
+    return {
+      allMenuList: allMenus.map((menu) => ({
+        id: menu.id,
+        name: menu.name,
+        status: menu.status,
+        parentId: menu.parent?.id ?? null,
+      })),
+      roleList,
+    };
+  }
+
+  async findAll(page: number = 1, limit: number = 10) {
+    // Step 1: Get all roles (specializations)
+    const allSpecialization = await this.specializationMasterRepository.find();
+
+    // Step 2: Get only valid menus (active + parent active)
+    const allMenus = await this.menuMasterRepository
+      .createQueryBuilder('menu')
+      .leftJoinAndSelect('menu.parent', 'parent')
+      .where('menu.status = :active', { active: 1 })
+      .andWhere('(parent.id IS NULL OR parent.status = :active)', { active: 1 })
+      .select([
+        'menu.id',
+        'menu.name',
+        'menu.status',
+        'parent.id',
+        'parent.status',
+      ])
+      .getMany();
+
+    // Step 3: Get mappings
+    const mappings = await this.roleMenuMappingRepository.find();
+
+    // Step 4: Group mappings by specializationId
+    const mappingMap = new Map<number, Set<number>>();
+
+    mappings.forEach((m) => {
+      if (!mappingMap.has(m.specializationId)) {
+        mappingMap.set(m.specializationId, new Set());
+      }
+      mappingMap.get(m.specializationId)?.add(m.menuId);
+    });
+
+    // Step 5: Build role list with filtered menus
+    const roleList = allSpecialization.map((specialization: any) => {
+      const mappedMenus = allMenus
+        .filter((menu: any) => mappingMap.get(specialization.id)?.has(menu.id))
+        .map((menu) => ({
+          menuId: menu.id.toString(),
+          menuName: menu.name,
+        }));
+
+      return {
+        roleId: specialization.id.toString(),
+        roleName: specialization.name,
+        permissions: mappedMenus.length ? mappedMenus : [],
+      };
+    });
+
+    // Step 6: Return response
     return {
       allMenuList: allMenus.map((menu) => ({
         id: menu.id,

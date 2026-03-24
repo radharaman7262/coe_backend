@@ -68,6 +68,8 @@ import { UpsertCpsScholasticHistoryDto } from './dto/upsert-cps-scholastic-histo
 import { UpsertCpsPlayHistoryDto } from './dto/upsert-cps-play-history.dto';
 import { UpsertCpsGeneralObservationDto } from './dto/upsert-cps-general-observation.dto';
 import { UpsertCpsDiagnosisDto } from './dto/upsert-cps-diagnosis.dto';
+import { CpsHomeEnvironment } from './entities/cpshome.entity';
+import { UpsertHomeDto } from './dto/cps-home.dto';
 
 @Injectable()
 export class ClinicalPsychologistService {
@@ -124,6 +126,8 @@ export class ClinicalPsychologistService {
     private readonly cpsDiagnosisRepository: Repository<CpsDiagnosis>,
     @InjectRepository(FormStepTracking)
     private readonly formStepTrackingRepository: Repository<FormStepTracking>,
+    @InjectRepository(CpsHomeEnvironment)
+    private readonly cpsHomeEnvironmentRepository: Repository<CpsHomeEnvironment>,
   ) {}
 
   async upcomingSession(userId: number, page: number, limit: number) {
@@ -262,16 +266,8 @@ export class ClinicalPsychologistService {
         .innerJoin('slottimemaster', 'slot', 'slot.id = sb.slotId')
         .where('sb.userId = :userId', { userId })
         .andWhere('sb.sessionType = :sessionType', { sessionType: 1 });
-      // if (status) {
-      //   qb.andWhere('sb.status = :status', { status });
-      // }
-      if (status !== undefined && status !== null) {
+      if (status) {
         qb.andWhere('sb.status = :status', { status });
-        if (status == 0) {
-          qb.andWhere('(sb.status = 0 OR sb.id IS NULL)');
-        } else {
-          qb.andWhere('sb.status = :status', { status });
-        }
       }
 
       if (search) {
@@ -289,7 +285,6 @@ export class ClinicalPsychologistService {
         'student.name AS studentName',
         'student.gender AS gender',
         'student.dob AS dob',
-        'TIMESTAMPDIFF(YEAR, student.dob, CURDATE()) AS age',
         'student.gradeId AS gradeId',
         'student.fatherName AS fatherName',
         'slot.startTime AS startTime',
@@ -831,6 +826,12 @@ export class ClinicalPsychologistService {
       dto,
       loginUserId,
     );
+  }
+
+  // Home Environment f
+
+  async upsertHomeEnvironment(dto: UpsertHomeDto, loginUserId: number) {
+    return this.baseUpsert(this.cpsHomeEnvironmentRepository, dto, loginUserId);
   }
 
   async upsertLanguage(dto: UpsertCpsLanguageDto, loginUserId: number) {
