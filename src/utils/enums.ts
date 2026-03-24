@@ -26,3 +26,8 @@ export enum CommunicationType {
   EMAIL = '1',
   WHATSAPP = '2',
 }
+
+export enum SessionType {
+  Assessment = 1,
+  Goal = 2,
+}
