@@ -14,7 +14,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between, DataSource } from 'typeorm';
+import { Repository, Between, DataSource, Not } from 'typeorm';
 import axios from 'axios';
 
 import {
@@ -211,7 +211,7 @@ export class AdminService {
           'u.email AS email',
           'u.phone AS phone',
           "GROUP_CONCAT(DISTINCT CONCAT(s.id, ':', s.name)) AS specializations",
-          'COUNT(DISTINCT sb.studentId) AS assignedStudentsCount',
+          `COUNT(DISTINCT CASE WHEN sb.status != 1 THEN sb.studentId END) AS assignedStudentsCount`,
         ])
         .groupBy('u.id')
         .getRawMany();
@@ -276,6 +276,7 @@ export class AdminService {
       const bookings = await this.slotBookingRepo.find({
         where: {
           user: { id: psychologistId },
+          status: Not('1'),
         },
         relations: ['slot'],
       });
@@ -321,6 +322,48 @@ export class AdminService {
 
         currentDate = currentDate.add(1, 'day');
       }
+
+      // Get Current Time After Slots
+      // const now = dayjs();
+      // while (
+      //   currentDate.isBefore(end, 'day') ||
+      //   currentDate.isSame(end, 'day')
+      // ) {
+      //   const dateStr = currentDate.format('YYYY-MM-DD');
+      //   const bookedSlotIds = bookedMap[dateStr] || [];
+
+      //   // ✅ Filter available slots
+      //   const availableSlots = allSlots.filter((slot) => {
+      //     // ❌ Remove booked slots
+      //     if (bookedSlotIds.includes(slot.id)) return false;
+
+      //     // ✅ If NOT today → show all slots
+      //     if (dateStr !== now.format('YYYY-MM-DD')) return true;
+
+      //     // ✅ If TODAY → filter past time slots
+      //     const slotStart = dayjs(
+      //       `${dateStr} ${slot.startTime}`,
+      //       'YYYY-MM-DD HH:mm',
+      //     );
+
+      //     // ✔️ Show only current & future slots
+      //     return slotStart.isAfter(now) || slotStart.isSame(now);
+      //   });
+
+      //   response.push({
+      //     date: dateStr,
+      //     totalSlots: allSlots.length,
+      //     bookedSlots: bookedSlotIds.length,
+      //     availableSlotsCount: availableSlots.length,
+      //     slots: availableSlots.map((slot) => ({
+      //       slotId: slot.id,
+      //       startTime: slot.startTime,
+      //       endTime: slot.endTime,
+      //     })),
+      //   });
+
+      //   currentDate = currentDate.add(1, 'day');
+      // }
 
       return response;
     } catch (error) {

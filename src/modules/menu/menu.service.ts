@@ -176,7 +176,7 @@ export class MenuService {
       // menu.menuIcon = updateMenuDto.menuIcon ?? menu.menuIcon;
       menu.remarks = updateMenuDto.remarks ?? menu.remarks;
       menu.priority = updateMenuDto.priority ?? menu.priority;
-      // Assign parent if applicable s
+      // Assign parent if applicable sh
       if (
         updateMenuDto.isParent == '0' &&
         updateMenuDto.parentId &&
