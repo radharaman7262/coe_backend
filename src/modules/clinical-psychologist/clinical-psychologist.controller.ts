@@ -427,20 +427,10 @@ export class ClinicalPsychologistController {
   @Get('assign-list')
   @ApiQuery({ name: 'search', required: false })
   @ApiQuery({ name: 'role', required: false })
-  async getSpecialistList(
-    @Req() req,
-    @Query('page') page = 1,
-    @Query('limit') limit = 10,
-    @Query('search') search?: string,
-  ) {
+  async getSpecialistList(@Req() req, @Query('search') search?: string) {
     const userId = (req as any).user?.userId;
 
-    return this.clinicalPsychologistService.getSpecialistList(
-      userId,
-      Number(page),
-      Number(limit),
-      search,
-    );
+    return this.clinicalPsychologistService.getSpecialistList(userId, search);
   }
 
   // Form List For Speech Therapist Multiple Selection
