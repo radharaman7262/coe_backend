@@ -110,12 +110,12 @@ export class AdminService {
         where: { name: createStudentDto.name },
       });
 
-      if (existingStudent) {
-        throw new HttpException(
-          `${createStudentDto.name} already exists !`,
-          HttpStatus.BAD_REQUEST,
-        );
-      }
+      // if (existingStudent) {
+      //   throw new HttpException(
+      //     `${createStudentDto.name} already exists !`,
+      //     HttpStatus.BAD_REQUEST,
+      //   );
+      // }
 
       const student = this.studentRepository.create();
 
@@ -297,6 +297,31 @@ export class AdminService {
       let currentDate = dayjs(startDate);
       const end = dayjs(endDate);
 
+      // while (
+      //   currentDate.isBefore(end, 'day') ||
+      //   currentDate.isSame(end, 'day')
+      // ) {
+      //   const dateStr = currentDate.format('YYYY-MM-DD');
+      //   const bookedSlotIds = bookedMap[dateStr] || [];
+
+      //   const availableSlots = allSlots.filter(
+      //     (slot) => !bookedSlotIds.includes(slot.id),
+      //   );
+
+      //   response.push({
+      //     date: dateStr,
+      //     totalSlots: allSlots.length,
+      //     bookedSlots: bookedSlotIds.length,
+      //     availableSlotsCount: availableSlots.length,
+      //     slots: availableSlots.map((slot) => ({
+      //       slotId: slot.id,
+      //       startTime: slot.startTime,
+      //       endTime: slot.endTime,
+      //     })),
+      //   });
+
+      //   currentDate = currentDate.add(1, 'day');
+      // }
       while (
         currentDate.isBefore(end, 'day') ||
         currentDate.isSame(end, 'day')
@@ -304,13 +329,29 @@ export class AdminService {
         const dateStr = currentDate.format('YYYY-MM-DD');
         const bookedSlotIds = bookedMap[dateStr] || [];
 
-        const availableSlots = allSlots.filter(
-          (slot) => !bookedSlotIds.includes(slot.id),
-        );
+        const now = new Date();
+
+        const availableSlots = allSlots.filter((slot) => {
+          //  remove booked slots
+          if (bookedSlotIds.includes(slot.id)) return false;
+
+          // if today → filter past slots
+          const todayStr = now.toISOString().split('T')[0];
+
+          if (dateStr === todayStr) {
+            // create slot datetime
+            const slotDateTime = new Date(`${dateStr}T${slot.startTime}`);
+
+            return slotDateTime > now; // only future slots
+          }
+
+          // future dates → allow all
+          return true;
+        });
 
         response.push({
           date: dateStr,
-          totalSlots: allSlots.length,
+          // totalSlots: allSlots.length,
           bookedSlots: bookedSlotIds.length,
           availableSlotsCount: availableSlots.length,
           slots: availableSlots.map((slot) => ({
@@ -420,6 +461,7 @@ export class AdminService {
           slot: { id: dto.slotId } as any,
           user: { id: dto.userId } as any,
           bookingDate: dto.bookingDate,
+          status: Not('1'),
         },
       });
 
@@ -503,7 +545,11 @@ export class AdminService {
         .where('s.createdBy = :createdBy', { createdBy: userId });
 
       if (status !== undefined && status !== null) {
-        qb.andWhere('sb.status = :status', { status });
+        if (status == 0) {
+          qb.andWhere('(sb.status = 0 OR sb.id IS NULL)');
+        } else {
+          qb.andWhere('sb.status = :status', { status });
+        }
       }
       if (search) {
         qb.andWhere('(s.name LIKE :search OR s.id LIKE :search)', {
@@ -759,6 +805,7 @@ export class AdminService {
         'u.email AS email',
         'u.phone AS phone',
         'edu.status AS status',
+        'r.id AS roleId',
         'r.name AS roleName',
         'spec.id AS specializationId',
         'spec.name AS specializationName',
@@ -789,6 +836,7 @@ export class AdminService {
           id: row.id,
           name: `${row.name}`,
           email: row.email,
+          roleId: row.roleId,
           role: row.roleName,
           gender: row.gender,
           totalYearOfExperience: row.totalYearExperience,

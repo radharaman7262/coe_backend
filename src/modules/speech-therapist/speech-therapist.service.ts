@@ -1195,14 +1195,39 @@ export class SpeechTherapistService {
     await queryRunner.connect();
 
     try {
+      // const result = await queryRunner.query(getAvailableSlotsQuery, [
+      //   startDate,
+      //   endDate,
+      //   studentId,
+      //   userId,
+      //   studentId,
+      //   userId,
+      //   3,
+      // ]);
       const result = await queryRunner.query(getAvailableSlotsQuery, [
+        startDate, // 1 DATE_ADD
+        userId, // CASE
+        studentId, // CASE
+
+        startDate, // LEFT JOIN DATE
+        userId, // LEFT JOIN
+        studentId, // LEFT JOIN
+
+        startDate, // WHERE DATE
+        endDate, // WHERE end
+        3, // role filter
+
+        startDate, // NOT EXISTS 1
+        userId, // NOT EXISTS user
+
+        startDate, // NOT EXISTS 2
+        studentId, // NOT EXISTS student
+
+        userId, // OR condition
+        studentId, // OR condition
+
         startDate,
-        endDate,
-        studentId,
-        userId,
-        studentId,
-        userId,
-        3,
+        startDate,
       ]);
       return this.formatSlotResponse(result);
     } finally {
@@ -1358,6 +1383,13 @@ export class SpeechTherapistService {
         throw new BadRequestException('No slots provided');
       }
 
+      //   VALIDATION
+      if (dto.sessionType == 1 && allSlots.length > 1) {
+        throw new BadRequestException(
+          'Only one slot can be booked for Assessment',
+        );
+      }
+
       /* -------- UPSERT LOGIC -------- */
 
       const bookingsToSave: SlotBookingMaster[] = [];
@@ -1389,7 +1421,7 @@ export class SpeechTherapistService {
           goal: dto.goal ?? '',
           subGoal: dto.subGoal ?? '',
           status: '2',
-          sessionType: 1,
+          sessionType: dto.sessionType ?? 1,
           createdBy: { id: loginUserId } as any,
           fromSpecializationId: loginUserSpecializationId,
           toSpecializationId: dto.toSpecializationId,

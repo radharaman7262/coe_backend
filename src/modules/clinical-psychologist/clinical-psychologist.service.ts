@@ -69,6 +69,7 @@ import { UpsertCpsPlayHistoryDto } from './dto/upsert-cps-play-history.dto';
 import { UpsertCpsGeneralObservationDto } from './dto/upsert-cps-general-observation.dto';
 import { UpsertCpsDiagnosisDto } from './dto/upsert-cps-diagnosis.dto';
 import { CpsHomeEnvironment } from './entities/cpshome.entity';
+import { UpsertHomeDto } from './dto/cps-home.dto';
 
 @Injectable()
 export class ClinicalPsychologistService {
@@ -826,6 +827,12 @@ export class ClinicalPsychologistService {
       dto,
       loginUserId,
     );
+  }
+
+  // Home Environment f
+
+  async upsertHomeEnvironment(dto: UpsertHomeDto, loginUserId: number) {
+    return this.baseUpsert(this.cpsHomeEnvironmentRepository, dto, loginUserId);
   }
 
   async upsertLanguage(dto: UpsertCpsLanguageDto, loginUserId: number) {

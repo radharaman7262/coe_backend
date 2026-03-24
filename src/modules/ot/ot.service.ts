@@ -415,7 +415,12 @@ export class OtService {
         .createQueryBuilder('tm')
         .innerJoin(UserMaster, 'um', 'um.id=tm.toId AND um.roleId=3') //4 role id for therapist
         .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
-        .leftJoin(Goals, 'gm', 'gm.studentId = sm.id')
+        .leftJoin(
+          Goals,
+          'gm',
+          'gm.studentId = sm.id AND gm.createdBy = :userId',
+          { userId },
+        )
         .select([
           'COUNT(DISTINCT tm.studentId) AS assignedStudentCount',
           `COUNT(DISTINCT CASE 
@@ -520,7 +525,7 @@ export class OtService {
                 SELECT 1 
                 FROM slottimemaster stm2
                 WHERE stm2.id = sbm.slotId
-                AND stm2.startTime >= :time
+               -- AND stm2.startTime >= :time
             )
             )
         )`,
@@ -528,7 +533,16 @@ export class OtService {
         )
         .leftJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
         .select(
-          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, concat(um.firstName," ",um.lastName) AS psychologist , (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus, ifnull(sbm.bookingDate,"-") bookingDate, (case when sbm.id IS NULL then "Pending" ELSE "Scheduled" end) sessionStatus, stm.startTime, stm.endTime',
+          `sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob,
+           TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, concat(um.firstName," ",um.lastName) AS psychologist , 
+           (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus, ifnull(sbm.bookingDate,"-") bookingDate,
+              (CASE 
+               WHEN sbm.status is null THEN 'Pending'
+              WHEN sbm.status = 0 THEN 'Pending'
+              WHEN sbm.status = 1 THEN 'Done'
+              WHEN sbm.status = 2 THEN 'Scheduled'
+              END) AS sessionStatus,
+             stm.startTime, stm.endTime`,
         )
         .where(
           'usm.specializationId = ' +
@@ -543,18 +557,21 @@ export class OtService {
         );
       }
 
-      if (status) {
-        if (status == 'Pending') {
-          query.andWhere('sbm.id IS NULL');
-        } else {
-          query.andWhere('sbm.id IS not NULL');
-        }
+      // if (status) {
+      //   if (status == 'Pending') {
+      //     query.andWhere('sbm.id IS NULL');
+      //   } else {
+      //     query.andWhere('sbm.id IS not NULL');
+      //   }
+      // }
+
+      if (status != null) {
+        query.andWhere('sbm.status = :status', { status });
       }
 
       const total = await query.getCount();
 
       const getStudents = await query.offset(offset).limit(limit).getRawMany();
-
       return {
         page,
         limit,
@@ -585,6 +602,7 @@ export class OtService {
 
       let query = this.transferMappingRepository
         .createQueryBuilder('tm')
+        .innerJoin('educatormaster', 'em', 'em.userId = tm.toId')
         .innerJoin(
           UserSpecializationMapping,
           'usm',
@@ -598,7 +616,8 @@ export class OtService {
         )
         .innerJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
         .select(
-          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, ifnull(sbm.title,"-") bookingTitle, ifnull(sbm.bookingDate,"-") bookingDate, stm.startTime',
+          `sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, ifnull(sbm.title,"-") bookingTitle, 
+          ifnull(sbm.bookingDate,"-") bookingDate, stm.startTime,stm.endTime,CONCAT(em.name, ' (', GROUP_CONCAT(sm.name SEPARATOR ', '), ')') AS educatorName`,
         )
         .where(
           'usm.specializationId = ' +
@@ -612,7 +631,9 @@ export class OtService {
             '" and stm.startTime >="' +
             time +
             '"))',
-        );
+        )
+        .andWhere('sbm.status = :status', { status: 2 }) // ✅ added
+        .groupBy('sm.id'); // ✅ added
 
       if (sessionType > 0 && sessionType < 3) {
         query.andWhere(' sbm.sessionType =:sessionType', { sessionType });

@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsArray,
+  IsEnum,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -8,6 +9,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { SessionType } from 'src/utils/enums';
 
 export class BookingSlotDto {
   @ApiProperty({ example: '2026-03-20' })
@@ -60,8 +62,8 @@ export class AssignMultiSlotDto {
   @IsNotEmpty()
   toSpecializationId: number;
 
-  @ApiProperty({ default: 1 })
-  @IsNumber()
+  @ApiProperty({ enum: SessionType })
+  @IsEnum(SessionType)
   @IsOptional()
-  sessionType: number;
+  sessionType: SessionType;
 }

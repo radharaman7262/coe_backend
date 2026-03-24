@@ -28,7 +28,7 @@ export class StudentsController {
     return this.studentsService.findAll();
   }
 
-  //@UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.studentsService.findOne(+id);
@@ -44,13 +44,19 @@ export class StudentsController {
     return this.studentsService.remove(+id);
   }
 
-  //@UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('goals/:id')
-  async getStudentGoalsById(@Param('id') id: number) {
-    return this.studentsService.getStudentGoalsById(Number(id));
+  async getStudentGoalsById(@Req() request: any, @Param('id') id: number) {
+    const userId = +request?.user?.userId;
+    const userSpecializationId = +request?.user?.specializationId;
+    return this.studentsService.getStudentGoalsById(
+      Number(id),
+      userId,
+      userSpecializationId,
+    );
   }
 
-  //@UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('sessions/:id')
   async getStudentSessionById(@Req() request: any, @Param('id') id: number) {
     const userId = +request?.user?.userId;
@@ -62,15 +68,30 @@ export class StudentsController {
     );
   }
 
-  //@UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('assessmentData/:id')
-  async getStudentAssessmentsById(@Param('id') id: number) {
-    return this.studentsService.getStudentAssessmentsById(Number(id));
+  async getStudentAssessmentsById(
+    @Req() request: any,
+    @Param('id') id: number,
+  ) {
+    const userId = +request?.user?.userId;
+    const userSpecializationId = +request?.user?.specializationId;
+    return this.studentsService.getStudentAssessmentsById(
+      Number(id),
+      userId,
+      userSpecializationId,
+    );
   }
 
-  //@UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @Get('remarks/:id')
-  async getStudentRemarksById(@Param('id') id: number) {
-    return this.studentsService.getStudentRemarksById(Number(id));
+  async getStudentRemarksById(@Req() request: any, @Param('id') id: number) {
+    const userId = +request?.user?.userId;
+    const userSpecializationId = +request?.user?.specializationId;
+    return this.studentsService.getStudentRemarksById(
+      Number(id),
+      userId,
+      userSpecializationId,
+    );
   }
 }

@@ -7,13 +7,13 @@ export class LoginDto {
 
   @IsNotEmpty()
   @IsString()
-  @Matches(
-    /^(?=.*[0-9])(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#\$%\^&\*\(\)\-_=\[\]\{\}\|:;,.?])[A-Za-z0-9!@#\$%\^&\*\(\)\-_=\[\]\{\}\|:;,.?]{8,20}$/,
-    {
-      message:
-        'Password must contain at least one lowercase letter, one uppercase letter, one digit, one special character (e.g., !, @, #, $, %, etc.), and be 8 to 20 characters long.',
-    },
-  )
+  // @Matches(
+  //   /^(?=.*[0-9])(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#\$%\^&\*\(\)\-_=\[\]\{\}\|:;,.?])[A-Za-z0-9!@#\$%\^&\*\(\)\-_=\[\]\{\}\|:;,.?]{8,20}$/,
+  //   {
+  //     message:
+  //       'Password must contain at least one lowercase letter, one uppercase letter, one digit, one special character (e.g., !, @, #, $, %, etc.), and be 8 to 20 characters long.',
+  //   },
+  // )
   readonly password: string;
 
   @IsOptional()
