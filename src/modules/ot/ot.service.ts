@@ -589,6 +589,7 @@ export class OtService {
 
       let query = this.transferMappingRepository
         .createQueryBuilder('tm')
+        .innerJoin('educatormaster', 'em', 'em.userId = tm.toId')
         .innerJoin(
           UserSpecializationMapping,
           'usm',
@@ -602,7 +603,8 @@ export class OtService {
         )
         .innerJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
         .select(
-          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, ifnull(sbm.title,"-") bookingTitle, ifnull(sbm.bookingDate,"-") bookingDate, stm.startTime',
+          `sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, ifnull(sbm.title,"-") bookingTitle, 
+          ifnull(sbm.bookingDate,"-") bookingDate, stm.startTime,stm.endTime,CONCAT(em.name, ' (', GROUP_CONCAT(sm.name SEPARATOR ', '), ')') AS educatorName`,
         )
         .where(
           'usm.specializationId = ' +
