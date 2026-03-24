@@ -1225,6 +1225,9 @@ export class SpeechTherapistService {
 
         userId, // OR condition
         studentId, // OR condition
+
+        startDate,
+        startDate,
       ]);
       return this.formatSlotResponse(result);
     } finally {

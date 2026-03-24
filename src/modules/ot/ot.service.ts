@@ -528,7 +528,15 @@ export class OtService {
         )
         .leftJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
         .select(
-          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, concat(um.firstName," ",um.lastName) AS psychologist , (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus, ifnull(sbm.bookingDate,"-") bookingDate, (case when sbm.id IS NULL then "Pending" ELSE "Scheduled" end) sessionStatus, stm.startTime, stm.endTime',
+          `sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob,
+           TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, concat(um.firstName," ",um.lastName) AS psychologist , 
+           (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus, ifnull(sbm.bookingDate,"-") bookingDate,
+              CASE 
+              WHEN sbm.status = 0 THEN 'Pending'
+              WHEN sbm.status = 1 THEN 'Done'
+              WHEN sbm.status = 2 THEN 'Scheduled'
+              END AS sessionStatus,
+             stm.startTime, stm.endTime`,
         )
         .where(
           'usm.specializationId = ' +
@@ -618,7 +626,9 @@ export class OtService {
             '" and stm.startTime >="' +
             time +
             '"))',
-        );
+        )
+        .andWhere('sbm.status = :status', { status: 2 }) // ✅ added
+        .groupBy('sm.id'); // ✅ added
 
       if (sessionType > 0 && sessionType < 3) {
         query.andWhere(' sbm.sessionType =:sessionType', { sessionType });
