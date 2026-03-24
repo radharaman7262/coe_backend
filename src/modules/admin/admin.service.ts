@@ -297,6 +297,31 @@ export class AdminService {
       let currentDate = dayjs(startDate);
       const end = dayjs(endDate);
 
+      // while (
+      //   currentDate.isBefore(end, 'day') ||
+      //   currentDate.isSame(end, 'day')
+      // ) {
+      //   const dateStr = currentDate.format('YYYY-MM-DD');
+      //   const bookedSlotIds = bookedMap[dateStr] || [];
+
+      //   const availableSlots = allSlots.filter(
+      //     (slot) => !bookedSlotIds.includes(slot.id),
+      //   );
+
+      //   response.push({
+      //     date: dateStr,
+      //     totalSlots: allSlots.length,
+      //     bookedSlots: bookedSlotIds.length,
+      //     availableSlotsCount: availableSlots.length,
+      //     slots: availableSlots.map((slot) => ({
+      //       slotId: slot.id,
+      //       startTime: slot.startTime,
+      //       endTime: slot.endTime,
+      //     })),
+      //   });
+
+      //   currentDate = currentDate.add(1, 'day');
+      // }
       while (
         currentDate.isBefore(end, 'day') ||
         currentDate.isSame(end, 'day')
@@ -304,13 +329,29 @@ export class AdminService {
         const dateStr = currentDate.format('YYYY-MM-DD');
         const bookedSlotIds = bookedMap[dateStr] || [];
 
-        const availableSlots = allSlots.filter(
-          (slot) => !bookedSlotIds.includes(slot.id),
-        );
+        const now = new Date();
+
+        const availableSlots = allSlots.filter((slot) => {
+          //  remove booked slots
+          if (bookedSlotIds.includes(slot.id)) return false;
+
+          // if today → filter past slots
+          const todayStr = now.toISOString().split('T')[0];
+
+          if (dateStr === todayStr) {
+            // create slot datetime
+            const slotDateTime = new Date(`${dateStr}T${slot.startTime}`);
+
+            return slotDateTime > now; // only future slots
+          }
+
+          // future dates → allow all
+          return true;
+        });
 
         response.push({
           date: dateStr,
-          totalSlots: allSlots.length,
+          // totalSlots: allSlots.length,
           bookedSlots: bookedSlotIds.length,
           availableSlotsCount: availableSlots.length,
           slots: availableSlots.map((slot) => ({
