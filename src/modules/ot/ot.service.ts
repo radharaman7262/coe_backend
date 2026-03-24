@@ -531,11 +531,12 @@ export class OtService {
           `sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob,
            TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, concat(um.firstName," ",um.lastName) AS psychologist , 
            (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus, ifnull(sbm.bookingDate,"-") bookingDate,
-              CASE 
+              (CASE 
+               WHEN sbm.status is null THEN 'Pending'
               WHEN sbm.status = 0 THEN 'Pending'
               WHEN sbm.status = 1 THEN 'Done'
               WHEN sbm.status = 2 THEN 'Scheduled'
-              END AS sessionStatus,
+              END) AS sessionStatus,
              stm.startTime, stm.endTime`,
         )
         .where(
@@ -566,7 +567,6 @@ export class OtService {
       const total = await query.getCount();
 
       const getStudents = await query.offset(offset).limit(limit).getRawMany();
-
       return {
         page,
         limit,
