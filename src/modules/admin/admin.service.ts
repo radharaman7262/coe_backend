@@ -579,8 +579,13 @@ export class AdminService {
         .offset(offset)
         .getRawMany();
 
-      const total = await qb.getCount();
+      // const total = await qb.getCount();
 
+      const countQb = qb.clone();
+
+      const totalResult = await countQb.select('COUNT(*) as total').getRawOne();
+
+      const total = totalResult?.total || 0;
       const result = data.map((row) => {
         const age = row.dob ? dayjs().diff(dayjs(row.dob), 'year') : null;
 
