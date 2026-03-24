@@ -650,7 +650,6 @@ export class ClinicalPsychologistService {
         createdAt: record?.cpChildInformation?.createdAt ?? null,
         updatedAt: record?.cpChildInformation?.updatedAt ?? null,
       };
-
       return {
         success: true,
         message: 'Success',
