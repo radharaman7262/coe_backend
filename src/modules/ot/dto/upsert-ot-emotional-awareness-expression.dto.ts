@@ -8,7 +8,7 @@ export class UpsertOtEmotionalAwarenessExpressionDto {
 
   @ApiProperty({ required: false })
   @IsOptional()
-  behaviors?: any;
+  data?: any;
 
   @ApiProperty({ required: false })
   @IsOptional()

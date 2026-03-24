@@ -39,6 +39,7 @@ import { UpsertCpsPlayHistoryDto } from './dto/upsert-cps-play-history.dto';
 import { UpsertCpsGeneralObservationDto } from './dto/upsert-cps-general-observation.dto';
 import { UpsertCpsDiagnosisDto } from './dto/upsert-cps-diagnosis.dto';
 import { SelectMultipleFormsDto } from './dto/create-multiple-form-selection.dto';
+import { UpsertHomeDto } from './dto/cps-home.dto';
 
 @Controller('clinical-psychologist')
 export class ClinicalPsychologistController {
@@ -405,6 +406,21 @@ export class ClinicalPsychologistController {
     const loginUserId = req.user.userId;
 
     return this.clinicalPsychologistService.upsertDiagnosis(dto, loginUserId);
+  }
+
+  //Diagnosis
+  @UseGuards(JwtAuthGuard)
+  @Post('home')
+  @ApiOperation({ summary: 'Upsert Diagnosis' })
+  @ApiBody({ type: UpsertHomeDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertHome(@Body() dto: UpsertHomeDto, @Req() req: any) {
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsertHomeEnvironment(
+      dto,
+      loginUserId,
+    );
   }
 
   @UseGuards(JwtAuthGuard)
