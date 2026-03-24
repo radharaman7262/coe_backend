@@ -68,6 +68,7 @@ import { UpsertCpsScholasticHistoryDto } from './dto/upsert-cps-scholastic-histo
 import { UpsertCpsPlayHistoryDto } from './dto/upsert-cps-play-history.dto';
 import { UpsertCpsGeneralObservationDto } from './dto/upsert-cps-general-observation.dto';
 import { UpsertCpsDiagnosisDto } from './dto/upsert-cps-diagnosis.dto';
+import { CpsHomeEnvironment } from './entities/cpshome.entity';
 
 @Injectable()
 export class ClinicalPsychologistService {
@@ -124,6 +125,8 @@ export class ClinicalPsychologistService {
     private readonly cpsDiagnosisRepository: Repository<CpsDiagnosis>,
     @InjectRepository(FormStepTracking)
     private readonly formStepTrackingRepository: Repository<FormStepTracking>,
+    @InjectRepository(CpsHomeEnvironment)
+    private readonly cpsHomeEnvironmentRepository: Repository<CpsHomeEnvironment>,
   ) {}
 
   async upcomingSession(userId: number, page: number, limit: number) {

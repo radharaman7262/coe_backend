@@ -31,6 +31,7 @@ import {
 } from './entities/clinical-psychologist.entity';
 import { UserMaster } from '../users/entities/user.entity';
 import { SpecializationMaster } from '../roles/entities/role.entity';
+import { CpsHomeEnvironment } from './entities/cpshome.entity';
 
 @Module({
   imports: [
@@ -61,6 +62,7 @@ import { SpecializationMaster } from '../roles/entities/role.entity';
       FormStepTracking,
       SlotBookingMaster,
       TransferMapping,
+      CpsHomeEnvironment,
     ]),
   ],
   controllers: [ClinicalPsychologistController],
