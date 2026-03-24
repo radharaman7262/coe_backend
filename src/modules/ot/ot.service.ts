@@ -566,7 +566,11 @@ export class OtService {
       // }
 
       if (status != null) {
-        query.andWhere('sbm.status = :status', { status });
+        if (status == '0') {
+          query.andWhere('(sbm.status = 0 OR sbm.id IS NULL)');
+        } else {
+          query.andWhere('sbm.status = :status', { status });
+        }
       }
 
       const total = await query.getCount();
