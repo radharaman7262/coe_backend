@@ -262,8 +262,16 @@ export class ClinicalPsychologistService {
         .innerJoin('slottimemaster', 'slot', 'slot.id = sb.slotId')
         .where('sb.userId = :userId', { userId })
         .andWhere('sb.sessionType = :sessionType', { sessionType: 1 });
-      if (status) {
+      // if (status) {
+      //   qb.andWhere('sb.status = :status', { status });
+      // }
+      if (status !== undefined && status !== null) {
         qb.andWhere('sb.status = :status', { status });
+        if (status == 0) {
+          qb.andWhere('(sb.status = 0 OR sb.id IS NULL)');
+        } else {
+          qb.andWhere('sb.status = :status', { status });
+        }
       }
 
       if (search) {
