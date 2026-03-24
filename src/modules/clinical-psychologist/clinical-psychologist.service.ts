@@ -201,16 +201,14 @@ export class ClinicalPsychologistService {
                     FROM slotbookingmaster sb 
                     WHERE sb.userId = ?) AS assignedStudents,
 
-                    (SELECT COUNT(*) 
-                    FROM transfermapping tm 
-                    WHERE tm.fromId = ? AND tm.finalSubmit = 1) AS completedAssessment `;
+                    (SELECT COUNT(*)
+                    FROM transfermapping tm
+                    WHERE tm.fromId = ? AND tm.finalSubmit = 0 AND tm.fromSpecializationId != 7) AS dueAssessment`;
       const result = await this.connection.query(sql, [userId, userId, userId]);
       return {
         assignedStudents: result[0]?.assignedStudents,
         historyForm: result[0]?.historyForm,
-        assessmentDue:
-          Number(result[0]?.assignedStudents) -
-          Number(result[0]?.completedAssessment),
+        assessmentDue: result[0]?.dueAssessment,
       };
     } catch (err) {
       if (err.status) throw err;
@@ -1000,6 +998,7 @@ export class ClinicalPsychologistService {
           .select([
             'tm.studentId as studentId',
             'sm.name as studentName',
+            'tm.toId as userId',
             'em.name as userName',
             'tm.createdAt as dateTime',
           ])
