@@ -96,6 +96,7 @@ export class CenterService {
       const query = this.centerMasterRepository
         .createQueryBuilder('cm')
         .where('cm.status = :status', { status: 1 })
+        .andWhere('cm.userId IS NULL')
         .select(['cm.id AS centerId', 'cm.name AS name']);
 
       // Search by center name

@@ -128,6 +128,8 @@ export class ClinicalPsychologistService {
     private readonly formStepTrackingRepository: Repository<FormStepTracking>,
     @InjectRepository(CpsHomeEnvironment)
     private readonly cpsHomeEnvironmentRepository: Repository<CpsHomeEnvironment>,
+    @InjectRepository(UserSpecializationMapping)
+    private readonly userSpecializationMappingRepository: Repository<UserSpecializationMapping>,
   ) {}
 
   async upcomingSession(userId: number, page: number, limit: number) {
@@ -1338,15 +1340,13 @@ export class ClinicalPsychologistService {
     return age;
   }
 
-  async getSpecialistList(
-    loginUserId: number,
-    page: number = 1,
-    limit: number = 10,
-    search?: string,
-  ) {
+  async getSpecialistList(loginUserId: number, search?: string) {
     try {
-      const skip = (page - 1) * limit;
-
+      const createUserId = await this.userSpecializationMappingRepository.find({
+        where: { user: { id: loginUserId.toString() } },
+        relations: ['createdBy'], // ✅ load relation
+      });
+      loginUserId = Number(createUserId[0]?.createdBy?.id);
       const query = this.userRepository
         .createQueryBuilder('user')
         .leftJoin('rolemaster', 'role', 'role.id = user.roleId')
@@ -1387,8 +1387,6 @@ export class ClinicalPsychologistService {
         ])
         .groupBy('user.id')
         .addGroupBy('role.name')
-        .offset(skip)
-        .limit(limit)
         .getRawMany();
 
       const finalData = rawData.map((item) => ({
@@ -1409,9 +1407,6 @@ export class ClinicalPsychologistService {
 
       return {
         success: true,
-        page,
-        limit,
-        total: finalData.length,
         data: finalData,
       };
     } catch (error: any) {
