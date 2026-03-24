@@ -415,7 +415,12 @@ export class OtService {
         .createQueryBuilder('tm')
         .innerJoin(UserMaster, 'um', 'um.id=tm.toId AND um.roleId=3') //4 role id for therapist
         .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
-        .leftJoin(Goals, 'gm', 'gm.studentId = sm.id')
+        .leftJoin(
+          Goals,
+          'gm',
+          'gm.studentId = sm.id AND gm.createdBy = :userId',
+          { userId },
+        )
         .select([
           'COUNT(DISTINCT tm.studentId) AS assignedStudentCount',
           `COUNT(DISTINCT CASE 
