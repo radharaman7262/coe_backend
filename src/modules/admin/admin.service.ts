@@ -420,6 +420,7 @@ export class AdminService {
           slot: { id: dto.slotId } as any,
           user: { id: dto.userId } as any,
           bookingDate: dto.bookingDate,
+          status: Not('1'),
         },
       });
 
