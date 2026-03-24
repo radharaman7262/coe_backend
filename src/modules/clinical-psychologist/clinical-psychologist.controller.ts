@@ -416,7 +416,6 @@ export class ClinicalPsychologistController {
     @Query('page') page = 1,
     @Query('limit') limit = 10,
     @Query('search') search?: string,
-    @Query('role') role?: string,
   ) {
     const userId = (req as any).user?.userId;
 

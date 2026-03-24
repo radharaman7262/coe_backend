@@ -1317,50 +1317,15 @@ export class ClinicalPsychologistService {
     try {
       const skip = (page - 1) * limit;
 
-      const baseQuery = this.userRepository
-        .createQueryBuilder('user')
-        .where(
-          `user.createdBy = (SELECT u.createdBy FROM usermaster u WHERE u.id = :loginUserId )`,
-          { loginUserId },
-        )
-        .andWhere('user.roleId NOT IN (:...excludedRoles)', {
-          excludedRoles: [1, 2],
-        });
-
-      // 🔎 Filter Users FIRST
-      if (search) {
-        baseQuery
-          .leftJoin('userspecializationmapping', 'usm', 'usm.userId = user.id')
-          .leftJoin(
-            'specializationmaster',
-            'spec',
-            'spec.id = usm.specializationId',
-          )
-          .andWhere(
-            `(LOWER(CONCAT(user.firstName, ' ', user.lastName)) LIKE :search
-            OR LOWER(spec.name) LIKE :search)`,
-            { search: `%${search.toLowerCase()}%` },
-          );
-      }
-
-      const filteredUsers = await baseQuery.select('user.id').getRawMany();
-      const userIds = filteredUsers.map((u) => u.user_id);
-
-      if (!userIds.length) {
-        return {
-          success: true,
-          page,
-          limit,
-          total: 0,
-          data: [],
-        };
-      }
-
-      // ✅ Now Fetch Full Data WITHOUT specialization filter
-      const rawData = await this.userRepository
+      const query = this.userRepository
         .createQueryBuilder('user')
         .leftJoin('rolemaster', 'role', 'role.id = user.roleId')
-        .leftJoin('userspecializationmapping', 'usm', 'usm.userId = user.id')
+        .innerJoin(
+          'userspecializationmapping',
+          'usm',
+          'usm.userId = user.id AND usm.createdBy = :loginUserId',
+          { loginUserId },
+        )
         .leftJoin(
           'specializationmaster',
           'spec',
@@ -1368,8 +1333,21 @@ export class ClinicalPsychologistService {
         )
         .leftJoin('educatormaster', 'e', 'e.userId = user.id')
         .leftJoin('slotbookingmaster', 'sb', 'sb.userId = user.id')
-        .where('user.id IN (:...userIds)', { userIds })
-        .andWhere('spec.id != 1')
+        .where('user.roleId NOT IN (:...excludedRoles)', {
+          excludedRoles: [1, 2],
+        })
+        .andWhere('spec.id != 1');
+
+      // SEARCH (name + specialization)
+      if (search) {
+        query.andWhere(
+          `(LOWER(spec.name) LIKE :search
+      OR LOWER(e.name) LIKE :search)`,
+          { search: `%${search.toLowerCase()}%` },
+        );
+      }
+
+      const rawData = await query
         .select([
           'user.id AS userId',
           'e.name as name',
