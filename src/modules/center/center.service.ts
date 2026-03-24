@@ -382,7 +382,7 @@ export class CenterService {
             specialization: {
               id: createCenterAdminDto.specializationId,
             } as any,
-            createdBy: uid,
+            createdBy: { id: savedUser.id },
           },
         );
         const educator = queryRunner.manager.create(EducatorMaster, {
