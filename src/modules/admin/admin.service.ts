@@ -110,12 +110,12 @@ export class AdminService {
         where: { name: createStudentDto.name },
       });
 
-      if (existingStudent) {
-        throw new HttpException(
-          `${createStudentDto.name} already exists !`,
-          HttpStatus.BAD_REQUEST,
-        );
-      }
+      // if (existingStudent) {
+      //   throw new HttpException(
+      //     `${createStudentDto.name} already exists !`,
+      //     HttpStatus.BAD_REQUEST,
+      //   );
+      // }
 
       const student = this.studentRepository.create();
 
@@ -460,7 +460,11 @@ export class AdminService {
         .where('s.createdBy = :createdBy', { createdBy: userId });
 
       if (status !== undefined && status !== null) {
-        qb.andWhere('sb.status = :status', { status });
+        if (status == 0) {
+          qb.andWhere('(sb.status = 0 OR sb.id IS NULL)');
+        } else {
+          qb.andWhere('sb.status = :status', { status });
+        }
       }
       if (search) {
         qb.andWhere('(s.name LIKE :search OR s.id LIKE :search)', {
