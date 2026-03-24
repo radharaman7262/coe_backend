@@ -556,7 +556,11 @@ export class AdminService {
           search: `%${search}%`,
         });
       }
+      const countQb = qb.clone();
 
+      const totalResult = await countQb.select('COUNT(*) as total').getRawOne();
+
+      const total = totalResult?.total || 0;
       const data = await qb
         .select([
           's.id AS studentId',
@@ -581,11 +585,6 @@ export class AdminService {
 
       // const total = await qb.getCount();
 
-      const countQb = qb.clone();
-
-      const totalResult = await countQb.select('COUNT(*) as total').getRawOne();
-
-      const total = totalResult?.total || 0;
       const result = data.map((row) => {
         const age = row.dob ? dayjs().diff(dayjs(row.dob), 'year') : null;
 
