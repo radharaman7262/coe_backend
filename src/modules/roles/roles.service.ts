@@ -24,9 +24,14 @@ export class RolesService {
     private readonly userMasterRepository: Repository<UserMaster>,
   ) {}
 
-  async findAll() {
+  async findAll(userId: string) {
     try {
-      const result = await this.roleMasterRepository
+      // ✅ get user with role
+      const user = await this.userMasterRepository.findOne({
+        where: { id: userId },
+        relations: ['role'],
+      });
+      const qb = this.roleMasterRepository
         .createQueryBuilder('r')
         .innerJoin('r.userType', 'ut')
         .select([
@@ -37,8 +42,16 @@ export class RolesService {
           'r.createdAt AS createdAt',
           'r.status AS status',
         ])
-        .where('r.status = 1')
-        .getRawMany();
+        .where('r.status IN (0,1)');
+
+      // ✅ condition
+      if (+user?.role?.id == 2) {
+        qb.andWhere('r.id = :roleId', { roleId: 3 });
+      }
+
+      const result = await qb.getRawMany();
+
+      return result;
 
       return result;
     } catch (err) {

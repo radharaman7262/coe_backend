@@ -19,8 +19,9 @@ export class RolesController {
   constructor(private readonly rolesService: RolesService) {}
 
   @Get()
-  findAll() {
-    return this.rolesService.findAll();
+  findAll(@Req() req: Request) {
+    const userId = (req as any).user?.userId;
+    return this.rolesService.findAll(userId);
   }
 
   @Get(':id')

@@ -201,16 +201,14 @@ export class ClinicalPsychologistService {
                     FROM slotbookingmaster sb 
                     WHERE sb.userId = ?) AS assignedStudents,
 
-                    (SELECT COUNT(*) 
-                    FROM transfermapping tm 
-                    WHERE tm.fromId = ? AND tm.finalSubmit = 1) AS completedAssessment `;
+                    (SELECT COUNT(*)
+                    FROM transfermapping tm
+                    WHERE tm.fromId = ? AND tm.finalSubmit = 0 AND tm.fromSpecializationId != 7) AS dueAssessment`;
       const result = await this.connection.query(sql, [userId, userId, userId]);
       return {
         assignedStudents: result[0]?.assignedStudents,
         historyForm: result[0]?.historyForm,
-        assessmentDue:
-          Number(result[0]?.assignedStudents) -
-          Number(result[0]?.completedAssessment),
+        assessmentDue: result[0]?.dueAssessment,
       };
     } catch (err) {
       if (err.status) throw err;
@@ -282,6 +280,7 @@ export class ClinicalPsychologistService {
         'sb.studentId AS studentId',
         'student.name AS studentName',
         'student.gender AS gender',
+        'student.dob AS dob',
         'student.gradeId AS gradeId',
         'student.fatherName AS fatherName',
         'slot.startTime AS startTime',
@@ -293,17 +292,37 @@ export class ClinicalPsychologistService {
         .offset(skip);
       //fixes
       const studentList = await qb.getRawMany();
+      // const transferMapping = await this.transferMappingRepository
+      //   .createQueryBuilder('tm')
+      //   .innerJoin('educatormaster', 'em', 'em.userId = tm.toId')
+      //   .select([
+      //     'tm.id AS transferId',
+      //     'tm.fromId AS fromId',
+      //     'tm.toId AS toId',
+      //     'tm.studentId AS studentId',
+      //     'em.name AS educatorName',
+      //   ])
+      //   .where('tm.fromId = :userId', { userId })
+      //   .getRawMany();
       const transferMapping = await this.transferMappingRepository
         .createQueryBuilder('tm')
         .innerJoin('educatormaster', 'em', 'em.userId = tm.toId')
+        .innerJoin(
+          'userspecializationmapping',
+          'usm',
+          'usm.userId = em.userId ',
+        )
+        .innerJoin('specializationmaster', 'sm', 'sm.id = usm.specializationId')
         .select([
           'tm.id AS transferId',
           'tm.fromId AS fromId',
           'tm.toId AS toId',
           'tm.studentId AS studentId',
-          'em.name AS educatorName',
+          "CONCAT(em.name, ' (', GROUP_CONCAT(sm.name SEPARATOR ', '), ')') AS educatorName",
         ])
         .where('tm.fromId = :userId', { userId })
+        .andWhere('tm.fromSpecializationId != :specId', { specId: 7 })
+        .groupBy('tm.id, tm.fromId, tm.toId, tm.studentId, em.name')
         .getRawMany();
       const finalData = this.mergeStudentTransfers(
         studentList,
@@ -1000,6 +1019,7 @@ export class ClinicalPsychologistService {
           .select([
             'tm.studentId as studentId',
             'sm.name as studentName',
+            'tm.toId as userId',
             'em.name as userName',
             'tm.createdAt as dateTime',
           ])
@@ -1317,50 +1337,15 @@ export class ClinicalPsychologistService {
     try {
       const skip = (page - 1) * limit;
 
-      const baseQuery = this.userRepository
-        .createQueryBuilder('user')
-        .where(
-          `user.createdBy = (SELECT u.createdBy FROM usermaster u WHERE u.id = :loginUserId )`,
-          { loginUserId },
-        )
-        .andWhere('user.roleId NOT IN (:...excludedRoles)', {
-          excludedRoles: [1, 2],
-        });
-
-      // 🔎 Filter Users FIRST
-      if (search) {
-        baseQuery
-          .leftJoin('userspecializationmapping', 'usm', 'usm.userId = user.id')
-          .leftJoin(
-            'specializationmaster',
-            'spec',
-            'spec.id = usm.specializationId',
-          )
-          .andWhere(
-            `(LOWER(CONCAT(user.firstName, ' ', user.lastName)) LIKE :search
-            OR LOWER(spec.name) LIKE :search)`,
-            { search: `%${search.toLowerCase()}%` },
-          );
-      }
-
-      const filteredUsers = await baseQuery.select('user.id').getRawMany();
-      const userIds = filteredUsers.map((u) => u.user_id);
-
-      if (!userIds.length) {
-        return {
-          success: true,
-          page,
-          limit,
-          total: 0,
-          data: [],
-        };
-      }
-
-      // ✅ Now Fetch Full Data WITHOUT specialization filter
-      const rawData = await this.userRepository
+      const query = this.userRepository
         .createQueryBuilder('user')
         .leftJoin('rolemaster', 'role', 'role.id = user.roleId')
-        .leftJoin('userspecializationmapping', 'usm', 'usm.userId = user.id')
+        .innerJoin(
+          'userspecializationmapping',
+          'usm',
+          'usm.userId = user.id AND usm.createdBy = :loginUserId',
+          { loginUserId },
+        )
         .leftJoin(
           'specializationmaster',
           'spec',
@@ -1368,8 +1353,21 @@ export class ClinicalPsychologistService {
         )
         .leftJoin('educatormaster', 'e', 'e.userId = user.id')
         .leftJoin('slotbookingmaster', 'sb', 'sb.userId = user.id')
-        .where('user.id IN (:...userIds)', { userIds })
-        .andWhere('spec.id != 1')
+        .where('user.roleId NOT IN (:...excludedRoles)', {
+          excludedRoles: [1, 2],
+        })
+        .andWhere('spec.id != 1');
+
+      // SEARCH (name + specialization)
+      if (search) {
+        query.andWhere(
+          `(LOWER(spec.name) LIKE :search
+      OR LOWER(e.name) LIKE :search)`,
+          { search: `%${search.toLowerCase()}%` },
+        );
+      }
+
+      const rawData = await query
         .select([
           'user.id AS userId',
           'e.name as name',
