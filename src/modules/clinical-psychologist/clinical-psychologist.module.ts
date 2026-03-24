@@ -29,7 +29,10 @@ import {
   CpsSocialDevelopment,
   CpsSocialEnvironmentalHistory,
 } from './entities/clinical-psychologist.entity';
-import { UserMaster } from '../users/entities/user.entity';
+import {
+  UserMaster,
+  UserSpecializationMapping,
+} from '../users/entities/user.entity';
 import { SpecializationMaster } from '../roles/entities/role.entity';
 import { CpsHomeEnvironment } from './entities/cpshome.entity';
 
@@ -63,6 +66,7 @@ import { CpsHomeEnvironment } from './entities/cpshome.entity';
       SlotBookingMaster,
       TransferMapping,
       CpsHomeEnvironment,
+      UserSpecializationMapping,
     ]),
   ],
   controllers: [ClinicalPsychologistController],
