@@ -203,7 +203,7 @@ export class ClinicalPsychologistService {
 
                     (SELECT COUNT(*)
                     FROM transfermapping tm
-                    WHERE tm.fromId = 190 AND tm.finalSubmit = 0 AND tm.fromSpecializationId != 7) AS dueAssessment`;
+                    WHERE tm.fromId = ? AND tm.finalSubmit = 0 AND tm.fromSpecializationId != 7) AS dueAssessment`;
       const result = await this.connection.query(sql, [userId, userId, userId]);
       return {
         assignedStudents: result[0]?.assignedStudents,
