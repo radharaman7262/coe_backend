@@ -130,9 +130,9 @@ export class MenuService {
 
       // Assign parent if applicable
       if (
-        createMenuDto.isParent == '1' &&
+        createMenuDto.isParent == '0' &&
         createMenuDto.parentId &&
-        createMenuDto.parentId != '0'
+        createMenuDto.parentId != '1'
       ) {
         menuInstance.parent = await this.menuMasterRepository.findOne({
           where: { id: createMenuDto.parentId },
@@ -178,9 +178,9 @@ export class MenuService {
       menu.priority = updateMenuDto.priority ?? menu.priority;
       // Assign parent if applicable
       if (
-        updateMenuDto.isParent == '1' &&
+        updateMenuDto.isParent == '0' &&
         updateMenuDto.parentId &&
-        updateMenuDto.parentId != '0'
+        updateMenuDto.parentId != '1'
       ) {
         menu.parent = await this.menuMasterRepository.findOne({
           where: { id: updateMenuDto.parentId },
