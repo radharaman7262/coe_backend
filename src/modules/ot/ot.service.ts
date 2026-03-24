@@ -520,7 +520,7 @@ export class OtService {
                 SELECT 1 
                 FROM slottimemaster stm2
                 WHERE stm2.id = sbm.slotId
-                AND stm2.startTime >= :time
+               -- AND stm2.startTime >= :time
             )
             )
         )`,
@@ -543,12 +543,16 @@ export class OtService {
         );
       }
 
-      if (status) {
-        if (status == 'Pending') {
-          query.andWhere('sbm.id IS NULL');
-        } else {
-          query.andWhere('sbm.id IS not NULL');
-        }
+      // if (status) {
+      //   if (status == 'Pending') {
+      //     query.andWhere('sbm.id IS NULL');
+      //   } else {
+      //     query.andWhere('sbm.id IS not NULL');
+      //   }
+      // }
+
+      if (status != null) {
+        query.andWhere('sbm.status = :status', { status });
       }
 
       const total = await query.getCount();
