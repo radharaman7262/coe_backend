@@ -15,7 +15,7 @@ export class CpsHomeEnvironment {
   id: number;
 
   @Column({ type: 'json', nullable: true })
-  behaviors: any;
+  data: any;
 
   @Column({ type: 'float', default: 0 })
   percentage: number;
