@@ -285,6 +285,7 @@ export class ClinicalPsychologistService {
         'student.name AS studentName',
         'student.gender AS gender',
         'student.dob AS dob',
+        'TIMESTAMPDIFF(YEAR, student.dob, CURDATE()) AS age',
         'student.gradeId AS gradeId',
         'student.fatherName AS fatherName',
         'slot.startTime AS startTime',
