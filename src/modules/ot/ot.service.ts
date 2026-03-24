@@ -618,7 +618,9 @@ export class OtService {
             '" and stm.startTime >="' +
             time +
             '"))',
-        );
+        )
+        .andWhere('sbm.status = :status', { status: 2 }) // ✅ added
+        .groupBy('sm.id'); // ✅ added
 
       if (sessionType > 0 && sessionType < 3) {
         query.andWhere(' sbm.sessionType =:sessionType', { sessionType });
