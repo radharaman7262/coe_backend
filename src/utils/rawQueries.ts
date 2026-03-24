@@ -135,6 +135,12 @@ WHERE
         )
         OR (sbm.userId = ? AND sbm.studentId = ?)
     )
-
+AND (
+    DATE_ADD(?, INTERVAL n.n DAY) >  DATE(CONVERT_TZ(NOW(), '+00:00', '+05:30'))
+    OR (
+        DATE_ADD(?, INTERVAL n.n DAY) =   DATE(CONVERT_TZ(NOW(), '+00:00', '+05:30'))
+        AND stm.startTime >  TIME(CONVERT_TZ(NOW(), '+00:00', '+05:30'))
+    )
+)
 ORDER BY date, stm.startTime;
 `;
