@@ -1195,14 +1195,36 @@ export class SpeechTherapistService {
     await queryRunner.connect();
 
     try {
+      // const result = await queryRunner.query(getAvailableSlotsQuery, [
+      //   startDate,
+      //   endDate,
+      //   studentId,
+      //   userId,
+      //   studentId,
+      //   userId,
+      //   3,
+      // ]);
       const result = await queryRunner.query(getAvailableSlotsQuery, [
-        startDate,
-        endDate,
-        studentId,
-        userId,
-        studentId,
-        userId,
-        3,
+        startDate, // 1 DATE_ADD
+        userId, // CASE
+        studentId, // CASE
+
+        startDate, // LEFT JOIN DATE
+        userId, // LEFT JOIN
+        studentId, // LEFT JOIN
+
+        startDate, // WHERE DATE
+        endDate, // WHERE end
+        3, // role filter
+
+        startDate, // NOT EXISTS 1
+        userId, // NOT EXISTS user
+
+        startDate, // NOT EXISTS 2
+        studentId, // NOT EXISTS student
+
+        userId, // OR condition
+        studentId, // OR condition
       ]);
       return this.formatSlotResponse(result);
     } finally {
