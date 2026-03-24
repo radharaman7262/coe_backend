@@ -14,8 +14,14 @@ export class CpsHomeEnvironment {
   @Column({ primary: true, type: 'bigint', generated: 'increment' })
   id: number;
 
-  @Column({ type: 'json', nullable: true })
-  data: any;
+  @Column({ type: 'varchar', nullable: true })
+  familyDynamics: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  childExpectation: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  data?: string;
 
   @Column({ type: 'float', default: 0 })
   percentage: number;

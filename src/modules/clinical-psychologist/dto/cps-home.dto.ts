@@ -8,7 +8,15 @@ export class UpsertHomeDto {
 
   @ApiProperty({ required: false })
   @IsOptional()
-  data?: any;
+  data?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  childExpectation?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  familyDynamics?: string;
 
   @ApiProperty({ required: false })
   @IsOptional()
