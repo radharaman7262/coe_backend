@@ -1411,7 +1411,7 @@ export class SpeechTherapistService {
           goal: dto.goal ?? '',
           subGoal: dto.subGoal ?? '',
           status: '2',
-          sessionType: 1,
+          sessionType: dto.sessionType ?? 1,
           createdBy: { id: loginUserId } as any,
           fromSpecializationId: loginUserSpecializationId,
           toSpecializationId: dto.toSpecializationId,
