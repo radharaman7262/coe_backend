@@ -292,17 +292,37 @@ export class ClinicalPsychologistService {
         .offset(skip);
       //fixes
       const studentList = await qb.getRawMany();
+      // const transferMapping = await this.transferMappingRepository
+      //   .createQueryBuilder('tm')
+      //   .innerJoin('educatormaster', 'em', 'em.userId = tm.toId')
+      //   .select([
+      //     'tm.id AS transferId',
+      //     'tm.fromId AS fromId',
+      //     'tm.toId AS toId',
+      //     'tm.studentId AS studentId',
+      //     'em.name AS educatorName',
+      //   ])
+      //   .where('tm.fromId = :userId', { userId })
+      //   .getRawMany();
       const transferMapping = await this.transferMappingRepository
         .createQueryBuilder('tm')
         .innerJoin('educatormaster', 'em', 'em.userId = tm.toId')
+        .innerJoin(
+          'userspecializationmapping',
+          'usm',
+          'usm.userId = em.userId ',
+        )
+        .innerJoin('specializationmaster', 'sm', 'sm.id = usm.specializationId')
         .select([
           'tm.id AS transferId',
           'tm.fromId AS fromId',
           'tm.toId AS toId',
           'tm.studentId AS studentId',
-          'em.name AS educatorName',
+          "CONCAT(em.name, ' (', GROUP_CONCAT(sm.name SEPARATOR ', '), ')') AS educatorName",
         ])
         .where('tm.fromId = :userId', { userId })
+        .andWhere('tm.fromSpecializationId != :specId', { specId: 7 })
+        .groupBy('tm.id, tm.fromId, tm.toId, tm.studentId, em.name')
         .getRawMany();
       const finalData = this.mergeStudentTransfers(
         studentList,
