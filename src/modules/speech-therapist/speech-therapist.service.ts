@@ -1383,6 +1383,13 @@ export class SpeechTherapistService {
         throw new BadRequestException('No slots provided');
       }
 
+      //   VALIDATION
+      if (dto.sessionType == 1 && allSlots.length > 1) {
+        throw new BadRequestException(
+          'Only one slot can be booked for Assessment',
+        );
+      }
+
       /* -------- UPSERT LOGIC -------- */
 
       const bookingsToSave: SlotBookingMaster[] = [];
@@ -1414,7 +1421,7 @@ export class SpeechTherapistService {
           goal: dto.goal ?? '',
           subGoal: dto.subGoal ?? '',
           status: '2',
-          sessionType: 1,
+          sessionType: dto.sessionType ?? 1,
           createdBy: { id: loginUserId } as any,
           fromSpecializationId: loginUserSpecializationId,
           toSpecializationId: dto.toSpecializationId,
