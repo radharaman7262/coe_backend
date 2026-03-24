@@ -4,9 +4,17 @@ import {
   RoleMaster,
   SpecializationMaster,
 } from 'src/modules/roles/entities/role.entity';
+import { EducatorMaster } from 'src/modules/special-educator/entities/educator.entity';
 import { LanguageMaster } from 'src/modules/students/entities/student.entity';
 import { UserTypeMaster } from 'src/modules/user-type/entities/user-type.entity';
-import { Entity, Column, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
+import {
+  Entity,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  OneToMany,
+  OneToOne,
+} from 'typeorm';
 
 @Entity({ name: 'usermaster' })
 export class UserMaster extends Base {
@@ -65,6 +73,9 @@ export class UserMaster extends Base {
 
   @Column({ type: 'tinyint', default: 0 })
   isAdmin: number;
+
+  @OneToOne(() => EducatorMaster, (ed) => ed.user)
+  EducatorMaster: EducatorMaster;
 }
 
 @Entity({ name: 'userlanguagemapping' })
