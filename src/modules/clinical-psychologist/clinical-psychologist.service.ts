@@ -280,6 +280,7 @@ export class ClinicalPsychologistService {
         'sb.studentId AS studentId',
         'student.name AS studentName',
         'student.gender AS gender',
+        'student.dob AS dob',
         'student.gradeId AS gradeId',
         'student.fatherName AS fatherName',
         'slot.startTime AS startTime',
