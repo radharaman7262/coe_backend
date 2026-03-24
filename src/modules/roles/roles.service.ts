@@ -42,7 +42,7 @@ export class RolesService {
           'r.createdAt AS createdAt',
           'r.status AS status',
         ])
-        .where('r.status = 1');
+        .where('r.status IN (0,1)');
 
       // ✅ condition
       if (+user?.role?.id == 2) {
