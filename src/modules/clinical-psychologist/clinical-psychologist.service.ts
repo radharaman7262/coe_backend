@@ -1268,7 +1268,10 @@ export class ClinicalPsychologistService {
     }
 
     if (userId) {
-      query.andWhere('slotBooking.createdBy = :userId', { userId });
+      query.andWhere(
+        'slotBooking.createdBy = :userId AND slotBooking.toSpecializationId != :toSpecializationId',
+        { userId, toSpecializationId: 1 },
+      );
     }
 
     const rawData = await query
