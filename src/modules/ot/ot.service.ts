@@ -450,28 +450,46 @@ export class OtService {
 
   async getOtStudents(userId: number, userSpecializationId: number) {
     try {
+      // const getStudents = await this.transferMappingRepository
+      //   .createQueryBuilder('tm')
+      //   .innerJoin(
+      //     UserSpecializationMapping,
+      //     'usm',
+      //     'usm.specializationId = tm.toSpecializationId AND usm.userId = tm.toId',
+      //   )
+      //   .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
+      //   .leftJoin(
+      //     OtChiefComplaintsObservations,
+      //     'ot',
+      //     'tm.toId = ot.updatedBy AND tm.studentId = ot.studentId',
+      //   )
+      //   .select(
+      //     `sm.id, sm.name, sm.gender, sm.gradeId, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age,
+      //     (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus`,
+      //   )
+      //   .where(
+      //     'usm.specializationId = ' +
+      //       userSpecializationId +
+      //       ' AND usm.userId = ' +
+      //       userId,
+      //   )
+      //   .getRawMany();
       const getStudents = await this.transferMappingRepository
         .createQueryBuilder('tm')
-        .innerJoin(
-          UserSpecializationMapping,
-          'usm',
-          'usm.specializationId = tm.toSpecializationId AND usm.userId = tm.toId',
-        )
-        .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
-        .leftJoin(
-          OtChiefComplaintsObservations,
-          'ot',
-          'tm.toId = ot.updatedBy AND tm.studentId = ot.studentId',
-        )
-        .select(
-          'sm.id, sm.name, sm.gender, sm.gradeId, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus',
-        )
-        .where(
-          'usm.specializationId = ' +
-            userSpecializationId +
-            ' AND usm.userId = ' +
-            userId,
-        )
+        .innerJoin('studentmaster', 'sm', 'sm.id = tm.studentId')
+        .select([
+          'sm.id AS id',
+          'sm.name AS name',
+          'sm.gender AS gender',
+          'sm.gradeId AS gradeId',
+          'TIMESTAMPDIFF(YEAR, sm.dob, CURDATE()) AS age',
+          `CASE 
+        WHEN tm.finalSubmit = 0 THEN 'Pending' 
+        ELSE 'Done' 
+     END AS processStatus`,
+        ])
+        .where('tm.toId = :toId', { toId: userId })
+        .orderBy('tm.createdAt', 'DESC')
         .getRawMany();
 
       return getStudents;
