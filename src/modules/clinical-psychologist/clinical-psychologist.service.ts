@@ -70,6 +70,7 @@ import { UpsertCpsGeneralObservationDto } from './dto/upsert-cps-general-observa
 import { UpsertCpsDiagnosisDto } from './dto/upsert-cps-diagnosis.dto';
 import { CpsHomeEnvironment } from './entities/cpshome.entity';
 import { UpsertHomeDto } from './dto/cps-home.dto';
+import { CenterMaster } from '../center/entities/center.entity';
 
 @Injectable()
 export class ClinicalPsychologistService {
@@ -971,16 +972,17 @@ export class ClinicalPsychologistService {
       // ================= TODAY NEW USER ADDED DATA =================
       const todayUserData = await this.userRepository
         .createQueryBuilder('um')
-        .innerJoin(EducatorMaster, 'em', 'um.id=em.userid')
+        .innerJoin(EducatorMaster, 'em', 'em.createdBy=um.createdBy')
+        .innerJoin(CenterMaster, 'cm', 'cm.userid = em.createdBy')
         .select([
           'um.id as userId',
           'em.name as name',
           'um.createdAt as dateTime',
-          "'Mother`s Grace' as center",
-          "'Delhi' as state",
+          'cm.name as center',
+          'cm.address as state',
         ])
-        .where('um.createdBy=:userId', { userId })
-        .andWhere('DATE(um.createdAt) = :today', { today })
+        .where('um.id=:userId', { userId })
+        .andWhere('DATE(em.createdAt) = :today', { today })
         .orderBy('um.id', 'DESC')
         .limit(1)
         .getRawOne();
@@ -988,16 +990,17 @@ export class ClinicalPsychologistService {
       // ================= YESTERDAY NEW USER ADDED DATA =================
       const yesterdayUserData = await this.userRepository
         .createQueryBuilder('um')
-        .innerJoin(EducatorMaster, 'em', 'um.id = em.userid')
+        .innerJoin(EducatorMaster, 'em', 'em.createdBy=um.createdBy')
+        .innerJoin(CenterMaster, 'cm', 'cm.userid = em.createdBy')
         .select([
           'um.id as userId',
           'em.name as name',
           'um.createdAt as dateTime',
-          "'Mother`s Grace' as center",
-          "'Delhi' as state",
+          'cm.name as center',
+          'cm.address as state',
         ])
-        .where('um.createdBy = :userId', { userId })
-        .andWhere('DATE(um.createdAt) = :yesterdayDate', { yesterdayDate })
+        .where('um.id=:userId', { userId })
+        .andWhere('DATE(em.createdAt) = :yesterday', { yesterday })
         .orderBy('um.id', 'DESC')
         .limit(1)
         .getRawOne();
@@ -1016,7 +1019,7 @@ export class ClinicalPsychologistService {
           'tm.createdAt as dateTime',
         ])
         .where('DATE(tm.createdAt) = :today', { today })
-        .andWhere('(um.id = :userId OR um.createdBy = :userId)', { userId })
+        .andWhere('(tm.toId = :userId OR tm.fromId = :userId)', { userId })
         .orderBy('tm.id', 'DESC')
         .limit(1)
         .getRawOne();
@@ -1036,7 +1039,7 @@ export class ClinicalPsychologistService {
             'tm.createdAt as dateTime',
           ])
           .where('DATE(tm.createdAt) = :yesterdayDate', { yesterdayDate })
-          .andWhere('(um.id = :userId OR um.createdBy = :userId)', { userId })
+          .andWhere('(tm.toId = :userId OR tm.fromId = :userId)', { userId })
           .orderBy('tm.id', 'DESC')
           .limit(1)
           .getRawOne();
