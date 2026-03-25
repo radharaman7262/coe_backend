@@ -329,20 +329,21 @@ export class AdminService {
         const dateStr = currentDate.format('YYYY-MM-DD');
         const bookedSlotIds = bookedMap[dateStr] || [];
 
-        const now = new Date();
+        const now = new Date(
+          new Date().toLocaleString('en-US', {
+            timeZone: 'Asia/Kolkata',
+          }),
+        );
+        const todayStr = now.toLocaleDateString('en-CA');
 
         const availableSlots = allSlots.filter((slot) => {
           //  remove booked slots
           if (bookedSlotIds.includes(slot.id)) return false;
 
-          // if today → filter past slots
-          const todayStr = now.toISOString().split('T')[0];
-
           if (dateStr === todayStr) {
-            // create slot datetime
-            const slotDateTime = new Date(`${dateStr}T${slot.startTime}`);
+            const slotDateTime = new Date(`${dateStr} ${slot.startTime}`);
 
-            return slotDateTime > now; // only future slots
+            return slotDateTime > now;
           }
 
           // future dates → allow all

@@ -85,6 +85,7 @@ import { UpsertOtClassroomBehaviourDto } from './dto/upsert-ot-classroom-behavio
 import { MarkAttendanceDto } from './dto/mark-attendance.dto';
 import { OtPlaySkills } from './entities/ot-play-skills.entity';
 import { UpsertOtPlaySkillsDto } from './dto/upsert-ot-play-skills.dto';
+import { EducatorMaster } from '../special-educator/entities/educator.entity';
 
 @Injectable()
 export class OtService {
@@ -511,9 +512,9 @@ export class OtService {
           'tm.toId = ot.updatedBy AND tm.studentId = ot.studentId',
         )
         .leftJoin(
-          UserMaster,
-          'um',
-          'tm.fromId = um.id AND tm.fromSpecializationId = 1',
+          EducatorMaster,
+          'em',
+          'tm.fromId = em.userId AND tm.fromSpecializationId = 1',
         )
         .leftJoin(
           SlotBookingMaster,
@@ -534,7 +535,7 @@ export class OtService {
         .leftJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
         .select(
           `sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob,
-           TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, concat(um.firstName," ",um.lastName) AS psychologist , 
+           TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age,em.name AS psychologist , 
            (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus, ifnull(sbm.bookingDate,"-") bookingDate,
               (CASE 
                WHEN sbm.status is null THEN 'Pending'
@@ -684,6 +685,11 @@ export class OtService {
           'usm.specializationId = tm.toSpecializationId AND usm.userId = tm.toId',
         )
         .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
+        .innerJoin(
+          SlotBookingMaster,
+          'sbm1',
+          'sbm1.userId = usm.userId AND sbm1.studentId = sm.id AND sbm1.toSpecializationId = tm.toSpecializationId AND sbm1.sessionType = 1 and sbm1.status = 1',
+        )
         .leftJoin(
           Goals,
           'g',
