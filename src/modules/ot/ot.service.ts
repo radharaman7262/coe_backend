@@ -554,7 +554,7 @@ export class OtService {
         .select(
           `sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob,
            TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age,em.name AS psychologist , 
-           (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus, ifnull(sbm.bookingDate,"-") bookingDate,
+           (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus, ifnull(sbm.bookingDate,null) bookingDate,
               (CASE 
                WHEN sbm.status is null THEN 'Pending'
               WHEN sbm.status = 0 THEN 'Pending'
