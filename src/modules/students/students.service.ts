@@ -121,11 +121,20 @@ export class StudentsService {
       let query = this.slotBookingMasterRepository
         .createQueryBuilder('sbm')
         .innerJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
+        .innerJoin(EducatorMaster, 'em', 'em.userId = sbm.userId')
         .leftJoin(SlotGoalMapping, 'sgm', 'sbm.id = sgm.slotBookingId')
         .leftJoin(SubGoals, 'sg', 'sgm.subGoalId = sg.id')
         .leftJoin(Goals, 'g', 'sg.goalId = g.id')
         .select(
-          'sbm.userId, DATE_FORMAT(sbm.bookingDate, "%M %d, %Y") bookingDate, sbm.attendance, sbm.toSpecializationId, stm.startTime, ifnull(g.title,"-") goal, IFNULL(GROUP_CONCAT(sg.title SEPARATOR ","), "-") subGoal',
+          `sbm.userId, DATE_FORMAT(sbm.bookingDate, "%M %d, %Y") bookingDate, sbm.attendance,
+           sbm.toSpecializationId, stm.startTime,stm.endTime, ifnull(g.title,"-") goal, 
+           IFNULL(GROUP_CONCAT(sg.title SEPARATOR ","), "-") subGoal,
+           (CASE
+               WHEN sbm.status is null THEN 'Pending'
+              WHEN sbm.status = 0 THEN 'Pending'
+              WHEN sbm.status = 1 THEN 'Done'
+              WHEN sbm.status = 2 THEN 'Scheduled'
+              END) AS sessionStatus,em.name AS conductedBy`,
         )
         .where('sbm.studentId = ' + id + ' AND sbm.sessionType = 2');
 
