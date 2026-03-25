@@ -1412,6 +1412,45 @@ export class AdminService {
         where: { id },
       });
 
+      const existingEmail = await this.userRepository.findOne({
+        where: {
+          email: updateStaffDto.email,
+          id: Not(id),
+        },
+      });
+
+      if (existingEmail) {
+        throw new Error('Email already exists for another user');
+      }
+
+      const newSpecializationId = updateStaffDto.specializations?.[0];
+
+      // 1. Count assigned students
+      const studentMappedCount = await this.slotBookingRepo.count({
+        where: { user: { id: id as any } },
+      });
+
+      if (studentMappedCount > 0) {
+        // 2. Get existing specialization
+        const existingMapping = await this.userSpecializationRepo
+          .createQueryBuilder('usm')
+          .select('usm.specializationId', 'specializationId')
+          .where('usm.userId = :userId', { userId: id })
+          .getRawOne();
+
+        const existingSpecializationId = existingMapping?.specializationId;
+
+        // 3. Compare
+        if (
+          existingSpecializationId &&
+          Number(existingSpecializationId) !== Number(newSpecializationId)
+        ) {
+          throw new Error(
+            'You cannot update specialization. Students are already mapped with current specialization.',
+          );
+        }
+      }
+
       const userUpdateData: any = {};
 
       if (updateStaffDto.email) userUpdateData.email = updateStaffDto.email;
