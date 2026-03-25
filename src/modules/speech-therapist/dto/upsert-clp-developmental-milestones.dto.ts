@@ -8,31 +8,20 @@ export class UpsertClpDevelopmentalMilestonesDto {
 
   @ApiProperty({ required: false })
   @IsOptional()
-  typeOfCleft?: any;
+  motorMilestone?: string;
 
   @ApiProperty({ required: false })
   @IsOptional()
-  dateOfDiagnosis?: any;
+  speechLanguageMilestone?: string;
 
   @ApiProperty({ required: false })
   @IsOptional()
-  surgicalInterventions?: any;
+  socialDevelopment?: string;
 
   @ApiProperty({ required: false })
   @IsOptional()
-  hearingStatus?: any;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  entReportsAudiology?: any;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  feedingHistoryInfancy?: any;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  comorbidities?: any;
+  cognitiveConcerns?: string;
+  // va
 
   @ApiProperty({ required: false })
   @IsOptional()

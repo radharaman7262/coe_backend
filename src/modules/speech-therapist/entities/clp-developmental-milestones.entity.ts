@@ -14,26 +14,17 @@ export class ClpDevelopmentalMilestones {
   @Column({ primary: true, type: 'bigint', generated: 'increment' })
   id: number;
 
-  @Column({ type: 'json', nullable: true })
-  typeOfCleft: any;
+  @Column({ type: 'varchar', nullable: true })
+  motorMilestone: string;
 
-  @Column({ type: 'json', nullable: true })
-  dateOfDiagnosis: any;
+  @Column({ type: 'varchar', nullable: true })
+  speechLanguageMilestone: string;
 
-  @Column({ type: 'json', nullable: true })
-  surgicalInterventions: any;
+  @Column({ type: 'varchar', nullable: true })
+  socialDevelopment: string;
 
-  @Column({ type: 'json', nullable: true })
-  hearingStatus: any;
-
-  @Column({ type: 'json', nullable: true })
-  entReportsAudiology: any;
-
-  @Column({ type: 'json', nullable: true })
-  feedingHistoryInfancy: any;
-
-  @Column({ type: 'json', nullable: true })
-  comorbidities: any;
+  @Column({ type: 'varchar', nullable: true })
+  cognitiveConcerns: string;
 
   @Column({ type: 'float', default: 0 })
   percentage: number;
