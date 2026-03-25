@@ -269,7 +269,8 @@ export class ClinicalPsychologistService {
         .innerJoin('slottimemaster', 'slot', 'slot.id = sb.slotId')
         .where('sb.userId = :userId', { userId })
         .andWhere('sb.sessionType = :sessionType', { sessionType: 1 });
-      if (status) {
+
+      if (status !== undefined) {
         qb.andWhere('sb.status = :status', { status });
       }
 
