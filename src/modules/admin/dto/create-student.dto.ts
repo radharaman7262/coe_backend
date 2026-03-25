@@ -1,3 +1,4 @@
+import { Type } from 'class-transformer';
 import {
   IsNotEmpty,
   IsOptional,
@@ -7,7 +8,9 @@ import {
   IsArray,
   Matches,
   IsIn,
+  IsEnum,
 } from 'class-validator';
+import { SchoolType } from 'src/utils/enums';
 
 export class CreateStudentDto {
   @IsNotEmpty()
@@ -86,6 +89,7 @@ export class CreateStudentDto {
   motherPhone?: string;
 
   @IsOptional()
-  @IsIn(['1', '2', '3', '4', '5'])
-  schoolType?: string;
+  @IsEnum(SchoolType)
+  @Type(() => Number)
+  schoolType?: number;
 }

@@ -114,7 +114,7 @@ export class Student extends Base {
     comment:
       '1=>Noschool,2=>HomeScool,3=>PlaySchool,4=>GovtSchool,5=>PVTSchool',
   })
-  schoolType: string | null;
+  schoolType: number | null;
 
   @OneToOne(() => CpChildInformation, (cp) => cp.student)
   cpChildInformation: CpChildInformation;

@@ -127,6 +127,7 @@ export class AdminService {
 
       student.udiseCode = createStudentDto.udiseCode ?? null;
       student.schoolName = createStudentDto.schoolName ?? null;
+      student.schoolType = createStudentDto.schoolType ?? null;
       student.difficulties = createStudentDto.difficulties;
       student.familyType = createStudentDto.familyType ?? null;
       student.siblings = createStudentDto.siblings ?? null;
