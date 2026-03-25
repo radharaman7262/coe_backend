@@ -223,7 +223,8 @@ ORDER BY cm.id DESC;
         .innerJoin(
           CenterMaster,
           'cm',
-          'cm.userId=um.id OR cm.userId=um.createdBy',
+          // 'cm.userId=um.id OR cm.userId=um.createdBy',
+          'cm.userId=um.id',
         )
         .select([
           'um.id as id',
@@ -244,7 +245,8 @@ ORDER BY cm.id DESC;
         .innerJoin(
           CenterMaster,
           'cm',
-          'cm.userId=um.id OR cm.userId=um.createdBy',
+          // 'cm.userId=um.id OR cm.userId=um.createdBy',
+          'cm.userId=um.id',
         )
         .select([
           'um.id as id',
@@ -267,7 +269,8 @@ ORDER BY cm.id DESC;
         .innerJoin(
           CenterMaster,
           'cm',
-          'cm.userId=um.id OR cm.userId=um.createdBy',
+          // 'cm.userId=um.id OR cm.userId=um.createdBy',
+          'cm.userId=um.id',
         )
         .select([
           'tm.studentId as studentId',
@@ -293,7 +296,8 @@ ORDER BY cm.id DESC;
           .innerJoin(
             CenterMaster,
             'cm',
-            'cm.userId=um.id OR cm.userId=um.createdBy',
+            // 'cm.userId=um.id OR cm.userId=um.createdBy',
+            'cm.userId=um.id',
           )
           .select([
             'tm.studentId as studentId',
