@@ -120,6 +120,7 @@ import { UpsertSsdDiagnosticImpressionDto } from './dto/upsert-ssd-diagnostic-im
 import { AssignMultiSlotDto } from './dto/assign-session.dto';
 import { UserMaster } from '../users/entities/user.entity';
 import { Student } from '../students/entities/student.entity';
+import { first } from 'rxjs';
 
 @Injectable()
 export class SpeechTherapistService {
@@ -1348,6 +1349,7 @@ export class SpeechTherapistService {
         where: {
           student: { id: dto.studentId } as any,
           user: { id: dto.userId } as any,
+          // sessionType: dto.sessionType,
         },
         order: { id: 'ASC' },
       });
@@ -1360,11 +1362,11 @@ export class SpeechTherapistService {
 
       /* -------- DELETE OLD EXTRA ENTRIES -------- */
 
-      if (existingEntries.length > 1) {
-        const idsToDelete = existingEntries.slice(1).map((e) => e.id);
+      // if (existingEntries.length > 1) {
+      //   const idsToDelete = existingEntries.slice(1).map((e) => e.id);
 
-        await queryRunner.manager.delete(SlotBookingMaster, idsToDelete);
-      }
+      //   await queryRunner.manager.delete(SlotBookingMaster, idsToDelete);
+      // }
 
       /* -------- FLATTEN ALL REQUEST SLOTS -------- */
 
@@ -1384,56 +1386,101 @@ export class SpeechTherapistService {
       }
 
       //   VALIDATION
-      if (dto.sessionType == 1 && allSlots.length > 1) {
+      if (allSlots.length > 1) {
         throw new BadRequestException(
           'Only one slot can be booked for Assessment',
         );
       }
 
       /* -------- UPSERT LOGIC -------- */
-
       const bookingsToSave: SlotBookingMaster[] = [];
 
-      // FIRST SLOT → UPDATE BASE ENTRY
-      const first = allSlots[0];
+      // If Seesion Book For Assessment
+      if (dto.sessionType == 1) {
+        // FIRST SLOT → UPDATE BASE ENTRY
+        const first = allSlots[0];
 
-      baseEntry.slot = { id: first.slotId } as any;
-      baseEntry.bookingDate = first.bookingDate;
-      baseEntry.notes = dto.notes ?? '';
-      baseEntry.goal = dto.goal ?? '';
-      baseEntry.subGoal = dto.subGoal ?? '';
-      baseEntry.status = '2';
-      baseEntry.sessionType = dto.sessionType ?? 1;
-      baseEntry.updatedBy = { id: loginUserId } as any;
+        baseEntry.slot = { id: first.slotId } as any;
+        baseEntry.bookingDate = first.bookingDate;
+        baseEntry.notes = dto.notes ?? '';
+        baseEntry.goal = dto.goal ?? '';
+        baseEntry.subGoal = dto.subGoal ?? '';
+        baseEntry.status = '2';
+        baseEntry.sessionType = dto.sessionType;
+        baseEntry.updatedBy = { id: loginUserId } as any;
 
-      bookingsToSave.push(baseEntry);
+        bookingsToSave.push(baseEntry);
 
-      // REMAINING → CREATE NEW
-      for (let i = 1; i < allSlots.length; i++) {
-        const s = allSlots[i];
+        // REMAINING → CREATE NEW
+        for (let i = 1; i < allSlots.length; i++) {
+          const s = allSlots[i];
+
+          const newEntry = this.slotBookingRepo.create({
+            slot: { id: s.slotId } as any,
+            user: { id: dto.userId } as any,
+            student: { id: dto.studentId } as any,
+            bookingDate: s.bookingDate,
+            notes: dto.notes ?? '',
+            goal: dto.goal ?? '',
+            subGoal: dto.subGoal ?? '',
+            status: '2',
+            sessionType: dto.sessionType ?? 1,
+            createdBy: { id: loginUserId } as any,
+            fromSpecializationId: loginUserSpecializationId,
+            toSpecializationId: dto.toSpecializationId,
+          });
+
+          bookingsToSave.push(newEntry);
+        }
+
+        /* -------- SAVE -------- */
+
+        await queryRunner.manager.save(SlotBookingMaster, bookingsToSave);
+      }
+
+      if (dto.sessionType == 2) {
+        const first = allSlots[0];
 
         const newEntry = this.slotBookingRepo.create({
-          slot: { id: s.slotId } as any,
+          slot: { id: first.slotId } as any,
           user: { id: dto.userId } as any,
           student: { id: dto.studentId } as any,
-          bookingDate: s.bookingDate,
+          bookingDate: first.bookingDate,
           notes: dto.notes ?? '',
           goal: dto.goal ?? '',
           subGoal: dto.subGoal ?? '',
           status: '2',
-          sessionType: dto.sessionType ?? 1,
+          sessionType: dto.sessionType,
           createdBy: { id: loginUserId } as any,
           fromSpecializationId: loginUserSpecializationId,
           toSpecializationId: dto.toSpecializationId,
         });
 
         bookingsToSave.push(newEntry);
+        // REMAINING → CREATE NEW
+        for (let i = 1; i < allSlots.length; i++) {
+          const s = allSlots[i];
+
+          const newEntry = this.slotBookingRepo.create({
+            slot: { id: s.slotId } as any,
+            user: { id: dto.userId } as any,
+            student: { id: dto.studentId } as any,
+            bookingDate: s.bookingDate,
+            notes: dto.notes ?? '',
+            goal: dto.goal ?? '',
+            subGoal: dto.subGoal ?? '',
+            status: '2',
+            sessionType: dto.sessionType ?? 1,
+            createdBy: { id: loginUserId } as any,
+            fromSpecializationId: loginUserSpecializationId,
+            toSpecializationId: dto.toSpecializationId,
+          });
+
+          bookingsToSave.push(newEntry);
+        }
+
+        await queryRunner.manager.save(SlotBookingMaster, bookingsToSave);
       }
-
-      /* -------- SAVE -------- */
-
-      await queryRunner.manager.save(SlotBookingMaster, bookingsToSave);
-
       await queryRunner.commitTransaction();
 
       return {
