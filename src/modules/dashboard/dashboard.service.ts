@@ -188,7 +188,8 @@ export class DashboardService {
         .innerJoin(
           CenterMaster,
           'cm',
-          'cm.userId=um.id OR cm.userId=um.createdBy',
+          // 'cm.userId=um.id OR cm.userId=um.createdBy',
+          'cm.userId=um.id',
         )
         .select([
           'um.id as id',
@@ -209,7 +210,8 @@ export class DashboardService {
         .innerJoin(
           CenterMaster,
           'cm',
-          'cm.userId=um.id OR cm.userId=um.createdBy',
+          // 'cm.userId=um.id OR cm.userId=um.createdBy',
+          'cm.userId=um.id',
         )
         .select([
           'um.id as id',
@@ -232,7 +234,8 @@ export class DashboardService {
         .innerJoin(
           CenterMaster,
           'cm',
-          'cm.userId=um.id OR cm.userId=um.createdBy',
+          // 'cm.userId=um.id OR cm.userId=um.createdBy',
+          'cm.userId=um.id',
         )
         .select([
           'tm.studentId as studentId',
@@ -258,7 +261,8 @@ export class DashboardService {
           .innerJoin(
             CenterMaster,
             'cm',
-            'cm.userId=um.id OR cm.userId=um.createdBy',
+            // 'cm.userId=um.id OR cm.userId=um.createdBy',
+            'cm.userId=um.id',
           )
           .select([
             'tm.studentId as studentId',
