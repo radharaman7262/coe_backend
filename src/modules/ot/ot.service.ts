@@ -685,6 +685,11 @@ export class OtService {
           'usm.specializationId = tm.toSpecializationId AND usm.userId = tm.toId',
         )
         .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
+        .innerJoin(
+          SlotBookingMaster,
+          'sbm1',
+          'sbm1.userId = usm.userId AND sbm1.studentId = sm.id AND sbm1.toSpecializationId = tm.toSpecializationId AND sbm1.sessionType = 1 and sbm1.status = 1',
+        )
         .leftJoin(
           Goals,
           'g',
