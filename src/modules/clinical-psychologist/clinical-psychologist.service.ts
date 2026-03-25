@@ -409,7 +409,7 @@ export class ClinicalPsychologistService {
     return tree;
   }
 
-  async calculateFormPercentages(tree, studentId, createdBy) {
+  async calculateFormPercentagesB(tree, studentId, createdBy) {
     const percentageMap: Record<string, number> = {};
     const tables = new Set<string>();
 
@@ -482,6 +482,86 @@ export class ClinicalPsychologistService {
     return {
       overallPercentage,
       // totalForms,
+      tree,
+    };
+  }
+
+  async calculateFormPercentages(tree, studentId, createdBy) {
+    const percentageMap: Record<string, number> = {};
+    const tables = new Set<string>();
+
+    // 🔹 Collect all table names
+    function collectTables(node) {
+      if (node.tableName) tables.add(node.tableName);
+      node.children?.forEach(collectTables);
+    }
+
+    tree.forEach(collectTables);
+    const tableList = [...tables];
+
+    // 🔹 SINGLE UNION QUERY (WITH ROUND FIX)
+    if (tableList.length) {
+      const unionQuery = tableList
+        .map(
+          (table) => `
+        SELECT '${table}' AS tableName,
+               ROUND(COALESCE(AVG(percentage),0), 2) AS percentage
+        FROM \`${table}\`
+        WHERE studentId=? AND createdBy=?
+      `,
+        )
+        .join(' UNION ALL ');
+
+      const params = tableList.flatMap(() => [studentId, createdBy]);
+      const results = await this.connection.query(unionQuery, params);
+
+      results.forEach((row: any) => {
+        percentageMap[row.tableName] = Number(
+          (Number(row.percentage) || 0).toFixed(2),
+        );
+      });
+    }
+
+    // 🔹 TREE CALCULATION (CHILD BASED ONLY)
+    function calculate(node) {
+      // ✅ Leaf node
+      if (node.tableName) {
+        node.percentage = Number(
+          (percentageMap[node.tableName] ?? 0).toFixed(2),
+        );
+        return node.percentage;
+      }
+
+      // ✅ Parent node → average of DIRECT children ONLY
+      let sum = 0;
+      let count = 0;
+
+      node.children?.forEach((child) => {
+        const childPercentage = calculate(child);
+        sum += childPercentage;
+        count++;
+      });
+
+      node.percentage = count ? Number((sum / count).toFixed(2)) : 0;
+
+      return node.percentage;
+    }
+
+    tree.forEach(calculate);
+
+    // 🔹 OVERALL (ONLY ROOT LEVEL NODES)
+    let total = 0;
+    let count = 0;
+
+    tree.forEach((node) => {
+      total += node.percentage;
+      count++;
+    });
+
+    const overallPercentage = count ? Number((total / count).toFixed(2)) : 0;
+
+    return {
+      overallPercentage,
       tree,
     };
   }
