@@ -53,7 +53,7 @@ export class StudentsService {
       const student = await this.studentRepository
         .createQueryBuilder('s')
         .select(
-          's.id as id, s.name as name, s.grade, s.gender, s.fatherName, s.dob, s.fatherPhone',
+          's.id as id, s.name as name, s.grade, s.gender, s.fatherName, s.dob,TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, s.fatherPhone',
         )
         .where('s.id = ' + id)
         .getRawOne();
