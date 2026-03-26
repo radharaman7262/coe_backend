@@ -8,23 +8,7 @@ export class UpsertVoiceAcousticAnalysisDto {
 
   @ApiProperty({ required: false })
   @IsOptional()
-  partWordRepetitions?: any;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  jitter?: any;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  shimmer?: any;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  intensity?: any;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  maximumPhonationTime?: any;
+  data?: any;
 
   @ApiProperty({ required: false })
   @IsOptional()

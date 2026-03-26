@@ -15,19 +15,7 @@ export class VoiceAcousticAnalysis {
   id: number;
 
   @Column({ type: 'json', nullable: true })
-  partWordRepetitions: any;
-
-  @Column({ type: 'json', nullable: true })
-  jitter: any;
-
-  @Column({ type: 'json', nullable: true })
-  shimmer: any;
-
-  @Column({ type: 'json', nullable: true })
-  intensity: any;
-
-  @Column({ type: 'json', nullable: true })
-  maximumPhonationTime: any;
+  data: any;
 
   @Column({ type: 'float', default: 0 })
   percentage: number;
