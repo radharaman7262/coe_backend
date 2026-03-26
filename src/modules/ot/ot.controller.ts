@@ -46,6 +46,7 @@ import { UpsertOtAssistiveDevicesDto } from './dto/upsert-ot-assistive-devices.d
 import { UpsertOtClassroomBehaviourDto } from './dto/upsert-ot-classroom-behaviour.dto';
 import { MarkAttendanceDto } from './dto/mark-attendance.dto';
 import { UpsertOtPlaySkillsDto } from './dto/upsert-ot-play-skills.dto';
+import { FormFinalSubmitDto } from './dto/form-final-submit.dto';
 
 @Controller('ot')
 export class OtController {
@@ -557,5 +558,17 @@ export class OtController {
   @Post('play-skills')
   async upsertplayskills(@Body() dto: UpsertOtPlaySkillsDto, @Req() req: any) {
     return this.otService.upsertplayskills(dto, req.user.userId);
+  }
+
+  // Final Submit For OT/Special Educator/Speech Therapist
+  @UseGuards(JwtAuthGuard)
+  @Post('final-submit')
+  @ApiOperation({
+    summary: 'Final Submit For OT/Special Educator/Speech Therapist',
+  })
+  @ApiBody({ type: FormFinalSubmitDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async finalSubmit(@Body() dto: FormFinalSubmitDto, @Req() req: any) {
+    return this.otService.finalSubmit(dto, req.user.userId);
   }
 }

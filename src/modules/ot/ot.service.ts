@@ -86,6 +86,7 @@ import { MarkAttendanceDto } from './dto/mark-attendance.dto';
 import { OtPlaySkills } from './entities/ot-play-skills.entity';
 import { UpsertOtPlaySkillsDto } from './dto/upsert-ot-play-skills.dto';
 import { EducatorMaster } from '../special-educator/entities/educator.entity';
+import { FormFinalSubmitDto } from './dto/form-final-submit.dto';
 import { SessionType } from 'src/utils/enums';
 
 @Injectable()
@@ -1074,5 +1075,50 @@ export class OtService {
 
   async upsertplayskills(dto: UpsertOtPlaySkillsDto, loginUserId: number) {
     return this.baseUpsert(this.repo, dto, loginUserId);
+  }
+
+  async finalSubmit(dto: FormFinalSubmitDto, loginUserId: number) {
+    const queryRunner = this.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      // 2️⃣ Slot Booking update
+      await queryRunner.manager.update(
+        SlotBookingMaster,
+        {
+          student: { id: dto.studentId },
+          user: { id: loginUserId },
+          sessionType: 1,
+        },
+        {
+          status: '1',
+        },
+      );
+
+      // 3️⃣ Transfer Mapping update
+      await queryRunner.manager.update(
+        TransferMapping,
+        {
+          student: { id: dto.studentId },
+          toUser: { id: loginUserId },
+          finalSubmit: '0',
+        },
+        {
+          status: '1',
+          finalSubmit: '1',
+        },
+      );
+
+      await queryRunner.commitTransaction();
+
+      return 'Successfully Submitted';
+    } catch (error: any) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(error.message);
+    } finally {
+      await queryRunner.release();
+    }
   }
 }
