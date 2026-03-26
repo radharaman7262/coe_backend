@@ -105,8 +105,8 @@ export class ClinicalPsychologistController {
     return this.clinicalPsychologistService.formList(
       userId,
       studentId,
-      // 1,
-      req.user?.specializationId,
+      1,
+      //req.user?.specializationId,
     );
   }
 
@@ -306,7 +306,7 @@ export class ClinicalPsychologistController {
       loginUserSpecializationId,
     );
   }
-  @UseGuards(JwtAuthGuard)
+
   @Post('social-environmental-history')
   @ApiOperation({ summary: 'Upsert Social & Environmental History' })
   @ApiBody({ type: UpsertCpsSocialEnvironmentalHistoryDto })
@@ -347,8 +347,6 @@ export class ClinicalPsychologistController {
       userId,
     );
   }
-
-  @UseGuards(JwtAuthGuard)
   @Post('scholastic-history')
   @ApiOperation({ summary: 'Upsert Scholastic History' })
   @ApiBody({ type: UpsertCpsScholasticHistoryDto })
@@ -418,7 +416,7 @@ export class ClinicalPsychologistController {
     @Query('search') search?: string,
     @Query('role') role?: string,
   ) {
-    const userId = (req as any).user?.userId;
+    const userId = (req as any).user?.id;
 
     return this.clinicalPsychologistService.getSpecialistList(
       userId,
