@@ -1113,7 +1113,7 @@ export class OtService {
 
       await queryRunner.commitTransaction();
 
-      return 'Successfully Update';
+      return 'Successfully Submitted';
     } catch (error: any) {
       await queryRunner.rollbackTransaction();
       throw new InternalServerErrorException(error.message);
