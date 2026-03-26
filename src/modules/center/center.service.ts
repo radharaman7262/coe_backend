@@ -95,6 +95,8 @@ export class CenterService {
     try {
       const query = this.centerMasterRepository
         .createQueryBuilder('cm')
+        .where('cm.status = :status', { status: 1 })
+        .andWhere('cm.userId IS NULL')
         .select(['cm.id AS centerId', 'cm.name AS name']);
 
       // Search by center name
@@ -381,7 +383,7 @@ export class CenterService {
             specialization: {
               id: createCenterAdminDto.specializationId,
             } as any,
-            createdBy: uid,
+            createdBy: { id: savedUser.id },
           },
         );
         const educator = queryRunner.manager.create(EducatorMaster, {

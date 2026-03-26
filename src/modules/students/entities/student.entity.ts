@@ -1,6 +1,7 @@
 import { Base } from 'src/modules/base';
+import { CpChildInformation } from 'src/modules/clinical-psychologist/entities/cpChildInformation.entity';
 import { UserMaster } from 'src/modules/users/entities/user.entity';
-import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, ManyToOne, JoinColumn, OneToOne } from 'typeorm';
 
 @Entity({ name: 'grademaster' })
 export class GradeMaster extends Base {
@@ -113,7 +114,10 @@ export class Student extends Base {
     comment:
       '1=>Noschool,2=>HomeScool,3=>PlaySchool,4=>GovtSchool,5=>PVTSchool',
   })
-  schoolType: string | null;
+  schoolType: number | null;
+
+  @OneToOne(() => CpChildInformation, (cp) => cp.student)
+  cpChildInformation: CpChildInformation;
 }
 
 @Entity({ name: 'studentdocumentmapping' })

@@ -26,3 +26,16 @@ export enum CommunicationType {
   EMAIL = '1',
   WHATSAPP = '2',
 }
+
+export enum SessionType {
+  Assessment = 1,
+  Goal = 2,
+}
+
+export enum SchoolType {
+  Noschool = 1,
+  HomeSchool = 2,
+  PlaySchool = 3,
+  GovtSchool = 4,
+  PVTSchool = 5,
+}

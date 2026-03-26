@@ -14,7 +14,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between, DataSource } from 'typeorm';
+import { Repository, Between, DataSource, Not } from 'typeorm';
 import axios from 'axios';
 
 import {
@@ -110,12 +110,12 @@ export class AdminService {
         where: { name: createStudentDto.name },
       });
 
-      if (existingStudent) {
-        throw new HttpException(
-          `${createStudentDto.name} already exists !`,
-          HttpStatus.BAD_REQUEST,
-        );
-      }
+      // if (existingStudent) {
+      //   throw new HttpException(
+      //     `${createStudentDto.name} already exists !`,
+      //     HttpStatus.BAD_REQUEST,
+      //   );
+      // }
 
       const student = this.studentRepository.create();
 
@@ -127,6 +127,7 @@ export class AdminService {
 
       student.udiseCode = createStudentDto.udiseCode ?? null;
       student.schoolName = createStudentDto.schoolName ?? null;
+      student.schoolType = createStudentDto.schoolType ?? null;
       student.difficulties = createStudentDto.difficulties;
       student.familyType = createStudentDto.familyType ?? null;
       student.siblings = createStudentDto.siblings ?? null;
@@ -211,7 +212,7 @@ export class AdminService {
           'u.email AS email',
           'u.phone AS phone',
           "GROUP_CONCAT(DISTINCT CONCAT(s.id, ':', s.name)) AS specializations",
-          'COUNT(DISTINCT sb.studentId) AS assignedStudentsCount',
+          `COUNT(DISTINCT CASE WHEN sb.status != 1 THEN sb.studentId END) AS assignedStudentsCount`,
         ])
         .groupBy('u.id')
         .getRawMany();
@@ -276,6 +277,7 @@ export class AdminService {
       const bookings = await this.slotBookingRepo.find({
         where: {
           user: { id: psychologistId },
+          status: Not('1'),
         },
         relations: ['slot'],
       });
@@ -296,6 +298,31 @@ export class AdminService {
       let currentDate = dayjs(startDate);
       const end = dayjs(endDate);
 
+      // while (
+      //   currentDate.isBefore(end, 'day') ||
+      //   currentDate.isSame(end, 'day')
+      // ) {
+      //   const dateStr = currentDate.format('YYYY-MM-DD');
+      //   const bookedSlotIds = bookedMap[dateStr] || [];
+
+      //   const availableSlots = allSlots.filter(
+      //     (slot) => !bookedSlotIds.includes(slot.id),
+      //   );
+
+      //   response.push({
+      //     date: dateStr,
+      //     totalSlots: allSlots.length,
+      //     bookedSlots: bookedSlotIds.length,
+      //     availableSlotsCount: availableSlots.length,
+      //     slots: availableSlots.map((slot) => ({
+      //       slotId: slot.id,
+      //       startTime: slot.startTime,
+      //       endTime: slot.endTime,
+      //     })),
+      //   });
+
+      //   currentDate = currentDate.add(1, 'day');
+      // }
       while (
         currentDate.isBefore(end, 'day') ||
         currentDate.isSame(end, 'day')
@@ -303,13 +330,30 @@ export class AdminService {
         const dateStr = currentDate.format('YYYY-MM-DD');
         const bookedSlotIds = bookedMap[dateStr] || [];
 
-        const availableSlots = allSlots.filter(
-          (slot) => !bookedSlotIds.includes(slot.id),
+        const now = new Date(
+          new Date().toLocaleString('en-US', {
+            timeZone: 'Asia/Kolkata',
+          }),
         );
+        const todayStr = now.toLocaleDateString('en-CA');
+
+        const availableSlots = allSlots.filter((slot) => {
+          //  remove booked slots
+          if (bookedSlotIds.includes(slot.id)) return false;
+
+          if (dateStr === todayStr) {
+            const slotDateTime = new Date(`${dateStr} ${slot.startTime}`);
+
+            return slotDateTime > now;
+          }
+
+          // future dates → allow all
+          return true;
+        });
 
         response.push({
           date: dateStr,
-          totalSlots: allSlots.length,
+          // totalSlots: allSlots.length,
           bookedSlots: bookedSlotIds.length,
           availableSlotsCount: availableSlots.length,
           slots: availableSlots.map((slot) => ({
@@ -321,6 +365,48 @@ export class AdminService {
 
         currentDate = currentDate.add(1, 'day');
       }
+
+      // Get Current Time After Slots
+      // const now = dayjs();
+      // while (
+      //   currentDate.isBefore(end, 'day') ||
+      //   currentDate.isSame(end, 'day')
+      // ) {
+      //   const dateStr = currentDate.format('YYYY-MM-DD');
+      //   const bookedSlotIds = bookedMap[dateStr] || [];
+
+      //   // ✅ Filter available slots
+      //   const availableSlots = allSlots.filter((slot) => {
+      //     // ❌ Remove booked slots
+      //     if (bookedSlotIds.includes(slot.id)) return false;
+
+      //     // ✅ If NOT today → show all slots
+      //     if (dateStr !== now.format('YYYY-MM-DD')) return true;
+
+      //     // ✅ If TODAY → filter past time slots
+      //     const slotStart = dayjs(
+      //       `${dateStr} ${slot.startTime}`,
+      //       'YYYY-MM-DD HH:mm',
+      //     );
+
+      //     // ✔️ Show only current & future slots
+      //     return slotStart.isAfter(now) || slotStart.isSame(now);
+      //   });
+
+      //   response.push({
+      //     date: dateStr,
+      //     totalSlots: allSlots.length,
+      //     bookedSlots: bookedSlotIds.length,
+      //     availableSlotsCount: availableSlots.length,
+      //     slots: availableSlots.map((slot) => ({
+      //       slotId: slot.id,
+      //       startTime: slot.startTime,
+      //       endTime: slot.endTime,
+      //     })),
+      //   });
+
+      //   currentDate = currentDate.add(1, 'day');
+      // }
 
       return response;
     } catch (error) {
@@ -377,6 +463,7 @@ export class AdminService {
           slot: { id: dto.slotId } as any,
           user: { id: dto.userId } as any,
           bookingDate: dto.bookingDate,
+          status: Not('1'),
         },
       });
 
@@ -460,14 +547,22 @@ export class AdminService {
         .where('s.createdBy = :createdBy', { createdBy: userId });
 
       if (status !== undefined && status !== null) {
-        qb.andWhere('sb.status = :status', { status });
+        if (status == 0) {
+          qb.andWhere('(sb.status = 0 OR sb.id IS NULL)');
+        } else {
+          qb.andWhere('sb.status = :status', { status });
+        }
       }
       if (search) {
         qb.andWhere('(s.name LIKE :search OR s.id LIKE :search)', {
           search: `%${search}%`,
         });
       }
+      const countQb = qb.clone();
 
+      const totalResult = await countQb.select('COUNT(*) as total').getRawOne();
+
+      const total = totalResult?.total || 0;
       const data = await qb
         .select([
           's.id AS studentId',
@@ -490,7 +585,7 @@ export class AdminService {
         .offset(offset)
         .getRawMany();
 
-      const total = await qb.getCount();
+      // const total = await qb.getCount();
 
       const result = data.map((row) => {
         const age = row.dob ? dayjs().diff(dayjs(row.dob), 'year') : null;
@@ -716,6 +811,7 @@ export class AdminService {
         'u.email AS email',
         'u.phone AS phone',
         'edu.status AS status',
+        'r.id AS roleId',
         'r.name AS roleName',
         'spec.id AS specializationId',
         'spec.name AS specializationName',
@@ -746,6 +842,7 @@ export class AdminService {
           id: row.id,
           name: `${row.name}`,
           email: row.email,
+          roleId: row.roleId,
           role: row.roleName,
           gender: row.gender,
           totalYearOfExperience: row.totalYearExperience,
@@ -1316,6 +1413,45 @@ export class AdminService {
       const existingUser = await this.userRepository.findOne({
         where: { id },
       });
+
+      const existingEmail = await this.userRepository.findOne({
+        where: {
+          email: updateStaffDto.email,
+          id: Not(id),
+        },
+      });
+
+      if (existingEmail) {
+        throw new Error('Email already exists for another user');
+      }
+
+      const newSpecializationId = updateStaffDto.specializations?.[0];
+
+      // 1. Count assigned students
+      const studentMappedCount = await this.slotBookingRepo.count({
+        where: { user: { id: id as any } },
+      });
+
+      if (studentMappedCount > 0) {
+        // 2. Get existing specialization
+        const existingMapping = await this.userSpecializationRepo
+          .createQueryBuilder('usm')
+          .select('usm.specializationId', 'specializationId')
+          .where('usm.userId = :userId', { userId: id })
+          .getRawOne();
+
+        const existingSpecializationId = existingMapping?.specializationId;
+
+        // 3. Compare
+        if (
+          existingSpecializationId &&
+          Number(existingSpecializationId) !== Number(newSpecializationId)
+        ) {
+          throw new Error(
+            'You cannot update specialization. Students are already mapped with current specialization.',
+          );
+        }
+      }
 
       const userUpdateData: any = {};
 

@@ -139,30 +139,65 @@ export class DashboardService {
 
   async getComplianceTracker() {
     try {
-      const result = await this.centerMasterRepo
-        .createQueryBuilder('cm')
-        .leftJoin(UserMaster, 'um', 'um.id=cm.userId OR um.createdBy=cm.userId')
-        .leftJoin(Student, 'sm', 'sm.createdBy=um.id')
-        .leftJoin(TransferMapping, 'tm', 'tm.toid=um.id')
-        .leftJoin(UserMaster, 'tum', 'tum.id=tm.createdBy')
-        .select([
-          'cm.id AS centerId',
-          'cm.name AS centerName',
-          'COUNT(DISTINCT sm.id) AS studentCount',
-          `COUNT(DISTINCT CASE 
-        WHEN tum.roleId NOT IN (2,3) THEN tm.studentId 
-    END) AS assignStudentCount`,
-        ])
-        .groupBy('cm.id')
-        .addGroupBy('cm.name')
-        .getRawMany();
+      //   const result = await this.centerMasterRepo
+      //     .createQueryBuilder('cm')
+      //     .leftJoin(UserMaster, 'um', 'um.id=cm.userId OR um.createdBy=cm.userId')
+      //     .leftJoin(Student, 'sm', 'sm.createdBy=um.id')
+      //     .leftJoin(TransferMapping, 'tm', 'tm.toid=um.id')
+      //     .leftJoin(UserMaster, 'tum', 'tum.id=tm.createdBy')
+      //     .select([
+      //       'cm.id AS centerId',
+      //       'cm.name AS centerName',
+      //       'COUNT(DISTINCT sm.id) AS studentCount',
+      //       `COUNT(DISTINCT CASE
+      //     WHEN tum.roleId NOT IN (2,3) THEN tm.studentId
+      // END) AS assignStudentCount`,
+      //     ])
+      //     .groupBy('cm.id')
+      //     .addGroupBy('cm.name')
+      //     .getRawMany();
 
-      return result.map((r) => ({
-        id: r.centerId,
-        center: r.centerName,
-        numberOfStudentScreened: r.studentCount,
-        numberOfStudentTotalAdded: r.assignStudentCount,
-      }));
+      //   return result.map((r) => ({
+      //     id: r.centerId,
+      //     center: r.centerName,
+      //     numberOfStudentScreened: r.studentCount,
+      //     numberOfStudentTotalAdded: r.assignStudentCount,
+      //   }));
+
+      const result = await this.centerMasterRepo.query(`
+      
+SELECT 
+    cm.id,
+    cm.name AS center,
+    COUNT(DISTINCT sm.id) AS numberOfStudentTotalAdded,
+    COALESCE(t.numberOfStudentScreened, 0) AS numberOfStudentScreened
+FROM centermaster cm
+LEFT JOIN usermaster um 
+    ON um.id = cm.userId
+LEFT JOIN studentmaster sm 
+    ON sm.createdby = cm.userId
+
+-- 🔽 Join second query here
+LEFT JOIN (
+    SELECT 
+        cm.id AS id,
+        COUNT(DISTINCT tm.id) AS numberOfStudentScreened
+    FROM centermaster cm
+    INNER JOIN usermaster um 
+        ON um.id = cm.userId
+    INNER JOIN transfermapping tm 
+        ON tm.fromId = cm.userId 
+        AND tm.tospecializationId = 1 
+        AND tm.finalSubmit = 1
+    GROUP BY cm.id
+) t 
+ON t.id = cm.id
+
+GROUP BY cm.id
+ORDER BY cm.id DESC;
+`);
+
+      return result;
     } catch (err) {
       if (err.status) throw err;
       if (err.response) {
@@ -188,7 +223,8 @@ export class DashboardService {
         .innerJoin(
           CenterMaster,
           'cm',
-          'cm.userId=um.id OR cm.userId=um.createdBy',
+          // 'cm.userId=um.id OR cm.userId=um.createdBy',
+          'cm.userId=um.id',
         )
         .select([
           'um.id as id',
@@ -209,7 +245,8 @@ export class DashboardService {
         .innerJoin(
           CenterMaster,
           'cm',
-          'cm.userId=um.id OR cm.userId=um.createdBy',
+          // 'cm.userId=um.id OR cm.userId=um.createdBy',
+          'cm.userId=um.id',
         )
         .select([
           'um.id as id',
@@ -232,7 +269,8 @@ export class DashboardService {
         .innerJoin(
           CenterMaster,
           'cm',
-          'cm.userId=um.id OR cm.userId=um.createdBy',
+          // 'cm.userId=um.id OR cm.userId=um.createdBy',
+          'cm.userId=um.id',
         )
         .select([
           'tm.studentId as studentId',
@@ -258,7 +296,8 @@ export class DashboardService {
           .innerJoin(
             CenterMaster,
             'cm',
-            'cm.userId=um.id OR cm.userId=um.createdBy',
+            // 'cm.userId=um.id OR cm.userId=um.createdBy',
+            'cm.userId=um.id',
           )
           .select([
             'tm.studentId as studentId',

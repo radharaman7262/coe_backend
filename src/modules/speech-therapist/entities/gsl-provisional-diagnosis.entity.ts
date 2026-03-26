@@ -14,8 +14,8 @@ export class GslProvisionalDiagnosis {
   @Column({ primary: true, type: 'bigint', generated: 'increment' })
   id: number;
 
-  @Column({ type: 'json', nullable: true })
-  diagnosis: any;
+  @Column({ type: 'text', nullable: true })
+  description: string;
 
   @Column({ type: 'float', default: 0 })
   percentage: number;

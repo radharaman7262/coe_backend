@@ -19,8 +19,9 @@ export class RolesController {
   constructor(private readonly rolesService: RolesService) {}
 
   @Get()
-  findAll() {
-    return this.rolesService.findAll();
+  findAll(@Req() req: Request) {
+    const userId = (req as any).user?.userId;
+    return this.rolesService.findAll(userId);
   }
 
   @Get(':id')
@@ -59,7 +60,11 @@ export class RolesController {
   }
 
   @Get('specialization/:roleId')
-  async specializationByRoleId(@Param('roleId') roleId: string) {
-    return this.rolesService.specializationByRoleId(roleId);
+  async specializationByRoleId(
+    @Param('roleId') roleId: string,
+    @Req() request: any,
+  ) {
+    const uid = request?.user?.userId;
+    return this.rolesService.specializationByRoleId(roleId, uid);
   }
 }

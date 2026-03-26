@@ -39,6 +39,7 @@ import { UpsertCpsPlayHistoryDto } from './dto/upsert-cps-play-history.dto';
 import { UpsertCpsGeneralObservationDto } from './dto/upsert-cps-general-observation.dto';
 import { UpsertCpsDiagnosisDto } from './dto/upsert-cps-diagnosis.dto';
 import { SelectMultipleFormsDto } from './dto/create-multiple-form-selection.dto';
+import { UpsertHomeDto } from './dto/cps-home.dto';
 
 @Controller('clinical-psychologist')
 export class ClinicalPsychologistController {
@@ -105,8 +106,8 @@ export class ClinicalPsychologistController {
     return this.clinicalPsychologistService.formList(
       userId,
       studentId,
-      1,
-      //req.user?.specializationId,
+      // 1,
+      req.user?.specializationId,
     );
   }
 
@@ -306,7 +307,7 @@ export class ClinicalPsychologistController {
       loginUserSpecializationId,
     );
   }
-
+  @UseGuards(JwtAuthGuard)
   @Post('social-environmental-history')
   @ApiOperation({ summary: 'Upsert Social & Environmental History' })
   @ApiBody({ type: UpsertCpsSocialEnvironmentalHistoryDto })
@@ -347,6 +348,8 @@ export class ClinicalPsychologistController {
       userId,
     );
   }
+
+  @UseGuards(JwtAuthGuard)
   @Post('scholastic-history')
   @ApiOperation({ summary: 'Upsert Scholastic History' })
   @ApiBody({ type: UpsertCpsScholasticHistoryDto })
@@ -405,25 +408,29 @@ export class ClinicalPsychologistController {
     return this.clinicalPsychologistService.upsertDiagnosis(dto, loginUserId);
   }
 
+  //Diagnosis
+  @UseGuards(JwtAuthGuard)
+  @Post('home')
+  @ApiOperation({ summary: 'Upsert Diagnosis' })
+  @ApiBody({ type: UpsertHomeDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async upsertHome(@Body() dto: UpsertHomeDto, @Req() req: any) {
+    const loginUserId = req.user.userId;
+
+    return this.clinicalPsychologistService.upsertHomeEnvironment(
+      dto,
+      loginUserId,
+    );
+  }
+
   @UseGuards(JwtAuthGuard)
   @Get('assign-list')
   @ApiQuery({ name: 'search', required: false })
   @ApiQuery({ name: 'role', required: false })
-  async getSpecialistList(
-    @Req() req,
-    @Query('page') page = 1,
-    @Query('limit') limit = 10,
-    @Query('search') search?: string,
-    @Query('role') role?: string,
-  ) {
-    const userId = (req as any).user?.id;
+  async getSpecialistList(@Req() req, @Query('search') search?: string) {
+    const userId = (req as any).user?.userId;
 
-    return this.clinicalPsychologistService.getSpecialistList(
-      userId,
-      Number(page),
-      Number(limit),
-      search,
-    );
+    return this.clinicalPsychologistService.getSpecialistList(userId, search);
   }
 
   // Form List For Speech Therapist Multiple Selection

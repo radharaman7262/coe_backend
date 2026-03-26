@@ -8,7 +8,7 @@ export class UpsertGslProvisionalDiagnosisDto {
 
   @ApiProperty({ required: false })
   @IsOptional()
-  diagnosis?: any;
+  description?: string;
 
   @ApiProperty({ required: false })
   @IsOptional()

@@ -11,6 +11,7 @@ import { RoleMaster, SpecializationMaster } from './entities/role.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserTypeMaster } from '../user-type/entities/user-type.entity';
 import { Not, Repository } from 'typeorm';
+import { UserMaster } from '../users/entities/user.entity';
 
 @Injectable()
 export class RolesService {
@@ -19,11 +20,18 @@ export class RolesService {
     private readonly roleMasterRepository: Repository<RoleMaster>,
     @InjectRepository(SpecializationMaster)
     private readonly specializationMasterRepository: Repository<SpecializationMaster>,
+    @InjectRepository(UserMaster)
+    private readonly userMasterRepository: Repository<UserMaster>,
   ) {}
 
-  async findAll() {
+  async findAll(userId: string) {
     try {
-      const result = await this.roleMasterRepository
+      // ✅ get user with role
+      const user = await this.userMasterRepository.findOne({
+        where: { id: userId },
+        relations: ['role'],
+      });
+      const qb = this.roleMasterRepository
         .createQueryBuilder('r')
         .innerJoin('r.userType', 'ut')
         .select([
@@ -34,8 +42,16 @@ export class RolesService {
           'r.createdAt AS createdAt',
           'r.status AS status',
         ])
-        .where('r.status = 1')
-        .getRawMany();
+        .where('r.status IN (0,1)');
+
+      // ✅ condition
+      if (+user?.role?.id == 2) {
+        qb.andWhere('r.id = :roleId', { roleId: 3 });
+      }
+
+      const result = await qb.getRawMany();
+
+      return result;
 
       return result;
     } catch (err) {
@@ -178,13 +194,28 @@ export class RolesService {
     }
   }
 
-  async specializationByRoleId(roleId: string) {
+  async specializationByRoleId(roleId: string, uid: string) {
     try {
-      const specialization = await this.specializationMasterRepository.find({
-        where: {
-          role: { id: roleId },
-        },
+      // ✅ get user with userType
+      const user = await this.userMasterRepository.findOne({
+        where: { id: uid },
+        relations: ['userType'],
       });
+
+      let specialization;
+
+      // ✅ condition for userType = 2
+      if (+user?.userType?.id == 2) {
+        specialization = await this.specializationMasterRepository.find({
+          where: { id: '1' },
+        });
+      } else {
+        specialization = await this.specializationMasterRepository.find({
+          where: {
+            role: { id: roleId },
+          },
+        });
+      }
 
       return specialization;
     } catch (error) {

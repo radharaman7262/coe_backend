@@ -45,6 +45,8 @@ import { UpsertOtActivitiesOfDailyLivingDto } from './dto/upsert-ot-activities-o
 import { UpsertOtAssistiveDevicesDto } from './dto/upsert-ot-assistive-devices.dto';
 import { UpsertOtClassroomBehaviourDto } from './dto/upsert-ot-classroom-behaviour.dto';
 import { MarkAttendanceDto } from './dto/mark-attendance.dto';
+import { UpsertOtPlaySkillsDto } from './dto/upsert-ot-play-skills.dto';
+import { FormFinalSubmitDto } from './dto/form-final-submit.dto';
 
 @Controller('ot')
 export class OtController {
@@ -236,7 +238,7 @@ export class OtController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post(' non-equilibrium-tests')
+  @Post('non-equilibrium-tests')
   @ApiOperation({ summary: 'Upsert OT Non Equilibrium Tests' })
   @ApiBody({ type: UpsertOtNonEquilibriumTestsDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -412,7 +414,7 @@ export class OtController {
     const userSpecializationId = +request?.user?.specializationId;
     return this.otService.getOtStudents(userId, userSpecializationId);
   }
-
+  //v
   @UseGuards(JwtAuthGuard)
   @Get('students-assessment-list')
   @ApiQuery({ name: 'page', required: false })
@@ -550,5 +552,23 @@ export class OtController {
       +slotBookingid,
       +req.user.userId,
     );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('play-skills')
+  async upsertplayskills(@Body() dto: UpsertOtPlaySkillsDto, @Req() req: any) {
+    return this.otService.upsertplayskills(dto, req.user.userId);
+  }
+
+  // Final Submit For OT/Special Educator/Speech Therapist
+  @UseGuards(JwtAuthGuard)
+  @Post('final-submit')
+  @ApiOperation({
+    summary: 'Final Submit For OT/Special Educator/Speech Therapist',
+  })
+  @ApiBody({ type: FormFinalSubmitDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async finalSubmit(@Body() dto: FormFinalSubmitDto, @Req() req: any) {
+    return this.otService.finalSubmit(dto, req.user.userId);
   }
 }

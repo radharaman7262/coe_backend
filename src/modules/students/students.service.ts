@@ -19,6 +19,7 @@ import {
   TransferMapping,
 } from '../slots/entities/slot.entity';
 import { Student } from './entities/student.entity';
+import { EducatorMaster } from '../special-educator/entities/educator.entity';
 
 @Injectable()
 export class StudentsService {
@@ -52,7 +53,7 @@ export class StudentsService {
       const student = await this.studentRepository
         .createQueryBuilder('s')
         .select(
-          's.id as id, s.name as name, s.grade, s.gender, s.fatherName, s.dob, s.fatherPhone',
+          's.id as id, s.name as name, s.grade, s.gender, s.fatherName, s.dob,TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, s.fatherPhone',
         )
         .where('s.id = ' + id)
         .getRawOne();
@@ -75,9 +76,13 @@ export class StudentsService {
     return `This action removes a #${id} student`;
   }
 
-  async getStudentGoalsById(id: number) {
+  async getStudentGoalsById(
+    id: number,
+    userId: number,
+    userSpecializationId: number,
+  ) {
     try {
-      const studentGoals = await this.goalsRepository
+      const query = this.goalsRepository
         .createQueryBuilder('g')
         .innerJoin(SubGoals, 'sg', 'g.id = sg.goalId')
         .innerJoin(LevelMaster, 'lm', 'g.levelId = lm.id')
@@ -85,11 +90,17 @@ export class StudentsService {
         .innerJoin(UserSpecializationMapping, 'usm', 'usm.userId = g.createdBy')
         .innerJoin(SpecializationMaster, 'spm', 'spm.id = usm.specializationId')
         .innerJoin(UserMaster, 'um', 'um.id = g.createdBy')
+        .innerJoin(EducatorMaster, 'edu', 'edu.userId = um.id')
         .select(
-          'g.title AS goalTitle, g.behaviour,g.accuracy, lm.purpose AS support, dm.name AS duration, sg.title AS subGoal, usm.specializationId, spm.name AS specialization, concat(um.firstName," ",um.lastName) AS user',
+          'g.title AS goalTitle, g.behaviour,g.accuracy, lm.purpose AS support, dm.name AS duration, sg.title AS subGoal, usm.specializationId, spm.name AS specialization, edu.name AS user',
         )
-        .where('g.studentId = ' + id)
-        .getRawMany();
+        .where('g.studentId = ' + id);
+
+      if (userSpecializationId > 1) {
+        query.andWhere('g.createdBy = ' + userId);
+      }
+
+      const studentGoals = await query.getRawMany();
 
       return studentGoals;
     } catch (err) {
@@ -110,11 +121,20 @@ export class StudentsService {
       let query = this.slotBookingMasterRepository
         .createQueryBuilder('sbm')
         .innerJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
+        .innerJoin(EducatorMaster, 'em', 'em.userId = sbm.userId')
         .leftJoin(SlotGoalMapping, 'sgm', 'sbm.id = sgm.slotBookingId')
         .leftJoin(SubGoals, 'sg', 'sgm.subGoalId = sg.id')
         .leftJoin(Goals, 'g', 'sg.goalId = g.id')
         .select(
-          'sbm.userId, DATE_FORMAT(sbm.bookingDate, "%M %d, %Y") bookingDate, sbm.attendance, sbm.toSpecializationId, stm.startTime, ifnull(g.title,"-") goal, IFNULL(GROUP_CONCAT(sg.title SEPARATOR ","), "-") subGoal',
+          `sbm.userId, DATE_FORMAT(sbm.bookingDate, "%M %d, %Y") bookingDate, sbm.attendance,
+           sbm.toSpecializationId, stm.startTime,stm.endTime, ifnull(g.title,"-") goal, 
+           IFNULL(GROUP_CONCAT(sg.title SEPARATOR ","), "-") subGoal,
+           (CASE
+               WHEN sbm.status is null THEN 'Pending'
+              WHEN sbm.status = 0 THEN 'Pending'
+              WHEN sbm.status = 1 THEN 'Done'
+              WHEN sbm.status = 2 THEN 'Scheduled'
+              END) AS sessionStatus,em.name AS conductedBy`,
         )
         .where('sbm.studentId = ' + id + ' AND sbm.sessionType = 2');
 
@@ -141,16 +161,26 @@ export class StudentsService {
     }
   }
 
-  async getStudentAssessmentsById(id: number) {
+  async getStudentAssessmentsById(
+    id: number,
+    userId: number,
+    userSpecializationId: number,
+  ) {
     try {
-      const studentAssessment = await this.transferMappingRepository
+      const query = this.transferMappingRepository
         .createQueryBuilder('tm')
         .innerJoin(UserMaster, 'um', 'tm.toId = um.id')
+        .innerJoin(EducatorMaster, 'edu', 'edu.userId = um.id')
         .select(
-          '(case when tm.toSpecializationId = 1 then "Case Histroy" when tm.toSpecializationId = 2 then "OT Assessment" when tm.toSpecializationId = 3 then "Speech Assessment" when tm.toSpecializationId = 4 then "Special Educator Assessment" ELSE "" END) assessmentType, DATE_FORMAT(tm.createdAt, "%M %d, %Y") AS assessmentDate, ifnull(concat(um.firstName," ",um.lastName),"") AS user',
+          '(case when tm.toSpecializationId = 1 then "Case Histroy" when tm.toSpecializationId = 2 then "OT Assessment" when tm.toSpecializationId = 3 then "Speech Assessment" when tm.toSpecializationId = 4 then "Special Educator Assessment" ELSE "" END) assessmentType, DATE_FORMAT(tm.createdAt, "%M %d, %Y") AS assessmentDate, ifnull(edu.name,"") AS user',
         )
-        .where('tm.studentId = ' + id)
-        .getRawMany();
+        .where('tm.studentId = ' + id);
+
+      if (userSpecializationId > 1) {
+        query.andWhere('um.id = ' + userId);
+      }
+
+      const studentAssessment = await query.getRawMany();
 
       return studentAssessment;
     } catch (err) {
@@ -162,18 +192,27 @@ export class StudentsService {
     }
   }
 
-  async getStudentRemarksById(id: number) {
+  async getStudentRemarksById(
+    id: number,
+    userId: number,
+    userSpecializationId: number,
+  ) {
     try {
-      const studentAssessment = await this.slotBookingMasterRepository
+      const query = this.slotBookingMasterRepository
         .createQueryBuilder('sbm')
         .innerJoin(SlotGoalMapping, 'sgm', 'sgm.slotBookingId = sbm.id')
         .innerJoin(UserMaster, 'um', 'sbm.userId = um.id')
+        .innerJoin(EducatorMaster, 'edu', 'edu.userId = um.id')
         .select(
-          'sbm.id,sbm.userId, DATE_FORMAT(sgm.createdAt, "%M %d, %Y") createdDate, sbm.remarks, ifnull(concat(um.firstName," ",um.lastName),"") AS user',
+          'sbm.id,sbm.userId, DATE_FORMAT(sgm.createdAt, "%M %d, %Y") createdDate, sbm.remarks, ifnull(edu.name,"") AS user',
         )
-        .where('sbm.studentId = ' + id)
-        .groupBy('sbm.id')
-        .getRawMany();
+        .where('sbm.studentId = ' + id);
+
+      if (userSpecializationId > 1) {
+        query.andWhere('um.id = ' + userId);
+      }
+
+      const studentAssessment = await query.groupBy('sbm.id').getRawMany();
 
       return studentAssessment;
     } catch (err) {

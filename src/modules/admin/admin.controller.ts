@@ -235,38 +235,6 @@ export class AdminController {
   ) {
     const userId = (req as any).user?.userId;
     return this.adminService.upcomingSession(userId, page, limit);
-    return [
-      {
-        userName: 'Anjali Sharma',
-        specialization: 'Therapist',
-        studentId: '12',
-        studentName: 'Aarav Mehta',
-        sessionId: '1',
-        sessionDate: '2026-06-04',
-        sessionStartTime: '10:00',
-        sessionEndTime: '10:30',
-      },
-      {
-        userName: 'Aman Sharma',
-        specialization: 'Therapist',
-        studentId: '12',
-        studentName: 'Aarav Mehta',
-        sessionId: '1',
-        sessionDate: '2026-06-04',
-        sessionStartTime: '10:00',
-        sessionEndTime: '10:30',
-      },
-      {
-        userName: 'Nitin',
-        specialization: 'Operational Therapist',
-        studentId: '12',
-        studentName: 'Aarav Juneja',
-        sessionId: '1',
-        sessionDate: '2026-06-04',
-        sessionStartTime: '14:00',
-        sessionEndTime: '14:30',
-      },
-    ];
   }
 
   @Get('recent-activity')

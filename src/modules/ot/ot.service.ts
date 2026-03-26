@@ -83,6 +83,11 @@ import { UpsertOtAssistiveDevicesDto } from './dto/upsert-ot-assistive-devices.d
 import { OtClassroomBehaviour } from './entities/ot-classroom-behaviour.entity';
 import { UpsertOtClassroomBehaviourDto } from './dto/upsert-ot-classroom-behaviour.dto';
 import { MarkAttendanceDto } from './dto/mark-attendance.dto';
+import { OtPlaySkills } from './entities/ot-play-skills.entity';
+import { UpsertOtPlaySkillsDto } from './dto/upsert-ot-play-skills.dto';
+import { EducatorMaster } from '../special-educator/entities/educator.entity';
+import { FormFinalSubmitDto } from './dto/form-final-submit.dto';
+import { SessionType } from 'src/utils/enums';
 
 @Injectable()
 export class OtService {
@@ -156,6 +161,8 @@ export class OtService {
     private readonly slotGoalMappingRepository: Repository<SlotGoalMapping>,
     @InjectRepository(SlotBookingMaster)
     private readonly slotBookingRepository: Repository<SlotBookingMaster>,
+    @InjectRepository(OtPlaySkills)
+    private readonly repo: Repository<OtPlaySkills>,
     private connection: Connection,
   ) {}
 
@@ -409,9 +416,14 @@ export class OtService {
     try {
       const result = await this.transferMappingRepository
         .createQueryBuilder('tm')
-        .innerJoin(UserMaster, 'um', 'um.id=tm.toId AND um.roleId=4') //4 role id for therapist
+        .innerJoin(UserMaster, 'um', 'um.id=tm.toId AND um.roleId=3') //4 role id for therapist
         .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
-        .leftJoin(Goals, 'gm', 'gm.studentId = sm.id')
+        .leftJoin(
+          Goals,
+          'gm',
+          'gm.studentId = sm.id AND gm.createdBy = :userId',
+          { userId },
+        )
         .select([
           'COUNT(DISTINCT tm.studentId) AS assignedStudentCount',
           `COUNT(DISTINCT CASE 
@@ -440,29 +452,71 @@ export class OtService {
 
   async getOtStudents(userId: number, userSpecializationId: number) {
     try {
+      // const getStudents = await this.transferMappingRepository
+      //   .createQueryBuilder('tm')
+      //   .innerJoin(
+      //     UserSpecializationMapping,
+      //     'usm',
+      //     'usm.specializationId = tm.toSpecializationId AND usm.userId = tm.toId',
+      //   )
+      //   .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
+      //   .leftJoin(
+      //     OtChiefComplaintsObservations,
+      //     'ot',
+      //     'tm.toId = ot.updatedBy AND tm.studentId = ot.studentId',
+      //   )
+      //   .select(
+      //     `sm.id, sm.name, sm.gender, sm.gradeId, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age,
+      //     (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus`,
+      //   )
+      //   .where(
+      //     'usm.specializationId = ' +
+      //       userSpecializationId +
+      //       ' AND usm.userId = ' +
+      //       userId,
+      //   )
+      //   .getRawMany();
+
+      //-------------FOR SCHEDULED & DONE STATUS----------------
       const getStudents = await this.transferMappingRepository
         .createQueryBuilder('tm')
-        .innerJoin(
-          UserSpecializationMapping,
-          'usm',
-          'usm.specializationId = tm.toSpecializationId AND usm.userId = tm.toId',
-        )
-        .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
-        .leftJoin(
-          OtChiefComplaintsObservations,
-          'ot',
-          'tm.toId = ot.updatedBy AND tm.studentId = ot.studentId',
-        )
-        .select(
-          'sm.id, sm.name, sm.gender, sm.gradeId, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus',
-        )
-        .where(
-          'usm.specializationId = ' +
-            userSpecializationId +
-            ' AND usm.userId = ' +
-            userId,
-        )
+        .innerJoin('studentmaster', 'sm', 'sm.id = tm.studentId')
+        .select([
+          'sm.id AS id',
+          'sm.name AS name',
+          'sm.gender AS gender',
+          'sm.gradeId AS gradeId',
+          'TIMESTAMPDIFF(YEAR, sm.dob, CURDATE()) AS age',
+          `CASE
+          WHEN tm.finalSubmit = 0 THEN 'Pending'
+          ELSE 'Done'
+       END AS processStatus`,
+        ])
+        .where('tm.toId = :toId', { toId: userId })
+        .orderBy('tm.createdAt', 'DESC')
         .getRawMany();
+
+      //-------------FOR SCHEDULED & PENDING STATUS----------------
+      // const getStudents = await this.slotBookingRepository
+      //   .createQueryBuilder('sbm')
+      //   .innerJoin('studentmaster', 'sm', 'sm.id = sbm.studentId')
+      //   .select([
+      //     'sm.id AS id',
+      //     'sm.name AS name',
+      //     'sm.gender AS gender',
+      //     'sm.gradeId AS gradeId',
+      //     'TIMESTAMPDIFF(YEAR, sm.dob, CURDATE()) AS age',
+      //     `CASE
+      //       WHEN sbm.status = 0 THEN 'Pending'
+      //       WHEN sbm.status = 2 THEN 'Scheduled'
+      //       ELSE 'Done'
+      //    END AS processStatus`,
+      //   ])
+      //   .where('sbm.userId = :userId', { userId })
+      //   .andWhere('sbm.sessionType != :sessionType', { sessionType: 2 }) // OT session
+      //   .andWhere('sbm.status != :cancelled', { cancelled: 1 })
+      //   .orderBy('sbm.createdAt', 'DESC')
+      //   .getRawMany();
 
       return getStudents;
     } catch (err) {
@@ -502,9 +556,9 @@ export class OtService {
           'tm.toId = ot.updatedBy AND tm.studentId = ot.studentId',
         )
         .leftJoin(
-          UserMaster,
-          'um',
-          'tm.fromId = um.id AND tm.fromSpecializationId = 1',
+          EducatorMaster,
+          'em',
+          'tm.fromId = em.userId AND tm.fromSpecializationId = 1',
         )
         .leftJoin(
           SlotBookingMaster,
@@ -516,7 +570,7 @@ export class OtService {
                 SELECT 1 
                 FROM slottimemaster stm2
                 WHERE stm2.id = sbm.slotId
-                AND stm2.startTime >= :time
+               -- AND stm2.startTime >= :time
             )
             )
         )`,
@@ -524,7 +578,16 @@ export class OtService {
         )
         .leftJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
         .select(
-          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, concat(um.firstName," ",um.lastName) AS psychologist , (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus, ifnull(sbm.bookingDate,"-") bookingDate, (case when sbm.id IS NULL then "Pending" ELSE "Scheduled" end) sessionStatus, stm.startTime, stm.endTime',
+          `sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob,
+           TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age,em.name AS psychologist , 
+           (case when ot.id IS NULL then "Pending" ELSE "Inprocess" end) processStatus, ifnull(sbm.bookingDate,null) bookingDate,
+              (CASE 
+               WHEN sbm.status is null THEN 'Pending'
+              WHEN sbm.status = 0 THEN 'Pending'
+              WHEN sbm.status = 1 THEN 'Done'
+              WHEN sbm.status = 2 THEN 'Scheduled'
+              END) AS sessionStatus,
+             stm.startTime, stm.endTime`,
         )
         .where(
           'usm.specializationId = ' +
@@ -539,18 +602,25 @@ export class OtService {
         );
       }
 
-      if (status) {
-        if (status == 'Pending') {
-          query.andWhere('sbm.id IS NULL');
+      // if (status) {
+      //   if (status == 'Pending') {
+      //     query.andWhere('sbm.id IS NULL');
+      //   } else {
+      //     query.andWhere('sbm.id IS not NULL');
+      //   }
+      // }
+
+      if (status != null) {
+        if (status == '0') {
+          query.andWhere('(sbm.status = 0 OR sbm.id IS NULL)');
         } else {
-          query.andWhere('sbm.id IS not NULL');
+          query.andWhere('sbm.status = :status', { status });
         }
       }
 
       const total = await query.getCount();
 
       const getStudents = await query.offset(offset).limit(limit).getRawMany();
-
       return {
         page,
         limit,
@@ -576,11 +646,16 @@ export class OtService {
     try {
       const offset = (page - 1) * limit;
 
-      const date = formatDate(new Date());
-      const time = formatTime(new Date());
+      const now = new Date(
+        new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }),
+      );
+      const date = formatDate(now);
+      const time = formatTime(now);
+      console.log('\n', time);
 
       let query = this.transferMappingRepository
         .createQueryBuilder('tm')
+        .innerJoin('educatormaster', 'em', 'em.userId = tm.toId')
         .innerJoin(
           UserSpecializationMapping,
           'usm',
@@ -594,21 +669,27 @@ export class OtService {
         )
         .innerJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
         .select(
-          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, ifnull(sbm.title,"-") bookingTitle, ifnull(sbm.bookingDate,"-") bookingDate, stm.startTime',
+          // `sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, ifnull(sbm.title,"-") bookingTitle,
+          // ifnull(sbm.bookingDate,"-") bookingDate, stm.startTime,stm.endTime,CONCAT(em.name, ' (', GROUP_CONCAT(sm.name SEPARATOR ', '), ')') AS educatorName`,
+          `sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, ifnull(sbm.title,"-") bookingTitle, 
+          ifnull(sbm.bookingDate,"-") bookingDate, stm.startTime,stm.endTime,CONCAT(em.name, ' (', sm.name, ')') AS educatorName`,
         )
         .where(
           'usm.specializationId = ' +
             userSpecializationId +
             ' AND usm.userId = ' +
             userId +
-            ' and (sbm.bookingDate >= "' +
+            ' and (sbm.bookingDate > "' +
             date +
             '" or (sbm.bookingDate = "' +
             date +
             '" and stm.startTime >="' +
             time +
             '"))',
-        );
+        )
+        .andWhere('sbm.status = :status', { status: 2 }); // ✅ added
+      // .groupBy('sm.id'); // added
+      // .distinct(true);
 
       if (sessionType > 0 && sessionType < 3) {
         query.andWhere(' sbm.sessionType =:sessionType', { sessionType });
@@ -655,6 +736,11 @@ export class OtService {
           'usm.specializationId = tm.toSpecializationId AND usm.userId = tm.toId',
         )
         .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
+        .innerJoin(
+          SlotBookingMaster,
+          'sbm1',
+          'sbm1.userId = usm.userId AND sbm1.studentId = sm.id AND sbm1.toSpecializationId = tm.toSpecializationId AND sbm1.sessionType = 1 and sbm1.status = 1',
+        )
         .leftJoin(
           Goals,
           'g',
@@ -984,6 +1070,55 @@ export class OtService {
         throw new HttpException(err.response.data.error, err.response.status);
       }
       throw new HttpException(err, HttpStatus.NOT_FOUND);
+    }
+  }
+
+  async upsertplayskills(dto: UpsertOtPlaySkillsDto, loginUserId: number) {
+    return this.baseUpsert(this.repo, dto, loginUserId);
+  }
+
+  async finalSubmit(dto: FormFinalSubmitDto, loginUserId: number) {
+    const queryRunner = this.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      // 2️⃣ Slot Booking update
+      await queryRunner.manager.update(
+        SlotBookingMaster,
+        {
+          student: { id: dto.studentId },
+          user: { id: loginUserId },
+          sessionType: 1,
+        },
+        {
+          status: '1',
+        },
+      );
+
+      // 3️⃣ Transfer Mapping update
+      await queryRunner.manager.update(
+        TransferMapping,
+        {
+          student: { id: dto.studentId },
+          toUser: { id: loginUserId },
+          finalSubmit: '0',
+        },
+        {
+          status: '1',
+          finalSubmit: '1',
+        },
+      );
+
+      await queryRunner.commitTransaction();
+
+      return 'Successfully Submitted';
+    } catch (error: any) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(error.message);
+    } finally {
+      await queryRunner.release();
     }
   }
 }

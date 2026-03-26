@@ -68,4 +68,24 @@ export class UpsertCpChildInformationDto {
   @IsOptional()
   @IsString()
   perpetuatingFactors?: string;
+
+  @IsOptional()
+  @IsString()
+  address?: string;
+
+  @IsOptional()
+  @IsString()
+  contact?: string;
+
+  @IsOptional()
+  @IsString()
+  fatherQualification?: string;
+
+  @IsOptional()
+  @IsString()
+  motherQualification?: string;
+
+  @IsOptional()
+  @IsString()
+  languageSpoken?: string;
 }
