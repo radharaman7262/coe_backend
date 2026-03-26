@@ -87,6 +87,7 @@ import { OtPlaySkills } from './entities/ot-play-skills.entity';
 import { UpsertOtPlaySkillsDto } from './dto/upsert-ot-play-skills.dto';
 import { EducatorMaster } from '../special-educator/entities/educator.entity';
 import { FormFinalSubmitDto } from './dto/form-final-submit.dto';
+import { SessionType } from 'src/utils/enums';
 
 @Injectable()
 export class OtService {
@@ -475,6 +476,8 @@ export class OtService {
       //       userId,
       //   )
       //   .getRawMany();
+
+      //-------------FOR SCHEDULED & DONE STATUS----------------
       const getStudents = await this.transferMappingRepository
         .createQueryBuilder('tm')
         .innerJoin('studentmaster', 'sm', 'sm.id = tm.studentId')
@@ -484,14 +487,36 @@ export class OtService {
           'sm.gender AS gender',
           'sm.gradeId AS gradeId',
           'TIMESTAMPDIFF(YEAR, sm.dob, CURDATE()) AS age',
-          `CASE 
-        WHEN tm.finalSubmit = 0 THEN 'Pending' 
-        ELSE 'Done' 
-     END AS processStatus`,
+          `CASE
+          WHEN tm.finalSubmit = 0 THEN 'Pending'
+          ELSE 'Done'
+       END AS processStatus`,
         ])
         .where('tm.toId = :toId', { toId: userId })
         .orderBy('tm.createdAt', 'DESC')
         .getRawMany();
+
+      //-------------FOR SCHEDULED & PENDING STATUS----------------
+      // const getStudents = await this.slotBookingRepository
+      //   .createQueryBuilder('sbm')
+      //   .innerJoin('studentmaster', 'sm', 'sm.id = sbm.studentId')
+      //   .select([
+      //     'sm.id AS id',
+      //     'sm.name AS name',
+      //     'sm.gender AS gender',
+      //     'sm.gradeId AS gradeId',
+      //     'TIMESTAMPDIFF(YEAR, sm.dob, CURDATE()) AS age',
+      //     `CASE
+      //       WHEN sbm.status = 0 THEN 'Pending'
+      //       WHEN sbm.status = 2 THEN 'Scheduled'
+      //       ELSE 'Done'
+      //    END AS processStatus`,
+      //   ])
+      //   .where('sbm.userId = :userId', { userId })
+      //   .andWhere('sbm.sessionType != :sessionType', { sessionType: 2 }) // OT session
+      //   .andWhere('sbm.status != :cancelled', { cancelled: 1 })
+      //   .orderBy('sbm.createdAt', 'DESC')
+      //   .getRawMany();
 
       return getStudents;
     } catch (err) {
@@ -621,8 +646,12 @@ export class OtService {
     try {
       const offset = (page - 1) * limit;
 
-      const date = formatDate(new Date());
-      const time = formatTime(new Date());
+      const now = new Date(
+        new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }),
+      );
+      const date = formatDate(now);
+      const time = formatTime(now);
+      console.log('\n', time);
 
       let query = this.transferMappingRepository
         .createQueryBuilder('tm')
@@ -640,15 +669,17 @@ export class OtService {
         )
         .innerJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
         .select(
+          // `sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, ifnull(sbm.title,"-") bookingTitle,
+          // ifnull(sbm.bookingDate,"-") bookingDate, stm.startTime,stm.endTime,CONCAT(em.name, ' (', GROUP_CONCAT(sm.name SEPARATOR ', '), ')') AS educatorName`,
           `sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, ifnull(sbm.title,"-") bookingTitle, 
-          ifnull(sbm.bookingDate,"-") bookingDate, stm.startTime,stm.endTime,CONCAT(em.name, ' (', GROUP_CONCAT(sm.name SEPARATOR ', '), ')') AS educatorName`,
+          ifnull(sbm.bookingDate,"-") bookingDate, stm.startTime,stm.endTime,CONCAT(em.name, ' (', sm.name, ')') AS educatorName`,
         )
         .where(
           'usm.specializationId = ' +
             userSpecializationId +
             ' AND usm.userId = ' +
             userId +
-            ' and (sbm.bookingDate >= "' +
+            ' and (sbm.bookingDate > "' +
             date +
             '" or (sbm.bookingDate = "' +
             date +
@@ -656,8 +687,9 @@ export class OtService {
             time +
             '"))',
         )
-        .andWhere('sbm.status = :status', { status: 2 }) // ✅ added
-        .groupBy('sm.id'); // ✅ added
+        .andWhere('sbm.status = :status', { status: 2 }); // ✅ added
+      // .groupBy('sm.id'); // added
+      // .distinct(true);
 
       if (sessionType > 0 && sessionType < 3) {
         query.andWhere(' sbm.sessionType =:sessionType', { sessionType });
