@@ -645,6 +645,9 @@ export class OtService {
     try {
       const offset = (page - 1) * limit;
 
+      const now = new Date(
+        new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }),
+      );
       const date = formatDate(new Date());
       const time = formatTime(new Date());
 
