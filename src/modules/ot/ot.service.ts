@@ -770,7 +770,7 @@ export class OtService {
         )
         .leftJoin(SlotTimeMaster, 'stm', 'sbm.slotId = stm.id')
         .select(
-          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, count(sg.id) as activeGoals, concat(um.firstName," ",um.lastName) AS psychologist , (case when g.id IS not NULL then 1 ELSE 0 end) isGoalSet, ifnull(sbm.bookingDate,"-") bookingDate, (case when sbm.id IS NULL then "Pending" ELSE "Scheduled" end) sessionStatus, stm.startTime, stm.endTime',
+          'sm.id AS studentId, sm.name AS studentName, sm.gender, sm.gradeId, sm.dob, TIMESTAMPDIFF(YEAR, dob, CURDATE()) AS age, COUNT(DISTINCT sg.id) AS activeGoals, concat(um.firstName," ",um.lastName) AS psychologist , (case when g.id IS not NULL then 1 ELSE 0 end) isGoalSet, ifnull(sbm.bookingDate,"-") bookingDate, (case when sbm.id IS NULL then "Pending" ELSE "Scheduled" end) sessionStatus, stm.startTime, stm.endTime',
         )
         .where(
           'usm.specializationId = ' +
