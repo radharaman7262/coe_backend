@@ -648,8 +648,9 @@ export class OtService {
       const now = new Date(
         new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }),
       );
-      const date = formatDate(new Date());
-      const time = formatTime(new Date());
+      const date = formatDate(now);
+      const time = formatTime(now);
+      console.log('\n', time);
 
       let query = this.transferMappingRepository
         .createQueryBuilder('tm')
