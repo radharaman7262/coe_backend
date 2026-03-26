@@ -674,7 +674,7 @@ export class OtService {
             userSpecializationId +
             ' AND usm.userId = ' +
             userId +
-            ' and (sbm.bookingDate >= "' +
+            ' and (sbm.bookingDate > "' +
             date +
             '" or (sbm.bookingDate = "' +
             date +
