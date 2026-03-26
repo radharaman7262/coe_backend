@@ -757,7 +757,6 @@ export class ClinicalPsychologistService {
       if (!table) {
         throw new HttpException('No form Found', HttpStatus.BAD_REQUEST);
       }
-      console.log(table);
 
       const tableData = await this.connection.query(
         `select * from ${table.tableName} where studentId = ${studentId} and createdBy = ${userId}`,
