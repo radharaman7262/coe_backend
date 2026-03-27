@@ -580,6 +580,10 @@ export class AdminService {
           // 'u.lastName AS psyLastName',
           'em.name as name',
         ])
+        .andWhere(
+          '(sb.toSpecializationId = :id OR sb.toSpecializationId IS NULL)',
+          { id: 1 },
+        )
         .orderBy('sb.bookingDate', 'DESC')
         .limit(limit)
         .offset(offset)
