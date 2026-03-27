@@ -1529,7 +1529,8 @@ export class ClinicalPsychologistService {
           'fm.parentId AS parentId',
         ])
         .addSelect(
-          'CASE WHEN fst.id IS NULL THEN false ELSE true END',
+          //   'CASE WHEN fst.id IS NULL THEN false ELSE true END', // for sanyam
+          'CASE WHEN fst.id IS NULL THEN 0 ELSE 1 END',
           'isSelected',
         )
         .orderBy('fm.priority', 'ASC')
