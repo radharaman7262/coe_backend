@@ -227,11 +227,10 @@ export class StudentsService {
 
   async states() {
     try {
-      const response = await axios.get(
-        'https://api-pi.projectinclusion.in/api/State',
-      );
+      const url = `${process.env.PI_API_BASE_URL}/State`;
 
-      // Direct API response
+      const response = await axios.get(url);
+
       return response.data;
     } catch (err) {
       if (err.status) throw err;
@@ -244,7 +243,7 @@ export class StudentsService {
 
   async districtByStateId(stateId: number) {
     try {
-      const url = `https://api-pi.projectinclusion.in/api/District/GetDistrictByState/${stateId}`;
+      const url = `${process.env.PI_API_BASE_URL}/District/GetDistrictByState/${stateId}`;
 
       const response = await axios.get(url);
 
@@ -260,7 +259,7 @@ export class StudentsService {
 
   async blockByDistrictId(districtId: number) {
     try {
-      const url = `https://api-pi.projectinclusion.in/api/Block/GetBlockByDistrict/${districtId}`;
+      const url = `${process.env.PI_API_BASE_URL}/Block/GetBlockByDistrict/${districtId}`;
 
       const response = await axios.get(url);
 
