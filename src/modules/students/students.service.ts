@@ -20,6 +20,7 @@ import {
 } from '../slots/entities/slot.entity';
 import { Student } from './entities/student.entity';
 import { EducatorMaster } from '../special-educator/entities/educator.entity';
+import axios from 'axios';
 
 @Injectable()
 export class StudentsService {
@@ -215,6 +216,55 @@ export class StudentsService {
       const studentAssessment = await query.groupBy('sbm.id').getRawMany();
 
       return studentAssessment;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async states() {
+    try {
+      const response = await axios.get(
+        'https://api-pi.projectinclusion.in/api/State',
+      );
+
+      // Direct API response
+      return response.data;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async districtByStateId(stateId: number) {
+    try {
+      const url = `https://api-pi.projectinclusion.in/api/District/GetDistrictByState/${stateId}`;
+
+      const response = await axios.get(url);
+
+      return response.data;
+    } catch (err) {
+      if (err.status) throw err;
+      if (err.response) {
+        throw new HttpException(err.response.data.error, err.response.status);
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  async blockByDistrictId(districtId: number) {
+    try {
+      const url = `https://api-pi.projectinclusion.in/api/Block/GetBlockByDistrict/${districtId}`;
+
+      const response = await axios.get(url);
+
+      return response.data;
     } catch (err) {
       if (err.status) throw err;
       if (err.response) {

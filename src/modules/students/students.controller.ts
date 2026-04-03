@@ -29,6 +29,24 @@ export class StudentsController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Get('states')
+  async states() {
+    return this.studentsService.states();
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('district/:stateId')
+  async districtByStateId(@Param('stateId') stateId: number) {
+    return this.studentsService.districtByStateId(Number(stateId));
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('block/:districtId')
+  async blockByDistrictId(@Param('districtId') districtId: number) {
+    return this.studentsService.blockByDistrictId(Number(districtId));
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.studentsService.findOne(+id);

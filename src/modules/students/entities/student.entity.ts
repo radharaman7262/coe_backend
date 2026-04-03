@@ -118,6 +118,30 @@ export class Student extends Base {
 
   @OneToOne(() => CpChildInformation, (cp) => cp.student)
   cpChildInformation: CpChildInformation;
+
+  @Column({ type: 'int', nullable: true })
+  stateId: number;
+
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  stateName: string;
+
+  @Column({ type: 'int', nullable: true })
+  districtId: number;
+
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  districtName: string;
+
+  @Column({ type: 'int', nullable: true })
+  blockId: number;
+
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  blockName: string;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  address: string;
+
+  @Column({ type: 'varchar', length: 10, nullable: true })
+  pincode: string;
 }
 
 @Entity({ name: 'studentdocumentmapping' })
