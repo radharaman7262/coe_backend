@@ -22,7 +22,8 @@ export class StudentsController {
   create(@Body() createStudentDto: CreateStudentDto) {
     return this.studentsService.create(createStudentDto);
   }
-  //FIND ALL ABC
+
+  //FIND ALL
   @Get()
   findAll() {
     return this.studentsService.findAll();
