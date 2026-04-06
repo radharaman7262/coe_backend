@@ -153,6 +153,14 @@ export class AdminService {
       student.status = 1;
       student.createdBy = uid;
       student.schoolType = createStudentDto.schoolType ?? null;
+      student.stateId = createStudentDto.stateId ?? null;
+      student.stateName = createStudentDto.stateName ?? null;
+      student.districtId = createStudentDto.districtId ?? null;
+      student.districtName = createStudentDto.districtName ?? null;
+      student.blockId = createStudentDto.blockId ?? null;
+      student.blockName = createStudentDto.blockName ?? null;
+      student.address = createStudentDto.address ?? null;
+      student.pincode = createStudentDto.pincode ?? null;
 
       const savedStudent = await this.studentRepository.save(student);
 

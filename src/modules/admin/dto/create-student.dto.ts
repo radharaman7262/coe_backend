@@ -92,4 +92,38 @@ export class CreateStudentDto {
   @IsEnum(SchoolType)
   @Type(() => Number)
   schoolType?: number;
+
+  @IsNotEmpty()
+  @IsNumber()
+  stateId: number;
+
+  @IsNotEmpty()
+  @IsString()
+  stateName: string;
+
+  @IsNotEmpty()
+  @IsNumber()
+  districtId: number;
+
+  @IsNotEmpty()
+  @IsString()
+  districtName: string;
+
+  @IsNotEmpty()
+  @IsNumber()
+  blockId: number;
+
+  @IsNotEmpty()
+  @IsString()
+  blockName: string;
+
+  @IsOptional()
+  @IsString()
+  address: string;
+
+  @IsOptional()
+  @Matches(/^[0-9]{6}$/, {
+    message: 'Pincode must be exactly 6 digits',
+  })
+  pincode: string;
 }
