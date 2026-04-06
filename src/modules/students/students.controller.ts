@@ -23,6 +23,7 @@ export class StudentsController {
     return this.studentsService.create(createStudentDto);
   }
 
+  //FIND ALL
   @Get()
   findAll() {
     return this.studentsService.findAll();
