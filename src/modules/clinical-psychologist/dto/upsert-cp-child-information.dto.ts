@@ -88,4 +88,8 @@ export class UpsertCpChildInformationDto {
   @IsOptional()
   @IsString()
   languageSpoken?: string;
+
+  @IsOptional()
+  @IsString()
+  briefHistory?: string;
 }
