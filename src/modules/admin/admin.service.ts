@@ -149,6 +149,7 @@ export class AdminService {
       student.language = createStudentDto.languageId
         ? ({ id: createStudentDto.languageId } as any)
         : null;
+      student.center = center.id ? ({ id: center.id } as any) : null;
 
       student.status = 1;
       student.createdBy = uid;

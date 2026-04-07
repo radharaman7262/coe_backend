@@ -1,4 +1,5 @@
 import { Base } from 'src/modules/base';
+import { CenterMaster } from 'src/modules/center/entities/center.entity';
 import { CpChildInformation } from 'src/modules/clinical-psychologist/entities/cpChildInformation.entity';
 import { UserMaster } from 'src/modules/users/entities/user.entity';
 import { Entity, Column, ManyToOne, JoinColumn, OneToOne } from 'typeorm';
@@ -142,6 +143,10 @@ export class Student extends Base {
 
   @Column({ type: 'varchar', length: 10, nullable: true })
   pincode: string;
+
+  @ManyToOne(() => CenterMaster, { nullable: true })
+  @JoinColumn({ name: 'centerId' })
+  center: CenterMaster | null;
 }
 
 @Entity({ name: 'studentdocumentmapping' })
