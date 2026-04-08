@@ -128,4 +128,7 @@ export class CpChildInformation {
 
   @Column({ type: 'varchar', length: 50, nullable: true })
   languageSpoken: string;
+
+  @Column({ type: 'text', nullable: true })
+  briefHistory: string;
 }
