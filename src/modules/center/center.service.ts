@@ -96,8 +96,14 @@ export class CenterService {
     try {
       const query = this.centerMasterRepository
         .createQueryBuilder('cm')
+        .leftJoin('usermaster', 'um', 'um.id = cm.userId')
         .where('cm.status = :status', { status: 1 })
-        .andWhere('cm.userId IS NULL')
+        // .andWhere('cm.userId IS NULL')
+        .andWhere(
+          `cm.userId IS NULL
+          OR ( um.status = :inactiveStatus)`,
+          { inactiveStatus: StatusType.Inactive },
+        ) // updated this andWhere condition so that center dropdown in create admin also shows the centers whose admins are deactivated.
         .select(['cm.id AS centerId', 'cm.name AS name']);
 
       // Search by center name
@@ -123,7 +129,8 @@ export class CenterService {
           "CONCAT(um.firstName, ' ', COALESCE(um.lastName, '')) AS fullName",
         ])
         .where('rm.name = :roleName', { roleName: Role.CenterAdmin })
-        .andWhere('um.status = :status', { status: StatusType.Active });
+        .andWhere('um.status = :status', { status: StatusType.Active })
+        .andWhere('um.centerId IS NULL');
 
       if (search) {
         query.andWhere("CONCAT(um.firstName, ' ', um.lastName) LIKE :search", {
@@ -938,5 +945,63 @@ export class CenterService {
       .split('')
       .sort(() => Math.random() - 0.5)
       .join('');
+  }
+
+  async centerAdminTrackingListWithPagination(
+    page: number,
+    limit: number,
+    search?: string,
+  ) {
+    try {
+      const offset = (page - 1) * limit;
+
+      const query = this.centerMasterRepository
+        .createQueryBuilder('cm')
+        .leftJoin('usermaster', 'um', 'um.id = cm.userId')
+        .leftJoin('userspecializationmapping', 'usm', 'usm.createdBy = um.id')
+        .leftJoin('studentmaster', 'sm', 'sm.createdBy = cm.userId')
+        .select([
+          'cm.id AS centerId',
+          'cm.name AS centerName',
+          'um.id AS centerAdminId',
+          "CONCAT(um.firstName, ' ', COALESCE(um.lastName, '')) AS centerAdmin",
+          'COUNT(DISTINCT usm.id) AS staffCount',
+          'COUNT(DISTINCT sm.id) AS studentCount',
+        ])
+        .where('cm.status = :status', { status: StatusType.Active })
+        .groupBy('cm.id')
+        .limit(limit)
+        .offset(offset);
+
+      if (search) {
+        query.andWhere('cm.name LIKE :search', {
+          search: `%${search}%`,
+        });
+      }
+
+      const results = await query.getRawMany();
+
+      const totalQuery = this.centerMasterRepository
+        .createQueryBuilder('cm')
+        .where('cm.status = :status', { status: StatusType.Active });
+
+      if (search) {
+        totalQuery.andWhere('cm.name LIKE :search', {
+          search: `%${search}%`,
+        });
+      }
+
+      const totalCount = await totalQuery.getCount();
+
+      return {
+        results,
+        page,
+        limit,
+        totalCount,
+      };
+    } catch (err) {
+      if (err.status) throw err;
+      throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
+    }
   }
 }
