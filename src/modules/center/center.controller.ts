@@ -112,6 +112,18 @@ export class CenterController {
     type: String,
     description: 'Search by center  name',
   })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    type: Number,
+    description: 'Page number (default: 1)',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    type: Number,
+    description: 'Items per page (default: 10)',
+  })
   centerAdminTrackingListWithPagination(
     @Query('search') search?: string,
     @Query('page') page = 1,
