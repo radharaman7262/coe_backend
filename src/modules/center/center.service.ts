@@ -8,7 +8,7 @@ import {
 import { CreateCenterDto } from './dto/create-center.dto';
 import { UpdateCenterDto } from './dto/update-center.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Connection, Not, Repository } from 'typeorm';
+import { Connection, Not, QueryRunner, Repository } from 'typeorm';
 import { CenterMaster } from './entities/center.entity';
 import {
   CreateCenterAdminDto,
@@ -31,6 +31,7 @@ import {
   centerAdminListQuery,
 } from 'src/utils/rawQueries';
 import { EducatorMaster } from '../special-educator/entities/educator.entity';
+import { UserMasterHistory } from '../users/entities/usermasterhistory.entity';
 
 @Injectable()
 export class CenterService {
@@ -353,6 +354,68 @@ export class CenterService {
           HttpStatus.BAD_REQUEST,
         );
       }
+      if (createCenterAdminDto.centerId) {
+        const user = await queryRunner.manager.findOne(UserMaster, {
+          where: {
+            centerId: { id: createCenterAdminDto.centerId },
+            role: { id: createCenterAdminDto.roleId },
+          },
+          relations: ['role', 'userType', 'centerId'],
+        });
+        if (user && user.status == 1) {
+          throw new HttpException(
+            'Admin already active for this center.',
+            HttpStatus.BAD_REQUEST,
+          );
+        }
+        // If the existing user is inactive, we can allow creating a new admin for the center and call this fuction to update the existing the data.
+        if (user && user.status == 0) {
+          // Save the old user Data in history table before update
+          await this.saveUserHistoryMapping(queryRunner, user, uid);
+
+          // Check if specialization Id is for center-admin then not update/create in user specialization mapping
+          // If specialization Id is != center-admin
+          // then check the existing user specialization mapping
+          // if same specializationId  then not update/create else create new record in user specialization mapping
+          // and update also usermaster data
+          //  Generate random 8-character password
+          const randomPassword = this.generatePassword();
+
+          //  Hash password
+          const hashedPassword = await bcrypt.hash(randomPassword, 10);
+          // update usermaster
+          user.firstName = createCenterAdminDto.firstName;
+          user.lastName = createCenterAdminDto.lastName;
+          user.email = createCenterAdminDto.email;
+          user.phone = createCenterAdminDto.phone;
+          user.status = 1;
+          user.updatedBy = { id: uid } as UserMaster;
+          user.password = hashedPassword;
+
+          await queryRunner.manager.save(UserMaster, user);
+
+          // handle specialization mapping
+          await this.handleUserSpecializationMapping(
+            queryRunner,
+            Number(user.id),
+            Number(createCenterAdminDto.specializationId),
+            Number(uid),
+            7,
+          );
+
+          await queryRunner.commitTransaction();
+          await this.sendStaffEmail(
+            createCenterAdminDto.email,
+            `${createCenterAdminDto.firstName} ${createCenterAdminDto.lastName}`,
+            randomPassword,
+          );
+          return {
+            message: 'Center admin created successfully',
+            tempPassword: randomPassword, // send via email/SMS
+          };
+        }
+      }
+
       // Get UserTypeId
       const role = await queryRunner.manager.findOne(RoleMaster, {
         where: { id: createCenterAdminDto.roleId },
@@ -382,7 +445,11 @@ export class CenterService {
       const savedUser = await queryRunner.manager.save(UserMaster, user);
 
       // Save specialization mapping
-      if (createCenterAdminDto.specializationId) {
+      // If Specialization Id is != center-admin then not create a staff
+      if (
+        createCenterAdminDto.specializationId &&
+        createCenterAdminDto.specializationId != '7'
+      ) {
         const specializationEntities = queryRunner.manager.create(
           UserSpecializationMapping,
           {
@@ -462,6 +529,109 @@ export class CenterService {
     } finally {
       await queryRunner.release();
     }
+  }
+
+  // Save In UserMasterHistory
+  async saveUserHistoryMapping(
+    queryRunner: QueryRunner,
+    user: UserMaster,
+    uid: number,
+  ): Promise<UserMasterHistory> {
+    const userId = Number(user.id);
+
+    let history = await queryRunner.manager.findOne(UserMasterHistory, {
+      where: { userId },
+    });
+
+    if (history) {
+      // update existing row
+      history.roleId = user.role?.id ? Number(user.role.id) : null;
+      history.userTypeId = user.userType?.id ? Number(user.userType.id) : null;
+      history.firstName = user.firstName ?? null;
+      history.lastName = user.lastName ?? null;
+      history.email = user.email ?? null;
+      history.phone = user.phone ?? null;
+      history.password = user.password ?? null;
+      history.isEmailSent = user.isEmailSent ?? 0;
+      history.status = user.status ?? 1;
+      history.token = user.token ?? null;
+      history.centerId = user.centerId?.id ? Number(user.centerId.id) : null;
+      history.isAdmin = user.isAdmin ?? 0;
+      history.createdBy = user.createdBy?.id ? Number(user.createdBy.id) : null;
+      history.updatedBy = uid
+        ? Number(uid)
+        : user.updatedBy?.id
+          ? Number(user.updatedBy.id)
+          : null;
+    } else {
+      // insert new row
+      history = new UserMasterHistory();
+      history.userId = userId;
+      history.roleId = user.role?.id ? Number(user.role.id) : null;
+      history.userTypeId = user.userType?.id ? Number(user.userType.id) : null;
+      history.firstName = user.firstName ?? null;
+      history.lastName = user.lastName ?? null;
+      history.email = user.email ?? null;
+      history.phone = user.phone ?? null;
+      history.password = user.password ?? null;
+      history.isEmailSent = user.isEmailSent ?? 0;
+      history.status = user.status ?? 1;
+      history.token = user.token ?? null;
+      history.centerId = user.centerId?.id ? Number(user.centerId.id) : null;
+      history.isAdmin = user.isAdmin ?? 0;
+      history.createdBy = user.createdBy?.id ? Number(user.createdBy.id) : null;
+      history.updatedBy = uid
+        ? Number(uid)
+        : user.updatedBy?.id
+          ? Number(user.updatedBy.id)
+          : null;
+    }
+
+    return await queryRunner.manager.save(UserMasterHistory, history);
+  }
+  // Handle User Specialization Mapping
+  async handleUserSpecializationMapping(
+    queryRunner: QueryRunner,
+    userId: number,
+    specializationId: number,
+    uid: number,
+    centerAdminSpecializationId: number, // pass your center admin specialization id
+  ): Promise<void> {
+    // 1. If specialization is center-admin, skip mapping
+    if (Number(specializationId) == Number(centerAdminSpecializationId)) {
+      return;
+    }
+
+    // 2. Check if same specialization already exists for this user
+    const existingMapping = await queryRunner.manager.findOne(
+      UserSpecializationMapping,
+      {
+        where: {
+          user: { id: userId.toString() },
+          specialization: { id: specializationId.toString() },
+        },
+        relations: ['user', 'specialization'],
+      },
+    );
+
+    // 3. If already exists, do nothing
+    if (existingMapping) {
+      return;
+    }
+
+    // 4. Else create new specialization mapping
+    const specializationMapping = new UserSpecializationMapping();
+    specializationMapping.user = { id: userId.toString() } as UserMaster;
+    specializationMapping.specialization = {
+      id: specializationId.toString(),
+    } as SpecializationMaster;
+    specializationMapping.createdBy = { id: uid.toString() } as UserMaster;
+    specializationMapping.updatedBy = { id: uid.toString() } as UserMaster;
+
+    await queryRunner.manager.save(
+      UserSpecializationMapping,
+      specializationMapping,
+    );
   }
 
   async updateStatus(id: string, status: number, uid: any) {

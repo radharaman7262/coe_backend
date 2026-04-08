@@ -12,6 +12,7 @@ import {
   SpecializationMaster,
 } from '../roles/entities/role.entity';
 import { EducatorMaster } from '../special-educator/entities/educator.entity';
+import { UserMasterHistory } from '../users/entities/usermasterhistory.entity';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { EducatorMaster } from '../special-educator/entities/educator.entity';
       UserSpecializationMapping,
       RoleMaster,
       EducatorMaster,
+      UserMasterHistory,
     ]),
   ],
   controllers: [CenterController],
