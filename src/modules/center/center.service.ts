@@ -95,8 +95,14 @@ export class CenterService {
     try {
       const query = this.centerMasterRepository
         .createQueryBuilder('cm')
+        .leftJoin('usermaster', 'um', 'um.id = cm.userId')
         .where('cm.status = :status', { status: 1 })
-        .andWhere('cm.userId IS NULL')
+        // .andWhere('cm.userId IS NULL')
+        .andWhere(
+          `cm.userId IS NULL
+          OR ( um.status = :inactiveStatus)`,
+          { inactiveStatus: StatusType.Inactive },
+        ) // updated this andWhere condition so that center dropdown in create admin also shows the centers whose admins are deactivated.
         .select(['cm.id AS centerId', 'cm.name AS name']);
 
       // Search by center name
@@ -122,7 +128,8 @@ export class CenterService {
           "CONCAT(um.firstName, ' ', COALESCE(um.lastName, '')) AS fullName",
         ])
         .where('rm.name = :roleName', { roleName: Role.CenterAdmin })
-        .andWhere('um.status = :status', { status: StatusType.Active });
+        .andWhere('um.status = :status', { status: StatusType.Active })
+        .andWhere('um.centerId IS NULL');
 
       if (search) {
         query.andWhere("CONCAT(um.firstName, ' ', um.lastName) LIKE :search", {
