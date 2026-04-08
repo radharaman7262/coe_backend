@@ -105,6 +105,37 @@ export class CenterController {
     );
   }
 
+  @Get('track')
+  @ApiQuery({
+    name: 'search',
+    required: false,
+    type: String,
+    description: 'Search by center  name',
+  })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    type: Number,
+    description: 'Page number (default: 1)',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    type: Number,
+    description: 'Items per page (default: 10)',
+  })
+  centerAdminTrackingListWithPagination(
+    @Query('search') search?: string,
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+  ) {
+    return this.centerService.centerAdminTrackingListWithPagination(
+      Number(page),
+      Number(limit),
+      search,
+    );
+  }
+
   @Get(':id')
   centerById(@Param('id') id: string) {
     return this.centerService.centerById(id);

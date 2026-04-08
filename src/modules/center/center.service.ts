@@ -776,4 +776,62 @@ export class CenterService {
       .sort(() => Math.random() - 0.5)
       .join('');
   }
+
+  async centerAdminTrackingListWithPagination(
+    page: number,
+    limit: number,
+    search?: string,
+  ) {
+    try {
+      const offset = (page - 1) * limit;
+
+      const query = this.centerMasterRepository
+        .createQueryBuilder('cm')
+        .leftJoin('usermaster', 'um', 'um.id = cm.userId')
+        .leftJoin('userspecializationmapping', 'usm', 'usm.createdBy = um.id')
+        .leftJoin('studentmaster', 'sm', 'sm.createdBy = cm.userId')
+        .select([
+          'cm.id AS centerId',
+          'cm.name AS centerName',
+          'um.id AS centerAdminId',
+          "CONCAT(um.firstName, ' ', COALESCE(um.lastName, '')) AS centerAdmin",
+          'COUNT(DISTINCT usm.id) AS staffCount',
+          'COUNT(DISTINCT sm.id) AS studentCount',
+        ])
+        .where('cm.status = :status', { status: StatusType.Active })
+        .groupBy('cm.id')
+        .limit(limit)
+        .offset(offset);
+
+      if (search) {
+        query.andWhere('cm.name LIKE :search', {
+          search: `%${search}%`,
+        });
+      }
+
+      const results = await query.getRawMany();
+
+      const totalQuery = this.centerMasterRepository
+        .createQueryBuilder('cm')
+        .where('cm.status = :status', { status: StatusType.Active });
+
+      if (search) {
+        totalQuery.andWhere('cm.name LIKE :search', {
+          search: `%${search}%`,
+        });
+      }
+
+      const totalCount = await totalQuery.getCount();
+
+      return {
+        results,
+        page,
+        limit,
+        totalCount,
+      };
+    } catch (err) {
+      if (err.status) throw err;
+      throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
+    }
+  }
 }
