@@ -820,7 +820,6 @@ export class CenterService {
           search: `%${search}%`,
         });
       }
-      console.log(results);
 
       const totalCount = await totalQuery.getCount();
 
