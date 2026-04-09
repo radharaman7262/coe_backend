@@ -97,7 +97,11 @@ export class UsersService {
     }
   }
 
-  async login(email: string, password: string, specializationId: string = '0') {
+  async loginrahul(
+    email: string,
+    password: string,
+    specializationId: string = '0',
+  ) {
     try {
       const user: any = await this.userRepository
         .createQueryBuilder('user')
@@ -124,7 +128,8 @@ export class UsersService {
       }
 
       let userSpecializationId: number;
-
+      let specializationList: any[] = [];
+      console.log('user.userSpecializations', user.userSpecializations);
       if (user.userSpecializations.length > 0) {
         userSpecializationId = +user.userSpecializations[0].specialization.id;
         user.userSpecializations = user.userSpecializations[0].specialization;
@@ -213,7 +218,203 @@ export class UsersService {
       throw new HttpException(err, HttpStatus.BAD_REQUEST);
     }
   }
+  // Multiple specialization login will be implemented in future as per requirement. Current login will work as it is for all users including admin and center admin.
+  async login(email: string, password: string, specializationId: string = '0') {
+    try {
+      const user: any = await this.userRepository
+        .createQueryBuilder('user')
+        .innerJoinAndSelect('user.userType', 'utm')
+        .innerJoinAndSelect('user.role', 'rm')
+        .leftJoinAndSelect('user.userSpecializations', 'usm')
+        .leftJoinAndSelect('usm.specialization', 's')
+        .leftJoinAndSelect('user.EducatorMaster', 'em')
+        .where('user.email = :email', { email })
+        .getOne();
 
+      if (!user) {
+        throw new HttpException('User Not Found', HttpStatus.NOT_FOUND);
+      }
+
+      if (user.status !== 1 && user.status !== 3) {
+        throw new HttpException('Inactive user', HttpStatus.UNAUTHORIZED);
+      }
+
+      if (!user.password) {
+        throw new HttpException('Password not set', HttpStatus.UNAUTHORIZED);
+      }
+
+      const passwordStatus = await bcrypt.compare(password, user.password);
+
+      if (!passwordStatus) {
+        throw new HttpException('Invalid Credentials', HttpStatus.UNAUTHORIZED);
+      }
+
+      // ============================================
+      // 1. Build specialization list
+      // ============================================
+      let specializationList: any[] = [];
+      let userSpecializationId: number = 0;
+
+      if (user.userSpecializations?.length > 0) {
+        specializationList = user.userSpecializations
+          .map((item) => item.specialization)
+          .filter(
+            (item, index, self) =>
+              item && index === self.findIndex((s) => s.id === item.id),
+          );
+      }
+
+      // If admin/center admin and specialization 7 not present, add it manually
+      if (
+        (user.isAdmin == 1 || +user.role.id == 2) &&
+        !specializationList.find((item) => Number(item.id) === 7)
+      ) {
+        const centerAdminSpecialization =
+          await this.specializationMasterRepository.findOne({
+            where: { id: '7' },
+          });
+
+        if (centerAdminSpecialization) {
+          specializationList.push(centerAdminSpecialization);
+        }
+      }
+
+      // If still no specialization and user is admin, force 7
+      if (
+        specializationList.length === 0 &&
+        (user.isAdmin == 1 || +user.role.id == 2)
+      ) {
+        const centerAdminSpecialization =
+          await this.specializationMasterRepository.findOne({
+            where: { id: '7' },
+          });
+
+        specializationList = centerAdminSpecialization
+          ? [centerAdminSpecialization]
+          : [];
+      }
+
+      // ============================================
+      // 2. Decide selected specialization + askSpecialization
+      // ============================================
+      let askSpecialization = 0;
+
+      if (+specializationId > 0) {
+        // specialization selected from frontend
+        userSpecializationId = +specializationId;
+        askSpecialization = 0;
+
+        // show only selected specialization in response
+        const selectedSpecialization = specializationList.find(
+          (item) => Number(item.id) === userSpecializationId,
+        );
+
+        user.userSpecializations = selectedSpecialization
+          ? [selectedSpecialization]
+          : [];
+      } else {
+        // no specialization selected from frontend
+
+        if (specializationList.length === 1) {
+          // only one specialization -> direct login
+          userSpecializationId = Number(specializationList[0].id);
+          askSpecialization = 0;
+
+          user.userSpecializations = specializationList;
+        } else if (specializationList.length > 1) {
+          // multiple specializations -> ask user
+          userSpecializationId = 0;
+          askSpecialization = 1;
+
+          user.userSpecializations = specializationList;
+        } else if (user.isAdmin == 1 || +user.role.id == 2) {
+          // admin only -> default center admin
+          userSpecializationId = 7;
+          askSpecialization = 0;
+
+          user.userSpecializations = specializationList;
+        } else {
+          user.userSpecializations = [];
+        }
+      }
+
+      // ============================================
+      // 3. Set role based on selected specialization
+      // ============================================
+      if (userSpecializationId == 7) {
+        const roleData = await this.roleMasterRepository.findOne({
+          where: { id: '2' },
+        });
+
+        if (roleData) {
+          user.role = roleData;
+        }
+      } else if (userSpecializationId > 0) {
+        const roleData = await this.roleMasterRepository.findOne({
+          where: { id: '3' },
+        });
+
+        if (roleData) {
+          user.role = roleData;
+        }
+      }
+
+      user.askSpecialization = askSpecialization;
+
+      // ============================================
+      // 4. Fetch menus only if specialization selected
+      // ============================================
+      const assignedMenus =
+        userSpecializationId > 0
+          ? await this.userRepository.query(
+              `SELECT rmm.roleId, rmm.menuId, mm.name menuName, mm.parentId,
+                    mm.menuLink, mm.priority
+             FROM rolemenumapping rmm
+             INNER JOIN menumaster mm ON mm.id = rmm.menuId
+             WHERE rmm.specializationId = ?
+             ORDER BY mm.priority, rmm.menuId ASC;`,
+              [userSpecializationId],
+            )
+          : [];
+
+      delete user.password;
+      user.assignedMenus = assignedMenus ?? [];
+
+      // ============================================
+      // 5. Fetch admin center data if current role is center admin
+      // ============================================
+      let adminData;
+      if (user?.role?.id == '2') {
+        adminData = await this.centerMasterRepository.find({
+          where: { user: { id: user?.id } },
+        });
+
+        user.adminData = adminData;
+      }
+
+      // ============================================
+      // 6. Generate token
+      // ============================================
+      const token = this.jwtService.sign({
+        userId: user.id,
+        email: user.email,
+        roleId: user.role.id,
+        specializationId: Number(userSpecializationId || 0),
+        userTypeId: user.userType.id,
+      });
+
+      return {
+        token: token,
+        Message: 'Login Successfully',
+        data: user,
+      };
+    } catch (err) {
+      if (err.status) {
+        throw err;
+      }
+      throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
   async validate(email: string) {
     try {
       const users = await this.userRepository
