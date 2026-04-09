@@ -10,6 +10,7 @@ import {
   Put,
   HttpStatus,
   Param,
+  Patch,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { LoginDto } from './dto/login.dto';
@@ -17,6 +18,7 @@ import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 import { UpdatePasswordDto } from './dto/update-password.dto';
 import { ForgotPasswordDto } from './dto/create-user.dto';
 import { ValidateEmailDto } from './dto/validate.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 @Controller('')
 export class UsersController {
@@ -50,5 +52,15 @@ export class UsersController {
   @HttpCode(200)
   async validate(@Body() body: ValidateEmailDto) {
     return this.usersService.validate(body.email);
+  }
+  // New endpoint for changing password
+  @UseGuards(JwtAuthGuard)
+  @Patch('change-password')
+  async changePassword(
+    @Req() req: any,
+    @Body() changePasswordDto: ChangePasswordDto,
+  ) {
+    const userId = req.user.userId; // JWT se user id aayegi
+    return this.usersService.changePassword(userId, changePasswordDto);
   }
 }

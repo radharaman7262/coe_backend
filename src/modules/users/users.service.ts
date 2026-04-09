@@ -5,6 +5,7 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserMaster, UserSpecializationMapping } from './entities/user.entity';
@@ -19,6 +20,7 @@ import {
 import { CommunicationType } from 'src/utils/enums';
 import * as nodemailer from 'nodemailer';
 import { CenterMaster } from '../center/entities/center.entity';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 @Injectable()
 export class UsersService {
@@ -603,4 +605,72 @@ export class UsersService {
       pass: process.env.EMAIL_PASSWORD, // your email password or app password
     },
   });
+
+  async changePassword(userId: number, dto: ChangePasswordDto) {
+    try {
+      const { oldPassword, newPassword, confirmPassword } = dto;
+
+      const user = await this.userRepository
+        .createQueryBuilder('user')
+        .addSelect('user.password')
+        .where('user.id = :userId', { userId })
+        .getOne();
+
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+
+      // confirm password check
+      if (newPassword !== confirmPassword) {
+        throw new BadRequestException(
+          'New password and confirm password do not match',
+        );
+      }
+
+      // old password check
+      const isOldPasswordValid = await bcrypt.compare(
+        oldPassword,
+        user.password,
+      );
+
+      if (!isOldPasswordValid) {
+        throw new UnauthorizedException('Old password is incorrect');
+      }
+
+      // same password check
+      const isSamePassword = await bcrypt.compare(newPassword, user.password);
+
+      if (isSamePassword) {
+        throw new BadRequestException(
+          'New password cannot be same as old password',
+        );
+      }
+
+      // hash password
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+      await this.userRepository.update(userId, {
+        password: hashedPassword,
+      });
+
+      return {
+        success: true,
+        message: 'Password updated successfully',
+      };
+    } catch (error) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof UnauthorizedException ||
+        error instanceof NotFoundException
+      ) {
+        throw error;
+      }
+
+      console.error('Change Password Error:', error);
+
+      throw new InternalServerErrorException(
+        'Something went wrong while updating password',
+      );
+    }
+  }
 }
