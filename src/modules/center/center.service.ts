@@ -1048,7 +1048,7 @@ export class CenterService {
         .createQueryBuilder('u')
         .leftJoin('educatormaster', 'edu', 'edu.userId = u.id')
         .where('u.roleId NOT IN (:...excludedRoles)', {
-          excludedRoles: [1, 2],
+          excludedRoles: [1],
         })
         .andWhere('u.status IN (0,1)')
         .andWhere('edu.createdBy = :centerAdminId', { centerAdminId })
