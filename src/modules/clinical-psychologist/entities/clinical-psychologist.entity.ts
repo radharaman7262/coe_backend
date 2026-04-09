@@ -736,6 +736,8 @@ export class CpsPlayHistory extends Base {
   @Column({ type: 'varchar', nullable: true }) playPreference: string;
   @Column({ type: 'varchar', nullable: true }) knowledgeOfGames: string;
   @Column({ type: 'varchar', nullable: true }) behaviourInGroup: string;
+  @Column({ type: 'text', nullable: true }) playPreferenceNote: string;
+
   @Column({ type: 'text', nullable: true }) specialLikesDislikes: string;
 
   @Column({ type: 'varchar', nullable: true }) percentage: string;
@@ -857,6 +859,7 @@ export class CpsDiagnosis extends Base {
   @Column({ type: 'text', nullable: true }) diagnosis: string;
   @Column({ type: 'text', nullable: true }) recommendation: string;
   @Column({ type: 'varchar', nullable: true }) percentage: string;
+  @Column({ type: 'text', nullable: true }) notes: string;
 
   // Status
   @Column({
