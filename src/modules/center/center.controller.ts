@@ -193,4 +193,21 @@ export class CenterController {
       createCenterAdminDto,
     );
   }
+
+  @Get('staff/:centerAdminId')
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  async getStaffList(
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+    @Param('centerAdminId') centerAdminId: string,
+    @Req() req: Request,
+  ) {
+    const adminId = (req as any).user?.userId;
+    return this.centerService.getStaffListByAdminId(
+      Number(page),
+      Number(limit),
+      +centerAdminId,
+    );
+  }
 }

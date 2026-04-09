@@ -1004,4 +1004,81 @@ export class CenterService {
       throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
     }
   }
+
+  async getStaffListByAdminId(
+    page: number,
+    limit: number,
+    centerAdminId: number,
+  ) {
+    try {
+      const skip = (page - 1) * limit;
+
+      const qb = this.userMasterRepository
+        .createQueryBuilder('u')
+        .leftJoin('rolemaster', 'r', 'r.id = u.roleId')
+        .leftJoin('userspecializationmapping', 'usm', 'usm.userId = u.id')
+        .leftJoin(
+          'specializationmaster',
+          'spec',
+          'spec.id = usm.specializationId',
+        )
+        .leftJoin('educatormaster', 'edu', 'edu.userId = u.id')
+        .leftJoin('slotbookingmaster', 'sb', 'sb.userId = u.id')
+        .where('u.roleId NOT IN (:...excludedRoles)', {
+          excludedRoles: [1],
+        })
+        .andWhere('edu.createdBy = :centerAdminId', { centerAdminId });
+
+      qb.select([
+        'u.id AS id',
+        'edu.name AS name',
+        'edu.status AS status',
+        'spec.id AS specializationId',
+        'spec.name AS specializationName',
+        'COUNT(DISTINCT sb.studentId) AS assignedStudents',
+      ])
+        .groupBy('u.id')
+        .orderBy('u.createdAt', 'ASC')
+        .offset(skip)
+        .limit(limit);
+
+      const data = await qb.getRawMany();
+
+      const total = await this.userMasterRepository
+        .createQueryBuilder('u')
+        .leftJoin('educatormaster', 'edu', 'edu.userId = u.id')
+        .where('u.roleId NOT IN (:...excludedRoles)', {
+          excludedRoles: [1, 2],
+        })
+        .andWhere('u.status IN (0,1)')
+        .andWhere('edu.createdBy = :centerAdminId', { centerAdminId })
+        .getCount();
+
+      return {
+        total,
+        page,
+        limit,
+        data: data.map((row) => ({
+          id: row.id,
+          name: `${row.name}`,
+          specialist: row.specializationId
+            ? [
+                {
+                  specializationId: Number(row.specializationId),
+                  specialization: row.specializationName,
+                },
+              ]
+            : [],
+          assignedStudents: Number(row.assignedStudents),
+          status: row.status,
+        })),
+      };
+    } catch (error) {
+      console.error('Get Staff List Error:', error);
+      throw new HttpException(
+        'Failed to fetch staff list',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+  }
 }
