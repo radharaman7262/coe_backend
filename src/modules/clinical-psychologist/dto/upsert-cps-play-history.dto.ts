@@ -34,5 +34,10 @@ export class UpsertCpsPlayHistoryDto {
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
+  playPreferenceNote?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
   percentage?: string;
 }

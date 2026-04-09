@@ -24,5 +24,10 @@ export class UpsertCpsDiagnosisDto {
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
+  notes?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
   percentage?: string;
 }
