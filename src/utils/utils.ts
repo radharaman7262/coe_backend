@@ -66,3 +66,30 @@ export function calculateYearDifference(dateString: string): number {
 
   return years;
 }
+
+// ================= BASE64 VALIDATION =================
+export function validateBase64Images(description: string, imageLimit: number) {
+  if (!description) return;
+
+  // ✅ check if base64 image exists at all
+  if (!description.includes('data:image')) return true;
+
+  const base64Images =
+    description.match(/data:image\/(png|jpg|jpeg);base64,([^\"]+)/g) || [];
+
+  // ✅ if no valid base64 pattern found → skip
+  if (base64Images.length === 0) return;
+
+  base64Images.forEach((img) => {
+    const base64Data = img.split(',')[1];
+    if (!base64Data) return;
+
+    const size = Buffer.from(base64Data, 'base64').length;
+
+    if (size > imageLimit * 1024 * 1024) {
+      throw new BadRequestException(
+        `image in genogram must not exceed ${imageLimit}MB`,
+      );
+    }
+  });
+}

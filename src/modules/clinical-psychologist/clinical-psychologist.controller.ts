@@ -3,17 +3,12 @@ import {
   Get,
   Post,
   Body,
-  Patch,
   Param,
-  Delete,
   Req,
   Query,
   UseGuards,
-  Put,
   HttpCode,
   HttpStatus,
-  InternalServerErrorException,
-  BadRequestException,
 } from '@nestjs/common';
 import { ClinicalPsychologistService } from './clinical-psychologist.service';
 import { CreateClinicalPsychologistDto } from './dto/create-clinical-psychologist.dto';
