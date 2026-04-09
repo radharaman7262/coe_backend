@@ -18,7 +18,7 @@ export class Goals {
   @Column({ type: 'varchar', length: 255, nullable: true })
   title: string;
 
-  @Column({ type: 'varchar', length: 255, nullable: true })
+  @Column({ type: 'varchar', length: 1024, nullable: true })
   behaviour: string;
 
   @Column({ type: 'varchar', length: 255, nullable: true })
