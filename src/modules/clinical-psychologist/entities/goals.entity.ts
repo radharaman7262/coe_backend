@@ -17,8 +17,8 @@ export class Goals {
 
   @Column({ type: 'varchar', length: 255, nullable: true })
   title: string;
-
-  @Column({ type: 'varchar', length: 255, nullable: true })
+  // Length of behaviour column is increased to 1024 as per new requirement to accomodate more text in behaviour column.
+  @Column({ type: 'varchar', length: 1024, nullable: true })
   behaviour: string;
 
   @Column({ type: 'varchar', length: 255, nullable: true })
