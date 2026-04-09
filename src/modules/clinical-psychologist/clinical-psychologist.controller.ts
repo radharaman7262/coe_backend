@@ -271,6 +271,7 @@ export class ClinicalPsychologistController {
   @UseGuards(JwtAuthGuard)
   @Post('family-history')
   @ApiOperation({ summary: 'Upsert Family History' })
+  @ApiBody({ type: UpsertCpsFamilyHistoryDto })
   @ApiResponse({ status: 200, description: 'Success' })
   async upsertFamilyHistory(
     @Body() dto: UpsertCpsFamilyHistoryDto,
