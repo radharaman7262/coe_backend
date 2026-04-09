@@ -24,7 +24,7 @@ import {
   UserSpecializationMapping,
 } from '../users/entities/user.entity';
 import { Student } from '../students/entities/student.entity';
-import { calculateOffset } from 'src/utils/utils';
+import { calculateOffset, validateBase64Images } from 'src/utils/utils';
 import { CaseStudyStudentMapping } from './entities/caseStudyStudentMapping.entity';
 import { UpsertCaseStudyDto } from './dto/upsert-case-study.dto';
 import { EducatorMaster } from '../special-educator/entities/educator.entity';
@@ -71,6 +71,7 @@ import { UpsertCpsDiagnosisDto } from './dto/upsert-cps-diagnosis.dto';
 import { CpsHomeEnvironment } from './entities/cpshome.entity';
 import { UpsertHomeDto } from './dto/cps-home.dto';
 import { CenterMaster } from '../center/entities/center.entity';
+import { genogram } from 'src/constants/constants';
 
 @Injectable()
 export class ClinicalPsychologistService {
@@ -948,7 +949,15 @@ export class ClinicalPsychologistService {
     dto: UpsertCpsFamilyHistoryDto,
     loginUserId: number,
   ) {
-    return this.baseUpsert(this.cpsFamilyHistoryRepository, dto, loginUserId);
+    try {
+      // Validate base64
+      validateBase64Images(dto.familyGenogram, genogram);
+
+      return this.baseUpsert(this.cpsFamilyHistoryRepository, dto, loginUserId);
+    } catch (err: any) {
+      if (err.status) throw err;
+      throw new HttpException(err.message || err, HttpStatus.BAD_REQUEST);
+    }
   }
 
   async upsertSocialEnvironmentalHistory(
