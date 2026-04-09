@@ -1009,6 +1009,7 @@ export class CenterService {
     page: number,
     limit: number,
     centerAdminId: number,
+    search?: string,
   ) {
     try {
       const skip = (page - 1) * limit;
@@ -1042,17 +1043,30 @@ export class CenterService {
         .offset(skip)
         .limit(limit);
 
+      if (search) {
+        qb.andWhere('edu.name LIKE :search', {
+          search: `%${search}%`,
+        });
+      }
+
       const data = await qb.getRawMany();
 
-      const total = await this.userMasterRepository
+      const totalQuery = await this.userMasterRepository
         .createQueryBuilder('u')
         .leftJoin('educatormaster', 'edu', 'edu.userId = u.id')
         .where('u.roleId NOT IN (:...excludedRoles)', {
           excludedRoles: [1],
         })
         .andWhere('u.status IN (0,1)')
-        .andWhere('edu.createdBy = :centerAdminId', { centerAdminId })
-        .getCount();
+        .andWhere('edu.createdBy = :centerAdminId', { centerAdminId });
+
+      if (search) {
+        totalQuery.andWhere('edu.name LIKE :search', {
+          search: `%${search}%`,
+        });
+      }
+
+      const total = await totalQuery.getCount();
 
       return {
         total,
@@ -1061,20 +1075,13 @@ export class CenterService {
         data: data.map((row) => ({
           id: row.id,
           name: `${row.name}`,
-          specialist: row.specializationId
-            ? [
-                {
-                  specializationId: Number(row.specializationId),
-                  specialization: row.specializationName,
-                },
-              ]
-            : [],
+          specializationId: Number(row.specializationId),
+          specialization: row.specializationName,
           assignedStudents: Number(row.assignedStudents),
           status: row.status,
         })),
       };
     } catch (error) {
-      console.error('Get Staff List Error:', error);
       throw new HttpException(
         'Failed to fetch staff list',
         HttpStatus.BAD_REQUEST,
