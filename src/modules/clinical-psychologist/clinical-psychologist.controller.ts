@@ -3,17 +3,12 @@ import {
   Get,
   Post,
   Body,
-  Patch,
   Param,
-  Delete,
   Req,
   Query,
   UseGuards,
-  Put,
   HttpCode,
   HttpStatus,
-  InternalServerErrorException,
-  BadRequestException,
 } from '@nestjs/common';
 import { ClinicalPsychologistService } from './clinical-psychologist.service';
 import { CreateClinicalPsychologistDto } from './dto/create-clinical-psychologist.dto';
@@ -276,7 +271,6 @@ export class ClinicalPsychologistController {
   @UseGuards(JwtAuthGuard)
   @Post('family-history')
   @ApiOperation({ summary: 'Upsert Family History' })
-  @ApiBody({ type: UpsertCpsFamilyHistoryDto })
   @ApiResponse({ status: 200, description: 'Success' })
   async upsertFamilyHistory(
     @Body() dto: UpsertCpsFamilyHistoryDto,

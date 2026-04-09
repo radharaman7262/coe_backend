@@ -557,7 +557,7 @@ export class CpsFamilyHistory extends Base {
   @Column({ type: 'varchar', nullable: true })
   familyHistorySpeechHearingDevDelay: string;
   @Column({ type: 'varchar', nullable: true }) consanguinity: string;
-  @Column({ type: 'varchar', nullable: true }) familyGenogram: string;
+  @Column({ type: 'mediumtext', nullable: true }) familyGenogram: string;
   @Column({ type: 'varchar', nullable: true }) percentage: string;
 
   // Status
