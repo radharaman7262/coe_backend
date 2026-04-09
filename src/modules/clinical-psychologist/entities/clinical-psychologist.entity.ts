@@ -736,7 +736,7 @@ export class CpsPlayHistory extends Base {
   @Column({ type: 'varchar', nullable: true }) playPreference: string;
   @Column({ type: 'varchar', nullable: true }) knowledgeOfGames: string;
   @Column({ type: 'varchar', nullable: true }) behaviourInGroup: string;
-  @Column({ type: 'text', nullable: true }) playPreferenceNote: Text;
+  @Column({ type: 'text', nullable: true }) playPreferenceNote: string;
 
   @Column({ type: 'text', nullable: true }) specialLikesDislikes: string;
 
