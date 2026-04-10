@@ -17,6 +17,7 @@ import { UpdateCenterDto } from './dto/update-center.dto';
 import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
 import { CreateCenterAdminDto } from './dto/create-center-admin.dto';
 import { ApiQuery } from '@nestjs/swagger';
+import { GetStudentsQueryDto } from './dto/student.dto';
 
 @UseGuards(JwtAuthGuard)
 @Controller('center')
@@ -224,7 +225,7 @@ export class CenterController {
     name: 'search',
     required: false,
     type: String,
-    description: 'Search by staff name',
+    description: 'Search by student name',
   })
   @ApiQuery({
     name: 'status',
@@ -236,11 +237,10 @@ export class CenterController {
   @ApiQuery({ name: 'limit', required: false })
   getStudentsByStaffId(
     @Param('staffId') staffId: number,
-    @Query('page') page = 1,
-    @Query('limit') limit = 10,
-    @Query('status') status?: number,
-    @Query('search') search?: string,
+    @Query() query: GetStudentsQueryDto,
   ) {
+    const { page, limit, status, search } = query;
+
     return this.centerService.getStudentsByStaffId(
       +staffId,
       +page,

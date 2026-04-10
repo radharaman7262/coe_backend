@@ -1119,7 +1119,7 @@ export class CenterService {
         .where('sbm.userId = :staffId', { staffId })
         .andWhere('sbm.sessionType = :sessionType', { sessionType: 1 });
 
-      if (status !== undefined) {
+      if (status) {
         qb.andWhere('sbm.status = :status', { status });
       }
 
@@ -1139,7 +1139,7 @@ export class CenterService {
         .where('sbm.userId = :staffId', { staffId })
         .andWhere('sbm.sessionType = :sessionType', { sessionType: 1 });
 
-      if (status !== undefined) {
+      if (status) {
         totalQuery.andWhere('sbm.status = :status', { status });
       }
 
@@ -1155,16 +1155,7 @@ export class CenterService {
         page,
         limit,
         total,
-        data: data.map((row) => ({
-          studentId: row.studentId,
-          studentName: row.studentName,
-          gender: row.gender,
-          age: row.age,
-          startTime: row.startTime,
-          endTime: row.endTime,
-          bookingDate: row.bookingDate,
-          status: row.status,
-        })),
+        data,
       };
     } catch (error) {
       throw new HttpException(
