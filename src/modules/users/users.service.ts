@@ -457,7 +457,7 @@ export class UsersService {
       if (!user) {
         throw new NotFoundException('Email not found');
       }
-      const jwtExpireForget = process.env.JWT_EXPIRE_FORGET; // "15m"
+      const jwtExpireForget = process.env.JWT_EXPIRE_FORGET; // "10m"
 
       const token = this.jwtService.sign(
         { userId: user.id },
@@ -530,37 +530,14 @@ export class UsersService {
     }
   }
 
-  async updatePassword(
-    userId: string,
-    newPassword: string,
-    oldPassword: string,
-  ) {
+  async updatePassword(userId: string, newPassword: string) {
     try {
       const user = await this.userRepository.findOne({ where: { id: userId } });
       if (!user) {
         throw new NotFoundException('User not found');
       }
 
-      if (!oldPassword) {
-        throw new HttpException(
-          'Old Password is mandatory',
-          HttpStatus.BAD_REQUEST,
-        );
-      }
-
       const hashedPassword = await bcrypt.hash(newPassword, 10);
-
-      const passwordStatus = await bcrypt.compare(oldPassword, user.password);
-      if (!passwordStatus) {
-        throw new HttpException('Invalid Credentials', HttpStatus.UNAUTHORIZED);
-      }
-
-      if (oldPassword == newPassword) {
-        throw new HttpException(
-          'New and Old Password cannot be same!',
-          HttpStatus.BAD_REQUEST,
-        );
-      }
 
       user.password = hashedPassword;
       await this.userRepository.save(user);
