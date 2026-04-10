@@ -12,8 +12,4 @@ export class UpdatePasswordDto {
     },
   )
   password: string;
-
-  @IsOptional()
-  @IsString()
-  oldPassword: string;
 }
