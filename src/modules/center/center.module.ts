@@ -13,6 +13,7 @@ import {
 } from '../roles/entities/role.entity';
 import { EducatorMaster } from '../special-educator/entities/educator.entity';
 import { UserMasterHistory } from '../users/entities/usermasterhistory.entity';
+import { SlotBookingMaster } from '../slots/entities/slot.entity';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { UserMasterHistory } from '../users/entities/usermasterhistory.entity';
       RoleMaster,
       EducatorMaster,
       UserMasterHistory,
+      SlotBookingMaster,
     ]),
   ],
   controllers: [CenterController],

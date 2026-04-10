@@ -10,7 +10,7 @@ import { UpdateRoleDto } from './dto/update-role.dto';
 import { RoleMaster, SpecializationMaster } from './entities/role.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserTypeMaster } from '../user-type/entities/user-type.entity';
-import { Not, Repository } from 'typeorm';
+import { In, Not, Repository } from 'typeorm';
 import { UserMaster } from '../users/entities/user.entity';
 
 @Injectable()
@@ -204,10 +204,15 @@ export class RolesService {
 
       let specialization;
 
-      // ✅ condition for userType = 2
+      // condition for userType = 2
       if (+user?.userType?.id == 2) {
+        // specialization = await this.specializationMasterRepository.find({
+        //   where: { id: '1' },
+        // });
         specialization = await this.specializationMasterRepository.find({
-          where: { id: '1' },
+          where: {
+            id: Not(In([8])),
+          },
         });
       } else {
         specialization = await this.specializationMasterRepository.find({

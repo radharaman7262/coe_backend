@@ -218,4 +218,35 @@ export class CenterController {
       search,
     );
   }
+
+  @Get('staff/:staffId/students')
+  @ApiQuery({
+    name: 'search',
+    required: false,
+    type: String,
+    description: 'Search by staff name',
+  })
+  @ApiQuery({
+    name: 'status',
+    required: false,
+    type: String,
+    description: 'Search by status',
+  })
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  getStudentsByStaffId(
+    @Param('staffId') staffId: number,
+    @Query('page') page = 1,
+    @Query('limit') limit = 10,
+    @Query('status') status?: number,
+    @Query('search') search?: string,
+  ) {
+    return this.centerService.getStudentsByStaffId(
+      +staffId,
+      +page,
+      +limit,
+      status,
+      search,
+    );
+  }
 }
