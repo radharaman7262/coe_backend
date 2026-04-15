@@ -11,7 +11,7 @@ import {
 import { cache } from 'src/utils/cache';
 import { CaseStudyStudentMapping } from './entities/caseStudyStudentMapping.entity';
 import { CpChildInformation } from './entities/cpChildInformation.entity';
-import { Student } from '../students/entities/student.entity';
+import { LanguageMaster, Student } from '../students/entities/student.entity';
 import {
   CpsDiagnosis,
   CpsFamilyHistory,
@@ -67,6 +67,7 @@ import { CpsHomeEnvironment } from './entities/cpshome.entity';
       TransferMapping,
       CpsHomeEnvironment,
       UserSpecializationMapping,
+      LanguageMaster,
     ]),
   ],
   controllers: [ClinicalPsychologistController],

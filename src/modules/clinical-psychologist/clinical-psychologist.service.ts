@@ -620,6 +620,8 @@ export class ClinicalPsychologistService {
         .leftJoinAndSelect('s.cpChildInformation', 'cp') // relation required
         .leftJoinAndSelect('cp.createdByUser', 'createdByUser')
         .leftJoinAndSelect('cp.updatedByUser', 'updatedByUser')
+        .leftJoinAndSelect('s.language', 'language')
+        //.leftJoinAndSelect('s.cpChildInformation', 'cp') // relation required
         .where('s.id = :studentId', { studentId })
         .getOne();
 
@@ -698,14 +700,15 @@ export class ClinicalPsychologistService {
           record?.cpChildInformation?.precipitatingFactors ?? null,
         perpetuatingFactors:
           record?.cpChildInformation?.perpetuatingFactors ?? null,
-        address: record?.cpChildInformation?.address ?? null,
+        // address: record?.cpChildInformation?.address ?? null,
+        address: record?.address ?? null,
         contact: record?.cpChildInformation?.contact ?? null,
         fatherQualification:
           record?.cpChildInformation?.fatherQualification ?? null,
         motherQualification:
           record?.cpChildInformation?.motherQualification ?? null,
-        languageSpoken: record?.cpChildInformation?.languageSpoken ?? null,
-
+        // languageSpoken: record?.cpChildInformation?.languageSpoken ?? null,
+        languageSpoken: record?.language?.name ?? null,
         // ✅ Student fields (FIXED)
         studentId: record?.id ?? null,
         studentName: record?.name ?? null,
