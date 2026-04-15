@@ -1,14 +1,34 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsOptional } from 'class-validator';
+import { IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class UpsertHomeDto {
   @ApiProperty()
   @IsNumber()
   studentId: number;
 
-  @ApiProperty({ required: false })
   @IsOptional()
-  data?: string;
+  @IsString()
+  parental?: string;
+
+  @IsOptional()
+  @IsString()
+  consistency?: string;
+
+  @IsOptional()
+  @IsString()
+  discipline?: string;
+
+  @IsOptional()
+  @IsString()
+  approval?: string;
+
+  @IsOptional()
+  @IsString()
+  protectiveness?: string;
+
+  @IsOptional()
+  @IsString()
+  deviance?: string;
 
   @ApiProperty({ required: false })
   @IsOptional()
