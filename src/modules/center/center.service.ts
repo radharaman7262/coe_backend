@@ -32,6 +32,7 @@ import {
 } from 'src/utils/rawQueries';
 import { EducatorMaster } from '../special-educator/entities/educator.entity';
 import { UserMasterHistory } from '../users/entities/usermasterhistory.entity';
+import { SlotBookingMaster } from '../slots/entities/slot.entity';
 
 @Injectable()
 export class CenterService {
@@ -46,6 +47,8 @@ export class CenterService {
     private readonly roleMasterRepository: Repository<RoleMaster>,
     @InjectRepository(EducatorMaster)
     private readonly educatorMasterRepository: Repository<EducatorMaster>,
+    @InjectRepository(SlotBookingMaster)
+    private readonly slotBookingRepository: Repository<SlotBookingMaster>,
     private connection: Connection,
   ) {}
 
@@ -1014,6 +1017,12 @@ export class CenterService {
     try {
       const skip = (page - 1) * limit;
 
+      const center = await this.centerMasterRepository
+        .createQueryBuilder('cm')
+        .select(['cm.id AS id', 'cm.name AS name'])
+        .where('cm.userId = :centerAdminId', { centerAdminId })
+        .getRawOne();
+
       const qb = this.userMasterRepository
         .createQueryBuilder('u')
         .leftJoin('rolemaster', 'r', 'r.id = u.roleId')
@@ -1069,6 +1078,8 @@ export class CenterService {
       const total = await totalQuery.getCount();
 
       return {
+        centerId: Number(center.id),
+        centerName: center.name,
         total,
         page,
         limit,
@@ -1084,6 +1095,101 @@ export class CenterService {
     } catch (error) {
       throw new HttpException(
         'Failed to fetch staff list',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+  }
+
+  async getStudentsByStaffId(
+    staffId: number,
+    page: number,
+    limit: number,
+    status?: number,
+    search?: string,
+  ) {
+    try {
+      const offset = (page - 1) * limit;
+
+      const staff = await this.userMasterRepository
+        .createQueryBuilder('um')
+        .leftJoin('educatormaster', 'edu', 'edu.userId = um.id')
+        .leftJoin('userspecializationmapping', 'usm', 'usm.userId = um.id')
+        .leftJoin(
+          'specializationmaster',
+          'spec',
+          'spec.id = usm.specializationId',
+        )
+        .select([
+          'um.id AS staffId',
+          'edu.name AS staffName',
+          'spec.id AS specializationId',
+          'spec.name AS specializationName',
+        ])
+        .where('um.id = :staffId', { staffId })
+        .getRawOne();
+
+      const qb = this.slotBookingRepository
+        .createQueryBuilder('sbm')
+        .innerJoin('studentmaster', 'sm', 'sbm.studentId = sm.id')
+        .leftJoin('slottimemaster', 'stm', 'sbm.slotId = stm.id')
+        .select([
+          'sm.id AS studentId',
+          'sm.name AS studentName',
+          'sm.gender AS gender',
+          'TIMESTAMPDIFF(YEAR, sm.dob, CURDATE()) AS age',
+          'stm.startTime AS startTime',
+          'stm.endTime AS endTime',
+          'sbm.bookingDate AS bookingDate',
+          'sbm.status AS status',
+        ])
+        .where('sbm.userId = :staffId', { staffId })
+        .andWhere('sbm.sessionType = :sessionType', { sessionType: 1 });
+
+      if (status) {
+        qb.andWhere('sbm.status = :status', { status });
+      }
+
+      if (search) {
+        qb.andWhere('sm.name LIKE :search', {
+          search: `%${search}%`,
+        });
+      }
+
+      qb.offset(offset).limit(limit);
+
+      const data = await qb.getRawMany();
+
+      const totalQuery = this.slotBookingRepository
+        .createQueryBuilder('sbm')
+        .innerJoin('studentmaster', 'sm', 'sbm.studentId = sm.id')
+        .where('sbm.userId = :staffId', { staffId })
+        .andWhere('sbm.sessionType = :sessionType', { sessionType: 1 });
+
+      if (status) {
+        totalQuery.andWhere('sbm.status = :status', { status });
+      }
+
+      if (search) {
+        totalQuery.andWhere('sm.name LIKE :search', {
+          search: `%${search}%`,
+        });
+      }
+
+      const total = await totalQuery.getCount();
+
+      return {
+        staffId: Number(staff.staffId),
+        staffName: staff.staffName,
+        specializationId: Number(staff.specializationId),
+        specializationName: staff.specializationName,
+        page,
+        limit,
+        total,
+        data,
+      };
+    } catch (error) {
+      throw new HttpException(
+        'Failed to fetch students',
         HttpStatus.BAD_REQUEST,
       );
     }
