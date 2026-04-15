@@ -1017,6 +1017,12 @@ export class CenterService {
     try {
       const skip = (page - 1) * limit;
 
+      const center = await this.centerMasterRepository
+        .createQueryBuilder('cm')
+        .select(['cm.id AS id', 'cm.name AS name'])
+        .where('cm.userId = :centerAdminId', { centerAdminId })
+        .getRawOne();
+
       const qb = this.userMasterRepository
         .createQueryBuilder('u')
         .leftJoin('rolemaster', 'r', 'r.id = u.roleId')
@@ -1072,6 +1078,8 @@ export class CenterService {
       const total = await totalQuery.getCount();
 
       return {
+        centerId: Number(center.id),
+        centerName: center.name,
         total,
         page,
         limit,
@@ -1101,6 +1109,24 @@ export class CenterService {
   ) {
     try {
       const offset = (page - 1) * limit;
+
+      const staff = await this.userMasterRepository
+        .createQueryBuilder('um')
+        .leftJoin('educatormaster', 'edu', 'edu.userId = um.id')
+        .leftJoin('userspecializationmapping', 'usm', 'usm.userId = um.id')
+        .leftJoin(
+          'specializationmaster',
+          'spec',
+          'spec.id = usm.specializationId',
+        )
+        .select([
+          'um.id AS staffId',
+          'edu.name AS staffName',
+          'spec.id AS specializationId',
+          'spec.name AS specializationName',
+        ])
+        .where('um.id = :staffId', { staffId })
+        .getRawOne();
 
       const qb = this.slotBookingRepository
         .createQueryBuilder('sbm')
@@ -1152,6 +1178,10 @@ export class CenterService {
       const total = await totalQuery.getCount();
 
       return {
+        staffId: Number(staff.staffId),
+        staffName: staff.staffName,
+        specializationId: Number(staff.specializationId),
+        specializationName: staff.specializationName,
         page,
         limit,
         total,
