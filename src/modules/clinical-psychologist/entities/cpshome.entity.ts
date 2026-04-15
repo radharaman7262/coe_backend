@@ -19,9 +19,23 @@ export class CpsHomeEnvironment {
 
   @Column({ type: 'varchar', nullable: true })
   childExpectation: string;
+  @Column({ type: 'varchar', length: 250, nullable: true })
+  parental: string;
 
-  @Column({ type: 'varchar', nullable: true })
-  data?: string;
+  @Column({ type: 'varchar', length: 250, nullable: true })
+  consistency: string;
+
+  @Column({ type: 'varchar', length: 250, nullable: true })
+  discipline: string;
+
+  @Column({ type: 'varchar', length: 250, nullable: true })
+  approval: string;
+
+  @Column({ type: 'varchar', length: 250, nullable: true })
+  protectiveness: string;
+
+  @Column({ type: 'varchar', length: 250, nullable: true })
+  deviance: string;
 
   @Column({ type: 'float', default: 0 })
   percentage: number;
