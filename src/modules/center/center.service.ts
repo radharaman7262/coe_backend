@@ -651,7 +651,7 @@ export class CenterService {
         throw new NotFoundException('Center not found.');
       }
 
-      // ✅ Check if center has user
+      // ✅ Check if center has users and if they are active
       if (center.user) {
         if (center.user.status !== 1) {
           throw new BadRequestException('Center user is not active.');
