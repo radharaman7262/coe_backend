@@ -642,11 +642,20 @@ export class CenterService {
       if (![0, 1].includes(status)) {
         throw new BadRequestException('Invalid status value.');
       }
-
-      const center = await this.centerMasterRepository.findOneBy({ id });
+      const center = await this.centerMasterRepository.findOne({
+        where: { id },
+        relations: ['user'], // 👈 load user directly
+      });
 
       if (!center) {
         throw new NotFoundException('Center not found.');
+      }
+
+      // ✅ Check if center has users and if they are active
+      if (center.user) {
+        if (center.user.status !== 1) {
+          throw new BadRequestException('Center user is not active.');
+        }
       }
 
       if (center.status === status) {
