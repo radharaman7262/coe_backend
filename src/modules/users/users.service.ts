@@ -238,7 +238,7 @@ export class UsersService {
         throw new HttpException('User Not Found', HttpStatus.NOT_FOUND);
       }
 
-      // ✅ Check center status
+      // ✅ Check center status if user is associated with any center
       if (user.CenterMaster && user.CenterMaster.status === 0) {
         throw new HttpException(
           'Your center is deactivated. Please contact admin.',
