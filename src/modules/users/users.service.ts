@@ -230,11 +230,20 @@ export class UsersService {
         .leftJoinAndSelect('user.userSpecializations', 'usm')
         .leftJoinAndSelect('usm.specialization', 's')
         .leftJoinAndSelect('user.EducatorMaster', 'em')
+        .leftJoinAndSelect('user.CenterMaster', 'cm')
         .where('user.email = :email', { email })
         .getOne();
 
       if (!user) {
         throw new HttpException('User Not Found', HttpStatus.NOT_FOUND);
+      }
+
+      // ✅ Check center status
+      if (user.CenterMaster && user.CenterMaster.status === 0) {
+        throw new HttpException(
+          'Your center is deactivated. Please contact admin.',
+          HttpStatus.FORBIDDEN,
+        );
       }
 
       if (user.status !== 1 && user.status !== 3) {
