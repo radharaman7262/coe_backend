@@ -693,24 +693,21 @@ export class CenterService {
         throw new NotFoundException('Center not found.');
       }
 
-      // ✅ If admin exists
+      // ❌ If admin exists → block all status changes
       if (center.user) {
-        // ❌ If admin inactive → cannot activate center
-        if (center.user.status === 0 && status === 1) {
-          throw new BadRequestException(
-            'Cannot activate center because admin is inactive.',
-          );
-        }
+        throw new BadRequestException(
+          'Center status cannot be changed because admin is assigned.',
+        );
       }
 
-      // ✅ Already same status check
+      // ✅ Already same status
       if (center.status === status) {
         throw new BadRequestException(
           status === 1 ? 'Center already active.' : 'Center already inactive.',
         );
       }
 
-      // ✅ Update status
+      // ✅ Update
       center.status = status;
       center.updatedBy = uid;
 
@@ -724,7 +721,6 @@ export class CenterService {
       throw new BadRequestException(error.message);
     }
   }
-
   async updateCenter(
     id: string,
     updateCenterDto: UpdateCenterDto,
