@@ -230,7 +230,7 @@ export class UsersService {
         .leftJoinAndSelect('user.userSpecializations', 'usm')
         .leftJoinAndSelect('usm.specialization', 's')
         .leftJoinAndSelect('user.EducatorMaster', 'em')
-        .leftJoinAndSelect('user.CenterMaster', 'cm')
+        // .leftJoinAndSelect('user.CenterMaster', 'cm')
         .where('user.email = :email', { email })
         .getOne();
 
@@ -239,12 +239,12 @@ export class UsersService {
       }
 
       // ✅ Check center status if user is associated with any center
-      if (user.CenterMaster && user.CenterMaster.status === 0) {
-        throw new HttpException(
-          'Your center is deactivated. Please contact admin.',
-          HttpStatus.FORBIDDEN,
-        );
-      }
+      // if (user.CenterMaster && user.CenterMaster.status === 0) {
+      //   throw new HttpException(
+      //     'Your center is deactivated. Please contact admin.',
+      //     HttpStatus.FORBIDDEN,
+      //   );
+      // }
 
       if (user.status !== 1 && user.status !== 3) {
         throw new HttpException('Inactive user', HttpStatus.UNAUTHORIZED);
