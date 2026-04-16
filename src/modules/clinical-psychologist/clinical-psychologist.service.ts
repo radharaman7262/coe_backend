@@ -1464,10 +1464,12 @@ export class ClinicalPsychologistService {
         )
         .leftJoin('educatormaster', 'e', 'e.userId = user.id')
         .leftJoin('slotbookingmaster', 'sb', 'sb.userId = user.id')
-        .where('user.roleId NOT IN (:...excludedRoles)', {
-          excludedRoles: [1, 2],
-        })
-        .andWhere('spec.id != 1');
+        // .where('user.roleId NOT IN (:...excludedRoles)', {
+        //   excludedRoles: [1, 2],
+        // })
+        .andWhere('spec.id NOT IN (:...ids)', {
+          ids: [1, 7, 8], // 1=>Clinical Pschy,7=> Center Admin, 8=> Super Admin
+        });
 
       // SEARCH (name + specialization)
       if (search) {
