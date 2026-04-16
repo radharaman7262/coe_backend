@@ -683,7 +683,6 @@ export class CenterService {
       if (![0, 1].includes(status)) {
         throw new BadRequestException('Invalid status value.');
       }
-      // Load center with user relation to check admin status
 
       const center = await this.centerMasterRepository.findOne({
         where: { id },
@@ -698,14 +697,14 @@ export class CenterService {
         // ❌ Admin ACTIVE → cannot deactivate center
         if (center.user.status === 1 && status === 0) {
           throw new BadRequestException(
-            'Cannot deactivate center because admin is active.',
+            'Please deactivate admin first to deactivate the center.',
           );
         }
 
         // ❌ Admin INACTIVE → cannot activate center
         if (center.user.status === 0 && status === 1) {
           throw new BadRequestException(
-            'Please activate admin first to activate center.',
+            'Please activate admin first to activate the center.',
           );
         }
       }
@@ -717,7 +716,6 @@ export class CenterService {
         );
       }
 
-      // ✅ Update
       center.status = status;
       center.updatedBy = uid;
 
