@@ -719,6 +719,8 @@ export class ClinicalPsychologistService {
         fatherOccupation: record?.fatherOccupation ?? null,
         motherOccupation: record?.motherOccupation ?? null,
         schoolName: record?.schoolName ?? null,
+        //
+        briefHistory: record?.cpChildInformation?.briefHistory ?? null,
 
         // ✅ Created By
         createdBy: record?.cpChildInformation?.createdByUser?.id ?? null,
