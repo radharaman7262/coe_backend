@@ -653,7 +653,7 @@ export class CenterService {
 
       // ✅ Check if center has users and if they are active status
       if (center.user) {
-        if (center.user.status == 1) {
+        if (center.user.status == 1 && status == 1) {
           throw new BadRequestException('Center admin is active.');
         }
       }
