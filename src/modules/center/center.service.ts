@@ -710,7 +710,7 @@ export class CenterService {
         );
       }
 
-      // ✅ Update
+      // ✅ Update status
       center.status = status;
       center.updatedBy = uid;
 
