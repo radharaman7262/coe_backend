@@ -221,7 +221,7 @@ export class UsersService {
       throw new HttpException(err, HttpStatus.BAD_REQUEST);
     }
   }
-  // Multiple specialization login will be implemented in future as per requirement. Current login will work as it is for all users including admin and center admin.
+  // Multiple specialization login will be implemented in future as per requirement.
   async login(email: string, password: string, specializationId: string = '0') {
     try {
       const user: any = await this.userRepository
