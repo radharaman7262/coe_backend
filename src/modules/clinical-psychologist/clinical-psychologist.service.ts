@@ -1467,7 +1467,7 @@ export class ClinicalPsychologistService {
         // .where('user.roleId NOT IN (:...excludedRoles)', {
         //   excludedRoles: [1, 2],
         // })
-        .andWhere('spec.id NOT IN (:...ids)', {
+        .andWhere('usm.specializationId NOT IN (:...ids)', {
           ids: [1, 7, 8], // 1=>Clinical Pschy,7=> Center Admin, 8=> Super Admin
         });
 
