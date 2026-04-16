@@ -637,7 +637,7 @@ export class CenterService {
     );
   }
 
-  async updateStatus(id: string, status: number, uid: any) {
+  async updateStatusbk(id: string, status: number, uid: any) {
     try {
       if (![0, 1].includes(status)) {
         throw new BadRequestException('Invalid status value.');
@@ -653,8 +653,10 @@ export class CenterService {
 
       // ✅ Check if center has users and if they are active status
       if (center.user) {
-        if (center.user.status == 1) {
+        if (center.user.status == 1 && status == 0) {
           throw new BadRequestException('Center admin is active.');
+        } else if (center.user.status == 0 && status == 1) {
+          throw new BadRequestException('Center admin is disabled.');
         }
       }
 
@@ -674,6 +676,57 @@ export class CenterService {
         throw error;
       }
       throw new BadRequestException(error);
+    }
+  }
+  async updateStatus(id: string, status: number, uid: any) {
+    try {
+      if (![0, 1].includes(status)) {
+        throw new BadRequestException('Invalid status value.');
+      }
+
+      const center = await this.centerMasterRepository.findOne({
+        where: { id },
+        relations: ['user'],
+      });
+
+      if (!center) {
+        throw new NotFoundException('Center not found.');
+      }
+
+      if (center.user) {
+        // ❌ Admin ACTIVE → cannot deactivate center
+        if (center.user.status === 1 && status === 0) {
+          throw new BadRequestException(
+            'Please deactivate admin first to deactivate the center.',
+          );
+        }
+
+        // ❌ Admin INACTIVE → cannot activate center
+        if (center.user.status === 0 && status === 1) {
+          throw new BadRequestException(
+            'Please activate admin first to activate the center.',
+          );
+        }
+      }
+
+      // ✅ Same status check
+      if (center.status === status) {
+        throw new BadRequestException(
+          status === 1 ? 'Center already active.' : 'Center already inactive.',
+        );
+      }
+
+      center.status = status;
+      center.updatedBy = uid;
+
+      await this.centerMasterRepository.save(center);
+
+      return 'Center status updated successfully';
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new BadRequestException(error.message);
     }
   }
 

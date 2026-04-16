@@ -97,7 +97,7 @@ export class StudentsService {
         )
         .where('g.studentId = ' + id);
 
-      if (userSpecializationId > 1) {
+      if (userSpecializationId > 1 && userSpecializationId != 8) {
         query.andWhere('g.createdBy = ' + userId);
       }
 
@@ -139,7 +139,7 @@ export class StudentsService {
         )
         .where('sbm.studentId = ' + id + ' AND sbm.sessionType = 2');
 
-      if (userSpecializationId > 1) {
+      if (userSpecializationId > 1 && userSpecializationId != 8) {
         query.andWhere('sbm.userId = ' + userId);
       }
 
@@ -177,7 +177,7 @@ export class StudentsService {
         )
         .where('tm.studentId = ' + id);
 
-      if (userSpecializationId > 1) {
+      if (userSpecializationId > 1 && userSpecializationId != 8) {
         query.andWhere('um.id = ' + userId);
       }
 
@@ -209,7 +209,7 @@ export class StudentsService {
         )
         .where('sbm.studentId = ' + id);
 
-      if (userSpecializationId > 1) {
+      if (userSpecializationId > 1 && userSpecializationId != 8) {
         query.andWhere('um.id = ' + userId);
       }
 

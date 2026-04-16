@@ -21,6 +21,7 @@ import { CommunicationType } from 'src/utils/enums';
 import * as nodemailer from 'nodemailer';
 import { CenterMaster } from '../center/entities/center.entity';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { ClpDiagnosticImpression } from '../speech-therapist/entities/clp-diagnostic-impression.entity';
 
 @Injectable()
 export class UsersService {
@@ -220,7 +221,7 @@ export class UsersService {
       throw new HttpException(err, HttpStatus.BAD_REQUEST);
     }
   }
-  // Multiple specialization login will be implemented in future as per requirement. Current login will work as it is for all users including admin and center admin.
+  // Multiple specialization login will be implemented in future as per requirement.
   async login(email: string, password: string, specializationId: string = '0') {
     try {
       const user: any = await this.userRepository
@@ -230,11 +231,21 @@ export class UsersService {
         .leftJoinAndSelect('user.userSpecializations', 'usm')
         .leftJoinAndSelect('usm.specialization', 's')
         .leftJoinAndSelect('user.EducatorMaster', 'em')
+        .leftJoinAndSelect('user.centerId', 'centerId')
         .where('user.email = :email', { email })
         .getOne();
 
       if (!user) {
         throw new HttpException('User Not Found', HttpStatus.NOT_FOUND);
+      }
+
+      // ✅ Check center status if user is associated with any center
+      // ✅ Center status check
+      if (user?.centerId && user?.centerId?.status == 0) {
+        throw new HttpException(
+          'Your center is deactivated. Please contact admin.',
+          HttpStatus.FORBIDDEN,
+        );
       }
 
       if (user.status !== 1 && user.status !== 3) {
