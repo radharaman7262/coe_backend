@@ -637,7 +637,7 @@ export class CenterService {
     );
   }
 
-  async updateStatus(id: string, status: number, uid: any) {
+  async updateStatusbk(id: string, status: number, uid: any) {
     try {
       if (![0, 1].includes(status)) {
         throw new BadRequestException('Invalid status value.');
@@ -655,6 +655,8 @@ export class CenterService {
       if (center.user) {
         if (center.user.status == 1 && status == 0) {
           throw new BadRequestException('Center admin is active.');
+        } else if (center.user.status == 0 && status == 1) {
+          throw new BadRequestException('Center admin is disabled.');
         }
       }
 
@@ -674,6 +676,52 @@ export class CenterService {
         throw error;
       }
       throw new BadRequestException(error);
+    }
+  }
+  async updateStatus(id: string, status: number, uid: any) {
+    try {
+      if (![0, 1].includes(status)) {
+        throw new BadRequestException('Invalid status value.');
+      }
+
+      const center = await this.centerMasterRepository.findOne({
+        where: { id },
+        relations: ['user'],
+      });
+
+      if (!center) {
+        throw new NotFoundException('Center not found.');
+      }
+
+      // ✅ If admin exists
+      if (center.user) {
+        // ❌ If admin inactive → cannot activate center
+        if (center.user.status === 0 && status === 1) {
+          throw new BadRequestException(
+            'Cannot activate center because admin is inactive.',
+          );
+        }
+      }
+
+      // ✅ Already same status check
+      if (center.status === status) {
+        throw new BadRequestException(
+          status === 1 ? 'Center already active.' : 'Center already inactive.',
+        );
+      }
+
+      // ✅ Update status
+      center.status = status;
+      center.updatedBy = uid;
+
+      await this.centerMasterRepository.save(center);
+
+      return 'Center status updated successfully';
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new BadRequestException(error.message);
     }
   }
 
