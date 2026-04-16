@@ -683,6 +683,7 @@ export class CenterService {
       if (![0, 1].includes(status)) {
         throw new BadRequestException('Invalid status value.');
       }
+      // Load center with user relation to check admin status
 
       const center = await this.centerMasterRepository.findOne({
         where: { id },
