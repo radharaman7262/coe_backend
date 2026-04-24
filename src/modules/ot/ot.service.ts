@@ -88,6 +88,7 @@ import { UpsertOtPlaySkillsDto } from './dto/upsert-ot-play-skills.dto';
 import { EducatorMaster } from '../special-educator/entities/educator.entity';
 import { FormFinalSubmitDto } from './dto/form-final-submit.dto';
 import { SessionType } from 'src/utils/enums';
+import { SpecializationMaster } from '../roles/entities/role.entity';
 
 @Injectable()
 export class OtService {
@@ -412,11 +413,18 @@ export class OtService {
     return this.baseUpsert(this.otSocialSkillsRepository, dto, loginUserId);
   }
 
-  async dashboardStats(userId: number) {
+  async dashboardStats(userId: number, specializationId: number) {
     try {
       const result = await this.transferMappingRepository
         .createQueryBuilder('tm')
-        .innerJoin(UserMaster, 'um', 'um.id=tm.toId AND um.roleId=3') //4 role id for therapist
+        // .innerJoin(UserMaster, 'um', 'um.id=tm.toId AND um.roleId=3') //4 role id for therapist
+        .innerJoin(UserMaster, 'um', 'um.id=tm.toId')
+        .innerJoin(SpecializationMaster, 'spm', 'spm.id=:specializationId', {
+          specializationId,
+        })
+        .innerJoin(UserSpecializationMapping, 'uspm', 'uspm.userId=:userId', {
+          userId,
+        })
         .innerJoin(Student, 'sm', 'sm.id = tm.studentId')
         .leftJoin(
           Goals,

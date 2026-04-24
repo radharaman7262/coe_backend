@@ -404,7 +404,8 @@ export class OtController {
   @Get('stats')
   async dashboardStats(@Req() request: any) {
     const userId = +request?.user?.userId;
-    return this.otService.dashboardStats(userId);
+    const specializationId = +request?.user?.specializationId;
+    return this.otService.dashboardStats(userId, specializationId);
   }
 
   @UseGuards(JwtAuthGuard)

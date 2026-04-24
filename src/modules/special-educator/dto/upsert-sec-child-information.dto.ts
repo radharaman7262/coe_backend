@@ -16,6 +16,6 @@ export class UpsertSecChildInformationDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(255)
+  // @MaxLength(255)
   areaOfConcern?: string;
 }
