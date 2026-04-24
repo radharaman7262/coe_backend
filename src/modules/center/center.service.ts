@@ -746,7 +746,7 @@ export class CenterService {
 
       if (center.user && updateCenterDto.adminId != center.user.id) {
         throw new HttpException(
-          'You, can not update this center. Please, contact to super admin',
+          'This center is already assigned to another admin.',
           HttpStatus.NOT_FOUND,
         );
       }
