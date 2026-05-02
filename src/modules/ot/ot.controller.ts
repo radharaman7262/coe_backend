@@ -47,6 +47,7 @@ import { UpsertOtClassroomBehaviourDto } from './dto/upsert-ot-classroom-behavio
 import { MarkAttendanceDto } from './dto/mark-attendance.dto';
 import { UpsertOtPlaySkillsDto } from './dto/upsert-ot-play-skills.dto';
 import { FormFinalSubmitDto } from './dto/form-final-submit.dto';
+import { UpsertOtSensoryProcessingCommonDto } from './dto/Oot-sensory-processing-common.dto';
 
 @Controller('ot')
 export class OtController {
@@ -571,5 +572,174 @@ export class OtController {
   @ApiResponse({ status: 200, description: 'Success' })
   async finalSubmit(@Body() dto: FormFinalSubmitDto, @Req() req: any) {
     return this.otService.finalSubmit(dto, req.user.userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('auditory-processing')
+  @ApiOperation({ summary: 'Upsert OT Auditory Processing' })
+  @ApiBody({ type: UpsertOtSensoryProcessingCommonDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async auditoryProcessing(
+    @Body() dto: UpsertOtSensoryProcessingCommonDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.otService.auditoryProcessing(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('visual-processing')
+  @ApiOperation({ summary: 'Upsert OT Visual Processing' })
+  @ApiBody({ type: UpsertOtSensoryProcessingCommonDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async visualProcessing(
+    @Body() dto: UpsertOtSensoryProcessingCommonDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.otService.visualProcessing(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('vestibular-processing')
+  @ApiOperation({ summary: 'Upsert OT Vestibular Processing' })
+  @ApiBody({ type: UpsertOtSensoryProcessingCommonDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async vestibularProcessing(
+    @Body() dto: UpsertOtSensoryProcessingCommonDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.otService.vestibularProcessing(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('touch-processing')
+  @ApiOperation({ summary: 'Upsert OT Touch Processing' })
+  @ApiBody({ type: UpsertOtSensoryProcessingCommonDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async touchProcessing(
+    @Body() dto: UpsertOtSensoryProcessingCommonDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.otService.touchProcessing(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('multisensory-processing')
+  @ApiOperation({ summary: 'Upsert OT Multisensory Processing' })
+  @ApiBody({ type: UpsertOtSensoryProcessingCommonDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async multisensoryProcessing(
+    @Body() dto: UpsertOtSensoryProcessingCommonDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.otService.multisensoryProcessing(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('oral-sensory-processing')
+  @ApiOperation({ summary: 'Upsert OT Oral Sensory Processing' })
+  @ApiBody({ type: UpsertOtSensoryProcessingCommonDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async oralSensoryProcessing(
+    @Body() dto: UpsertOtSensoryProcessingCommonDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.otService.oralSensoryProcessing(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('endurance-tone-processing')
+  @ApiOperation({ summary: 'Upsert OT Endurance Tone Processing' })
+  @ApiBody({ type: UpsertOtSensoryProcessingCommonDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async enduranceToneProcessing(
+    @Body() dto: UpsertOtSensoryProcessingCommonDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.otService.enduranceToneProcessing(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('modulation-body-position')
+  @ApiOperation({ summary: 'Upsert OT Modulation (Body Position)' })
+  @ApiBody({ type: UpsertOtSensoryProcessingCommonDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async modulationBodyPosition(
+    @Body() dto: UpsertOtSensoryProcessingCommonDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.otService.modulationBodyPosition(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('modulation-movement-activity')
+  @ApiOperation({ summary: 'Upsert OT Modulation (Movement Activity)' })
+  @ApiBody({ type: UpsertOtSensoryProcessingCommonDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async modulationMovementActivity(
+    @Body() dto: UpsertOtSensoryProcessingCommonDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.otService.modulationMovementActivity(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('modulation-sensory-emotional')
+  @ApiOperation({ summary: 'Upsert OT Modulation (Sensory Emotional)' })
+  @ApiBody({ type: UpsertOtSensoryProcessingCommonDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async modulationSensoryEmotional(
+    @Body() dto: UpsertOtSensoryProcessingCommonDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.otService.modulationSensoryEmotional(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('modulation-visual-emotional')
+  @ApiOperation({ summary: 'Upsert OT Modulation (Visual Emotional)' })
+  @ApiBody({ type: UpsertOtSensoryProcessingCommonDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async modulationVisualEmotional(
+    @Body() dto: UpsertOtSensoryProcessingCommonDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.otService.modulationVisualEmotional(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('emotional-sensory-responses')
+  @ApiOperation({ summary: 'Upsert OT Emotional Sensory Responses' })
+  @ApiBody({ type: UpsertOtSensoryProcessingCommonDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async emotionalSensoryResponses(
+    @Body() dto: UpsertOtSensoryProcessingCommonDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.otService.emotionalSensoryResponses(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('behavioral-outcomes')
+  @ApiOperation({ summary: 'Upsert OT Behavioral Outcomes' })
+  @ApiBody({ type: UpsertOtSensoryProcessingCommonDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async behavioralOutcomes(
+    @Body() dto: UpsertOtSensoryProcessingCommonDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.otService.behavioralOutcomes(dto, loginUserId);
   }
 }
