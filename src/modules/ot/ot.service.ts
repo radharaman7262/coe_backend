@@ -54,7 +54,22 @@ import { UpsertOtNonEquilibriumTestsDto } from './dto/upsert-ot-non-equilibrium-
 import { OtEquilibriumTests } from './entities/ot-equilibrium-tests.entity';
 import { UpsertOtEquilibriumTestsDto } from './dto/upsert-ot-equilibrium-tests.dto';
 import { UpsertOtSensoryProcessingDto } from './dto/upsert-ot-sensory-processing.dto';
-import { OtSensoryProcessing } from './entities/ot-sensory-processing.entity';
+import {
+  OtAuditoryProcessing,
+  OtBehavioralOutcomes,
+  OtEmotionalSensoryResponses,
+  OtEnduranceToneProcessing,
+  OtModulationBodyPosition,
+  OtModulationMovementActivity,
+  OtModulationSensoryEmotional,
+  OtModulationVisualEmotional,
+  OtMultisensoryProcessing,
+  OtOralSensoryProcessing,
+  OtSensoryProcessing,
+  OtTouchProcessing,
+  OtVestibularProcessing,
+  OtVisualProcessing,
+} from './entities/ot-sensory-processing.entity';
 import { OtCognitivePerceptualSkills } from './entities/ot-cognitive-perceptual-skills.entity';
 import { UpsertOtCognitivePerceptualSkillsDto } from './dto/upsert-ot-cognitive-perceptual-skills.dto';
 import { OtCognitiveSkillsAssessmentChecklist } from './entities/ot-cognitive-skills-assessment-checklist.entity';
@@ -89,6 +104,7 @@ import { EducatorMaster } from '../special-educator/entities/educator.entity';
 import { FormFinalSubmitDto } from './dto/form-final-submit.dto';
 import { SessionType } from 'src/utils/enums';
 import { SpecializationMaster } from '../roles/entities/role.entity';
+import { UpsertOtSensoryProcessingCommonDto } from './dto/Oot-sensory-processing-common.dto';
 
 @Injectable()
 export class OtService {
@@ -165,6 +181,44 @@ export class OtService {
     @InjectRepository(OtPlaySkills)
     private readonly repo: Repository<OtPlaySkills>,
     private connection: Connection,
+    @InjectRepository(OtAuditoryProcessing)
+    private readonly auditoryRepo: Repository<OtAuditoryProcessing>,
+
+    @InjectRepository(OtVisualProcessing)
+    private readonly visualRepo: Repository<OtVisualProcessing>,
+
+    @InjectRepository(OtVestibularProcessing)
+    private readonly vestibularRepo: Repository<OtVestibularProcessing>,
+
+    @InjectRepository(OtTouchProcessing)
+    private readonly touchRepo: Repository<OtTouchProcessing>,
+
+    @InjectRepository(OtMultisensoryProcessing)
+    private readonly multisensoryRepo: Repository<OtMultisensoryProcessing>,
+
+    @InjectRepository(OtOralSensoryProcessing)
+    private readonly oralRepo: Repository<OtOralSensoryProcessing>,
+
+    @InjectRepository(OtEnduranceToneProcessing)
+    private readonly enduranceToneRepo: Repository<OtEnduranceToneProcessing>,
+
+    @InjectRepository(OtModulationBodyPosition)
+    private readonly modulationBodyRepo: Repository<OtModulationBodyPosition>,
+
+    @InjectRepository(OtModulationMovementActivity)
+    private readonly modulationMovementRepo: Repository<OtModulationMovementActivity>,
+
+    @InjectRepository(OtModulationSensoryEmotional)
+    private readonly modulationSensoryRepo: Repository<OtModulationSensoryEmotional>,
+
+    @InjectRepository(OtModulationVisualEmotional)
+    private readonly modulationVisualRepo: Repository<OtModulationVisualEmotional>,
+
+    @InjectRepository(OtEmotionalSensoryResponses)
+    private readonly emotionalRepo: Repository<OtEmotionalSensoryResponses>,
+
+    @InjectRepository(OtBehavioralOutcomes)
+    private readonly behavioralRepo: Repository<OtBehavioralOutcomes>,
   ) {}
 
   protected async baseUpsert(
@@ -1128,5 +1182,96 @@ export class OtService {
     } finally {
       await queryRunner.release();
     }
+  }
+
+  async auditoryProcessing(
+    dto: UpsertOtSensoryProcessingCommonDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.auditoryRepo, dto, loginUserId);
+  }
+
+  async visualProcessing(
+    dto: UpsertOtSensoryProcessingCommonDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.visualRepo, dto, loginUserId);
+  }
+
+  async vestibularProcessing(
+    dto: UpsertOtSensoryProcessingCommonDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.vestibularRepo, dto, loginUserId);
+  }
+
+  async touchProcessing(
+    dto: UpsertOtSensoryProcessingCommonDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.touchRepo, dto, loginUserId);
+  }
+
+  async multisensoryProcessing(
+    dto: UpsertOtSensoryProcessingCommonDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.multisensoryRepo, dto, loginUserId);
+  }
+
+  async oralSensoryProcessing(
+    dto: UpsertOtSensoryProcessingCommonDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.oralRepo, dto, loginUserId);
+  }
+
+  async enduranceToneProcessing(
+    dto: UpsertOtSensoryProcessingCommonDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.enduranceToneRepo, dto, loginUserId);
+  }
+
+  async modulationBodyPosition(
+    dto: UpsertOtSensoryProcessingCommonDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.modulationBodyRepo, dto, loginUserId);
+  }
+
+  async modulationMovementActivity(
+    dto: UpsertOtSensoryProcessingCommonDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.modulationMovementRepo, dto, loginUserId);
+  }
+
+  async modulationSensoryEmotional(
+    dto: UpsertOtSensoryProcessingCommonDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.modulationSensoryRepo, dto, loginUserId);
+  }
+
+  async modulationVisualEmotional(
+    dto: UpsertOtSensoryProcessingCommonDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.modulationVisualRepo, dto, loginUserId);
+  }
+
+  async emotionalSensoryResponses(
+    dto: UpsertOtSensoryProcessingCommonDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.emotionalRepo, dto, loginUserId);
+  }
+
+  async behavioralOutcomes(
+    dto: UpsertOtSensoryProcessingCommonDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(this.behavioralRepo, dto, loginUserId);
   }
 }

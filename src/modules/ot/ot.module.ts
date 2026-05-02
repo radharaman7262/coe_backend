@@ -24,7 +24,6 @@ import { OtCoordination } from './entities/ot-coordination.entity';
 import { UserSpecializationMapping } from '../users/entities/user.entity';
 import { OtNonEquilibriumTests } from './entities/ot-non-equilibrium-tests.entity';
 import { OtEquilibriumTests } from './entities/ot-equilibrium-tests.entity';
-import { OtSensoryProcessing } from './entities/ot-sensory-processing.entity';
 import { OtCognitivePerceptualSkills } from './entities/ot-cognitive-perceptual-skills.entity';
 import { OtCognitiveSkillsAssessmentChecklist } from './entities/ot-cognitive-skills-assessment-checklist.entity';
 import { LevelMaster } from '../admin/entities/level.entity';
@@ -41,6 +40,22 @@ import { OtActivitiesOfDailyLiving } from './entities/ot-activities-of-daily-liv
 import { OtAssistiveDevices } from './entities/ot-assistive-devices.entity';
 import { OtClassroomBehaviour } from './entities/ot-classroom-behaviour.entity';
 import { OtPlaySkills } from './entities/ot-play-skills.entity';
+import {
+  OtAuditoryProcessing,
+  OtBehavioralOutcomes,
+  OtEmotionalSensoryResponses,
+  OtEnduranceToneProcessing,
+  OtModulationBodyPosition,
+  OtModulationMovementActivity,
+  OtModulationSensoryEmotional,
+  OtModulationVisualEmotional,
+  OtMultisensoryProcessing,
+  OtOralSensoryProcessing,
+  OtSensoryProcessing,
+  OtTouchProcessing,
+  OtVestibularProcessing,
+  OtVisualProcessing,
+} from './entities/ot-sensory-processing.entity';
 
 @Module({
   imports: [
@@ -82,6 +97,19 @@ import { OtPlaySkills } from './entities/ot-play-skills.entity';
       SlotGoalMapping,
       SlotBookingMaster,
       OtPlaySkills,
+      OtAuditoryProcessing,
+      OtVisualProcessing,
+      OtVestibularProcessing,
+      OtTouchProcessing,
+      OtMultisensoryProcessing,
+      OtOralSensoryProcessing,
+      OtEnduranceToneProcessing,
+      OtModulationBodyPosition,
+      OtModulationMovementActivity,
+      OtModulationSensoryEmotional,
+      OtModulationVisualEmotional,
+      OtEmotionalSensoryResponses,
+      OtBehavioralOutcomes,
     ]),
   ],
   controllers: [OtController],
