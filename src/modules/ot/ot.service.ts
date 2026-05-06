@@ -57,6 +57,7 @@ import { UpsertOtSensoryProcessingDto } from './dto/upsert-ot-sensory-processing
 import {
   OtAuditoryProcessing,
   OtBehavioralOutcomes,
+  OtBehavioralOutcomesEmotions,
   OtEmotionalSensoryResponses,
   OtEnduranceToneProcessing,
   OtModulationBodyPosition,
@@ -219,6 +220,9 @@ export class OtService {
 
     @InjectRepository(OtBehavioralOutcomes)
     private readonly behavioralRepo: Repository<OtBehavioralOutcomes>,
+
+    @InjectRepository(OtBehavioralOutcomesEmotions)
+    private readonly otBehavioralOutcomesEmotionsRepo: Repository<OtBehavioralOutcomesEmotions>,
   ) {}
 
   protected async baseUpsert(
@@ -1273,5 +1277,15 @@ export class OtService {
     loginUserId: number,
   ) {
     return this.baseUpsert(this.behavioralRepo, dto, loginUserId);
+  }
+  async behavioralOutcomesEmotionals(
+    dto: UpsertOtSensoryProcessingCommonDto,
+    loginUserId: number,
+  ) {
+    return this.baseUpsert(
+      this.otBehavioralOutcomesEmotionsRepo,
+      dto,
+      loginUserId,
+    );
   }
 }

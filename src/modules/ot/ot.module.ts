@@ -43,6 +43,7 @@ import { OtPlaySkills } from './entities/ot-play-skills.entity';
 import {
   OtAuditoryProcessing,
   OtBehavioralOutcomes,
+  OtBehavioralOutcomesEmotions,
   OtEmotionalSensoryResponses,
   OtEnduranceToneProcessing,
   OtModulationBodyPosition,
@@ -110,6 +111,7 @@ import {
       OtModulationVisualEmotional,
       OtEmotionalSensoryResponses,
       OtBehavioralOutcomes,
+      OtBehavioralOutcomesEmotions,
     ]),
   ],
   controllers: [OtController],
