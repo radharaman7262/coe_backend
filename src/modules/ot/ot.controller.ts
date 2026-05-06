@@ -731,7 +731,7 @@ export class OtController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('behavioral-outcomes')
+  @Post('behavioral-outcomes-sensory')
   @ApiOperation({ summary: 'Upsert OT Behavioral Outcomes' })
   @ApiBody({ type: UpsertOtSensoryProcessingCommonDto })
   @ApiResponse({ status: 200, description: 'Success' })
@@ -741,5 +741,18 @@ export class OtController {
   ) {
     const loginUserId = req.user.userId;
     return this.otService.behavioralOutcomes(dto, loginUserId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('behavioral-outcomes-emotional')
+  @ApiOperation({ summary: 'Upsert OT Behavioral Outcomes' })
+  @ApiBody({ type: UpsertOtSensoryProcessingCommonDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async behavioralOutcomesEmotionals(
+    @Body() dto: UpsertOtSensoryProcessingCommonDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.otService.behavioralOutcomesEmotionals(dto, loginUserId);
   }
 }
