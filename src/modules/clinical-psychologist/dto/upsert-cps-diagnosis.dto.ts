@@ -30,4 +30,9 @@ export class UpsertCpsDiagnosisDto {
   @IsOptional()
   @IsString()
   percentage?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  psychometricReport?: string;
 }
