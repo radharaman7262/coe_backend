@@ -9,7 +9,13 @@ import {
   UseGuards,
   HttpCode,
   HttpStatus,
+  UseInterceptors,
+  UploadedFile,
+  BadRequestException,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { extname } from 'path';
 import { ClinicalPsychologistService } from './clinical-psychologist.service';
 import { CreateClinicalPsychologistDto } from './dto/create-clinical-psychologist.dto';
 import { UpdateClinicalPsychologistDto } from './dto/update-clinical-psychologist.dto';
@@ -396,9 +402,42 @@ export class ClinicalPsychologistController {
   @Post('diagnosis')
   @ApiOperation({ summary: 'Upsert Diagnosis' })
   @ApiBody({ type: UpsertCpsDiagnosisDto })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: './uploads/psychometricReport',
+        filename: (req: any, file, cb) => {
+          const studentId = req.body.studentId || 'unknown';
+          const userId = req.user?.userId || 'unknown';
+          const name = file.originalname.replace(extname(file.originalname), '').replace(/\s+/g, '_');
+          const ext = extname(file.originalname);
+          cb(null, `${name}_${userId}_${studentId}${ext}`);
+        },
+      }),
+      fileFilter: (req, file, cb) => {
+        if (file.mimetype !== 'application/pdf') {
+          return cb(new BadRequestException('Only PDF files are allowed'), false);
+        }
+        cb(null, true);
+      },
+    }),
+  )
   @ApiResponse({ status: 200, description: 'Success' })
-  async upsertDiagnosis(@Body() dto: UpsertCpsDiagnosisDto, @Req() req: any) {
+  async upsertDiagnosis(
+    @Body() dto: UpsertCpsDiagnosisDto, 
+    @Req() req: any,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
     const loginUserId = req.user.userId;
+
+    if (file) {
+      const basePath = process.env.BASE_PATH || 'http://127.0.0.1:3400/uploads/';
+      dto.psychometricReport = `${basePath}uploads/psychometricReport/${file.filename}`;
+    }
+    
+    if (dto.studentId) {
+      dto.studentId = Number(dto.studentId);
+    }
 
     return this.clinicalPsychologistService.upsertDiagnosis(dto, loginUserId);
   }

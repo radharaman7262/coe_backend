@@ -860,6 +860,7 @@ export class CpsDiagnosis extends Base {
   @Column({ type: 'text', nullable: true }) recommendation: string;
   @Column({ type: 'varchar', nullable: true }) percentage: string;
   @Column({ type: 'text', nullable: true }) notes: string;
+  @Column({ type: 'varchar', nullable: true }) psychometricReport: string;
 
   // Status
   @Column({
