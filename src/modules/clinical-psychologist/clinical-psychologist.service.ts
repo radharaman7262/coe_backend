@@ -24,6 +24,8 @@ import {
   UserSpecializationMapping,
 } from '../users/entities/user.entity';
 import { Student } from '../students/entities/student.entity';
+import { StudentCaseManagerMapping } from '../students/entities/student-case-manager-mapping.entity';
+import { AssignCaseManagerDto } from './dto/assign-case-manager.dto';
 import { calculateOffset, validateBase64Images } from 'src/utils/utils';
 import { CaseStudyStudentMapping } from './entities/caseStudyStudentMapping.entity';
 import { UpsertCaseStudyDto } from './dto/upsert-case-study.dto';
@@ -1672,6 +1674,57 @@ export class ClinicalPsychologistService {
         throw new HttpException(err.response.data.error, err.response.status);
       }
       throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+  async assignCaseManager(dto: AssignCaseManagerDto, loginUserId: number) {
+    const queryRunner = this.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      // Find current active mapping
+      const currentMapping = await queryRunner.manager.findOne(
+        StudentCaseManagerMapping,
+        {
+          where: { student: { id: String(dto.studentId) }, status: 1 },
+        },
+      );
+
+      // Deactivate current mapping if exists
+      if (currentMapping) {
+        currentMapping.status = 0;
+        await queryRunner.manager.save(currentMapping);
+      }
+
+      // Create new mapping
+      const newMapping = new StudentCaseManagerMapping();
+      newMapping.student = { id: dto.studentId } as any;
+      newMapping.caseManager = { id: dto.caseManagerId } as any;
+      newMapping.assignedBy = { id: loginUserId } as any;
+      newMapping.status = 1;
+      await queryRunner.manager.save(newMapping);
+
+      // Update student record
+      await queryRunner.manager.update(
+        Student,
+        { id: String(dto.studentId) },
+        { caseManager: { id: String(dto.caseManagerId) } as any }
+      );
+
+      await queryRunner.commitTransaction();
+
+      return {
+        message: 'Case manager assigned successfully',
+        success: true,
+      };
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(
+        error.message || 'Failed to assign case manager',
+      );
+    } finally {
+      await queryRunner.release();
     }
   }
 }

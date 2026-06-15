@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { CreateStudentDto } from './dto/create-student.dto';
 import { UpdateStudentDto } from './dto/update-student.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -21,6 +21,8 @@ import {
 import { Student } from './entities/student.entity';
 import { EducatorMaster } from '../special-educator/entities/educator.entity';
 import axios from 'axios';
+import { StudentCaseManagerMapping } from './entities/student-case-manager-mapping.entity';
+import { AssignCaseManagerDto } from './dto/assign-case-manager.dto';
 
 @Injectable()
 export class StudentsService {
@@ -270,6 +272,57 @@ export class StudentsService {
         throw new HttpException(err.response.data.error, err.response.status);
       }
       throw new HttpException(err, HttpStatus.BAD_REQUEST);
+    }
+  }
+  async assignCaseManager(dto: AssignCaseManagerDto, loginUserId: number) {
+    const queryRunner = this.studentRepository.manager.connection.createQueryRunner();
+
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      // Find current active mapping
+      const currentMapping = await queryRunner.manager.findOne(
+        StudentCaseManagerMapping,
+        {
+          where: { student: { id: String(dto.studentId) }, status: 1 },
+        },
+      );
+
+      // Deactivate current mapping if exists
+      if (currentMapping) {
+        currentMapping.status = 0;
+        await queryRunner.manager.save(currentMapping);
+      }
+
+      // Create new mapping
+      const newMapping = new StudentCaseManagerMapping();
+      newMapping.student = { id: dto.studentId } as any;
+      newMapping.caseManager = { id: dto.caseManagerId } as any;
+      newMapping.assignedBy = { id: loginUserId } as any;
+      newMapping.status = 1;
+      await queryRunner.manager.save(newMapping);
+
+      // Update student record
+      await queryRunner.manager.update(
+        Student,
+        { id: String(dto.studentId) },
+        { caseManager: { id: String(dto.caseManagerId) } as any }
+      );
+
+      await queryRunner.commitTransaction();
+
+      return {
+        message: 'Case manager assigned successfully',
+        success: true,
+      };
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw new InternalServerErrorException(
+        error.message || 'Failed to assign case manager',
+      );
+    } finally {
+      await queryRunner.release();
     }
   }
 }

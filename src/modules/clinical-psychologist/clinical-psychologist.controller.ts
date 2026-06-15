@@ -46,7 +46,7 @@ import { UpsertHomeDto } from './dto/cps-home.dto';
 export class ClinicalPsychologistController {
   constructor(
     private readonly clinicalPsychologistService: ClinicalPsychologistService,
-  ) {}
+  ) { }
 
   @UseGuards(JwtAuthGuard)
   @Get('upcoming-session')
@@ -424,17 +424,17 @@ export class ClinicalPsychologistController {
   )
   @ApiResponse({ status: 200, description: 'Success' })
   async upsertDiagnosis(
-    @Body() dto: UpsertCpsDiagnosisDto, 
+    @Body() dto: UpsertCpsDiagnosisDto,
     @Req() req: any,
     @UploadedFile() file?: Express.Multer.File,
   ) {
     const loginUserId = req.user.userId;
 
     if (file) {
-      const basePath = process.env.BASE_PATH || 'http://127.0.0.1:3400/uploads/';
+      const basePath = process.env.BASE_PATH || 'http://localhost:3400/';
       dto.psychometricReport = `${basePath}uploads/psychometricReport/${file.filename}`;
     }
-    
+
     if (dto.studentId) {
       dto.studentId = Number(dto.studentId);
     }
@@ -466,6 +466,7 @@ export class ClinicalPsychologistController {
 
     return this.clinicalPsychologistService.getSpecialistList(userId, search);
   }
+
 
   // Form List For Speech Therapist Multiple Selection
   @UseGuards(JwtAuthGuard)
