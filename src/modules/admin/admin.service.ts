@@ -165,7 +165,20 @@ export class AdminService {
       student.pincode = createStudentDto.pincode ?? null;
 
       // Assign case manager directly on student entity
-      const caseManagerToAssign = createStudentDto.caseManagerId || uid;
+      let caseManagerToAssign = createStudentDto.caseManagerId;
+      
+      if (!caseManagerToAssign) {
+        // Find default Clinical Psychologist (specializationId = 1) created by this center admin
+        const defaultCp = await this.userRepository.createQueryBuilder('u')
+          .innerJoin('userspecializationmapping', 'usm', 'usm.userId = u.id')
+          .where('u.status = :status', { status: 1 })
+          .andWhere('u.createdBy = :createdBy', { createdBy: uid })
+          .andWhere('usm.specializationId = :specializationId', { specializationId: 1 })
+          .getOne();
+
+        caseManagerToAssign = defaultCp ? Number(defaultCp.id) : uid;
+      }
+
       student.caseManager = { id: String(caseManagerToAssign) } as any;
 
       const savedStudent = await this.studentRepository.save(student);
