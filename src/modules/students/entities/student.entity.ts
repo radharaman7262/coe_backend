@@ -147,6 +147,10 @@ export class Student extends Base {
   @ManyToOne(() => CenterMaster, { nullable: true })
   @JoinColumn({ name: 'centerId' })
   center: CenterMaster | null;
+
+  @ManyToOne(() => UserMaster, { nullable: true })
+  @JoinColumn({ name: 'caseManagerId' })
+  caseManager: UserMaster | null;
 }
 
 @Entity({ name: 'studentdocumentmapping' })

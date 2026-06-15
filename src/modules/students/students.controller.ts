@@ -13,6 +13,8 @@ import { StudentsService } from './students.service';
 import { CreateStudentDto } from './dto/create-student.dto';
 import { UpdateStudentDto } from './dto/update-student.dto';
 import { JwtAuthGuard } from '../auth/guards/auth-roles.guard';
+import { AssignCaseManagerDto } from './dto/assign-case-manager.dto';
+import { ApiOperation, ApiBody, ApiResponse } from '@nestjs/swagger';
 
 @Controller('students')
 export class StudentsController {
@@ -21,6 +23,19 @@ export class StudentsController {
   @Post()
   create(@Body() createStudentDto: CreateStudentDto) {
     return this.studentsService.create(createStudentDto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('assign-case-manager')
+  @ApiOperation({ summary: 'Assign or Update Case Manager for Student' })
+  @ApiBody({ type: AssignCaseManagerDto })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async assignCaseManager(
+    @Body() dto: AssignCaseManagerDto,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.studentsService.assignCaseManager(dto, loginUserId);
   }
 
   //FIND ALL

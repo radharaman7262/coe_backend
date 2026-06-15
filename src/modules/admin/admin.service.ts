@@ -23,6 +23,7 @@ import {
   Student,
   StudentDocumentMapping,
 } from '../students/entities/student.entity';
+import { StudentCaseManagerMapping } from '../students/entities/student-case-manager-mapping.entity';
 import {
   UserLanguageMapping,
   UserMaster,
@@ -163,7 +164,19 @@ export class AdminService {
       student.address = createStudentDto.address ?? null;
       student.pincode = createStudentDto.pincode ?? null;
 
+      // Assign case manager directly on student entity
+      const caseManagerToAssign = createStudentDto.caseManagerId || uid;
+      student.caseManager = { id: String(caseManagerToAssign) } as any;
+
       const savedStudent = await this.studentRepository.save(student);
+
+      // Create case manager mapping
+      const mapping = new StudentCaseManagerMapping();
+      mapping.student = { id: savedStudent.id } as any;
+      mapping.caseManager = { id: String(caseManagerToAssign) } as any;
+      mapping.assignedBy = { id: String(uid) } as any;
+      mapping.status = 1;
+      await this.connection.manager.save(mapping);
 
       /* ---------------- Documents ---------------- */
       if (files?.length) {

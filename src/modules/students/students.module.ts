@@ -9,6 +9,7 @@ import {
   TransferMapping,
 } from '../slots/entities/slot.entity';
 import { Student } from './entities/student.entity';
+import { StudentCaseManagerMapping } from './entities/student-case-manager-mapping.entity';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { Student } from './entities/student.entity';
       SlotGoalMapping,
       Student,
       TransferMapping,
+      StudentCaseManagerMapping,
     ]),
   ],
   controllers: [StudentsController],

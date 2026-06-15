@@ -126,4 +126,8 @@ export class CreateStudentDto {
     message: 'Pincode must be exactly 6 digits',
   })
   pincode: string;
+
+  @IsOptional()
+  @IsNumber()
+  caseManagerId?: number;
 }
