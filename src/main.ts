@@ -84,7 +84,16 @@ async function bootstrap() {
   SwaggerModule.setup('coe-api-doc', app, document);
 
   const configService = app.get(ConfigService);
-  Logger.log(`Server running on port ${configService.get('PORT')}`);
-  await app.listen(configService.get('PORT'));
+  // Logger.log(`Server running on port ${configService.get('PORT')}`);
+  // await app.listen(configService.get('PORT'));
+
+  await app.listen(
+  configService.get('PORT'),
+  '0.0.0.0',
+);
+
+Logger.log(
+  `Server running on port ${configService.get('PORT')}`,
+);
 }
 bootstrap();
