@@ -38,6 +38,18 @@ export class StudentsController {
     return this.studentsService.assignCaseManager(dto, loginUserId);
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Get(':studentId/case-manager-specialists')
+  @ApiOperation({ summary: 'Get all specialists and highlight current case manager' })
+  @ApiResponse({ status: 200, description: 'Success' })
+  async getCaseManagerSpecialists(
+    @Param('studentId') studentId: string,
+    @Req() req: any,
+  ) {
+    const loginUserId = req.user.userId;
+    return this.studentsService.getCaseManagerSpecialists(Number(studentId), loginUserId);
+  }
+
   //FIND ALL
   @Get()
   findAll() {
