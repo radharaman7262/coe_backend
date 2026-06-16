@@ -41,7 +41,7 @@ export class StudentsService {
 
     @InjectRepository(SlotGoalMapping)
     private readonly slotGoalMappingRepository: Repository<SlotGoalMapping>,
-  ) {}
+  ) { }
 
   create(createStudentDto: CreateStudentDto) {
     return 'This action adds a new student';
@@ -323,6 +323,72 @@ export class StudentsService {
       );
     } finally {
       await queryRunner.release();
+    }
+  }
+
+  async getCaseManagerSpecialists(studentId: number, loginUserId: number) {
+    try {
+      const student = await this.studentRepository.findOne({
+        where: { id: String(studentId) },
+        relations: ['center', 'caseManager', 'createdBy'],
+      });
+
+      if (!student) {
+        throw new HttpException('Student not found', HttpStatus.NOT_FOUND);
+      }
+
+      const query = this.studentRepository.manager.createQueryBuilder(UserMaster, 'user')
+        .leftJoin('rolemaster', 'role', 'role.id = user.roleId')
+        .innerJoin('userspecializationmapping', 'usm', 'usm.userId = user.id')
+        .leftJoin('specializationmaster', 'spec', 'spec.id = usm.specializationId')
+        .leftJoin('educatormaster', 'e', 'e.userId = user.id')
+        .where('user.status = :status', { status: 1 })
+        .andWhere('usm.specializationId NOT IN (:...excluded)', { excluded: [7, 8] }); // Exclude Center/Super Admin
+
+      if (student.center) {
+        query.andWhere('user.centerId = :centerId', { centerId: student.center.id });
+      } else if (student.createdBy) {
+        query.andWhere('user.createdBy = :createdBy', { createdBy: student.createdBy.id });
+      } else {
+        query.andWhere('user.createdBy = :createdBy', { createdBy: loginUserId });
+      }
+
+      const rawData = await query
+        .select([
+          'user.id AS userId',
+          'e.name AS name',
+          'role.name AS roleName',
+          `GROUP_CONCAT(DISTINCT CONCAT(spec.id, ':', spec.name)) AS specializations`,
+        ])
+        .groupBy('user.id')
+        .addGroupBy('role.name')
+        .getRawMany();
+
+      const finalData = rawData.map((item) => {
+        return {
+          userId: item.userId,
+          name: item.name || null,
+          role: item.roleName,
+          specializations: item.specializations
+            ? item.specializations.split(',').map((sp: string) => {
+              const [id, name] = sp.split(':');
+              return { id: Number(id), name };
+            })
+            : [],
+          isCaseManager: student.caseManager?.id ? String(student.caseManager.id) === String(item.userId) : false,
+        };
+      });
+
+      return {
+        success: true,
+        data: finalData,
+      };
+    } catch (error) {
+      console.error('Get Case Manager Specialists Error:', error);
+      throw new HttpException(
+        error.message || 'Failed to fetch specialists list',
+        error.status || HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
   }
 }
